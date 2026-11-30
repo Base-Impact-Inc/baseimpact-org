@@ -21,6 +21,7 @@ Every production site in this workspace uses the same audit layers. A push to
 | Vulnerabilities / secrets | Trivy (digest-pinned) | Advisory scan |
 | Accessibility | Pa11y / axe | Browser-based; needs Chrome. CI job may skip if unavailable. |
 | WCAG 2.2 AA / AAA / ADA | local Playwright scripts | `scripts/a11y-*.cjs` on baseimpact; run against a local server. AAA is best-effort, not a deploy gate. |
+| Directory filters | Playwright smoke scripts | `node scripts/smoke-directory-filter.mjs`, `smoke-directory-filters.mjs`, `smoke-directory-mobile.mjs` against a local or production URL. |
 | AEO / AIEO | JSON-LD + robots.txt + sitemap + `llms.txt` | Structured data is blocking; `llms.txt` presence is advisory. |
 | Compliance | privacy/terms pages, cookie consent, NAP consistency | NAP is blocking where the repo has the check. |
 | Design | manual visual review | No automated visual diff yet. |
