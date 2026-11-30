@@ -5,12 +5,20 @@ import Base from '../layouts/Base.astro';
 <Base title="Reports — Base Impact" description="Review reports about directory resources.">
   <div class="mb-6">
     <h1 class="font-display text-3xl font-semibold text-body mb-2">Resource Reports</h1>
-    <p class="text-muted max-w-2xl">Reports from visitors about incorrect, closed, or suspicious resources. Each report is reviewed by a real person before any change is made to the directory.</p>
+    <p class="text-muted max-w-2xl">
+      Reports from visitors about incorrect, closed, or suspicious resources. Each report is
+      reviewed by a real person before any change is made to the directory.
+    </p>
   </div>
 
   <div class="mb-4 flex flex-wrap items-center gap-3">
-    <label for="status-filter" class="text-sm text-muted">Status:</label>
-    <select id="status-filter" class="rounded-lg border border-line bg-card px-3 py-2 text-sm text-body min-h-11">
+    <label for="status-filter" class="text-sm text-muted">
+      Status:
+    </label>
+    <select
+      id="status-filter"
+      class="rounded-lg border border-line bg-card px-3 py-2 text-sm text-body min-h-11"
+    >
       <option value="all">All reports</option>
       <option value="open">Open</option>
       <option value="reviewed">Reviewed</option>
@@ -48,14 +56,14 @@ import Base from '../layouts/Base.astro';
     'wrong-hours': 'Wrong hours',
     'closed-or-moved': 'Closed or moved',
     'not-real-resource': 'Not a real resource / possible scam',
-    'other': 'Other',
+    other: 'Other',
   };
 
   const STATUS_LABELS = {
-    'open': 'Open',
-    'reviewed': 'Reviewed',
-    'resolved': 'Resolved',
-    'dismissed': 'Dismissed',
+    open: 'Open',
+    reviewed: 'Reviewed',
+    resolved: 'Resolved',
+    dismissed: 'Dismissed',
   };
 
   async function loadReports() {
@@ -64,7 +72,8 @@ import Base from '../layouts/Base.astro';
     const data = await res.json();
     const reports = data.reports || [];
 
-    if (countEl) countEl.textContent = reports.length + ' report' + (reports.length !== 1 ? 's' : '');
+    if (countEl)
+      countEl.textContent = reports.length + ' report' + (reports.length !== 1 ? 's' : '');
     if (!listEl) return;
 
     if (reports.length === 0) {
@@ -74,11 +83,15 @@ import Base from '../layouts/Base.astro';
     }
     emptyEl?.classList.add('hidden');
 
-    listEl.innerHTML = reports.map((r) => {
-      const issue = ISSUE_LABELS[r.issue_type] || r.issue_type;
-      const statusLabel = STATUS_LABELS[r.status] || r.status;
-      const date = new Date(r.created_at).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
-      return `
+    listEl.innerHTML = reports
+      .map((r) => {
+        const issue = ISSUE_LABELS[r.issue_type] || r.issue_type;
+        const statusLabel = STATUS_LABELS[r.status] || r.status;
+        const date = new Date(r.created_at).toLocaleString('en-US', {
+          dateStyle: 'medium',
+          timeStyle: 'short',
+        });
+        return `
         <article class="rounded-2xl bg-card p-5 shadow-[var(--shadow-border)]">
           <div class="flex items-start justify-between gap-3">
             <div>
@@ -92,7 +105,8 @@ import Base from '../layouts/Base.astro';
           <p class="mt-2 text-xs text-faint">Resource ID: ${escapeHtml(r.resource_id)}</p>
         </article>
       `;
-    }).join('');
+      })
+      .join('');
   }
 
   function escapeHtml(str) {

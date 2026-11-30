@@ -28,7 +28,13 @@ const hasPhone = phone.length > 0;
 const canNavigate = !resource.mobileOnly && resource.address.trim().length > 0;
 const webUrl = resource.serviceUrl || resource.website;
 const hasWeb = typeof webUrl === 'string' && webUrl.trim().length > 0;
-const webLabel = hasWeb ? (webUrl.includes('facebook.com') ? 'Facebook' : webUrl.includes('instagram.com') ? 'Instagram' : 'Website') : '';
+const webLabel = hasWeb
+  ? webUrl.includes('facebook.com')
+    ? 'Facebook'
+    : webUrl.includes('instagram.com')
+      ? 'Instagram'
+      : 'Website'
+  : '';
 const hasDistance = resource.distanceMiles > 0 && resource.distanceMiles < 9999;
 const distText = hasDistance ? `${resource.distanceMiles.toFixed(1)} mi` : 'No map';
 
@@ -37,7 +43,11 @@ const statusLabel = resource.nextAvail?.label || '';
 
 const descPreview = (resource.description || '').split('.').find(Boolean) || '';
 const verifiedDate = resource.lastVerified
-  ? new Date(resource.lastVerified).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+  ? new Date(resource.lastVerified).toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    })
   : 'Unverified';
 
 // Determine the best image for lightbox (first in priority order).
@@ -86,11 +96,7 @@ const photoCandidate = resource.photo || resource.image || '';
       <p class="resource-card-category">
         {resource.category} · {resource.partnerType}
       </p>
-      <h3
-        id={`card-${resource.id}-name`}
-        class="resource-card-name"
-        title={resource.name}
-      >
+      <h3 id={`card-${resource.id}-name`} class="resource-card-name" title={resource.name}>
         {resource.name}
       </h3>
       <div class="resource-card-tags" aria-label="Services offered">
@@ -109,8 +115,15 @@ const photoCandidate = resource.photo || resource.image || '';
       aria-pressed="false"
       aria-label={`Save ${resource.name} for later`}
     >
-      <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+      <svg
+        class="size-5"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        aria-hidden="true"
+      >
+        <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
       </svg>
     </button>
   </header>
@@ -132,9 +145,16 @@ const photoCandidate = resource.photo || resource.image || '';
       <div class="resource-card-address">
         <span class="resource-card-info-label">Address</span>
         <address class="resource-card-address-value">
-          <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
-            <circle cx="12" cy="10" r="3"/>
+          <svg
+            class="size-4"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+            <circle cx="12" cy="10" r="3" />
           </svg>
           <span>{resource.address}</span>
           <button
@@ -149,9 +169,7 @@ const photoCandidate = resource.photo || resource.image || '';
       </div>
       <div class="resource-card-hours">
         <span class="resource-card-info-label">Hours</span>
-        <span class="resource-card-hours-value">
-          {resource.hoursText || 'Call for hours'}
-        </span>
+        <span class="resource-card-hours-value">{resource.hoursText || 'Call for hours'}</span>
       </div>
     </div>
 
@@ -173,9 +191,20 @@ const photoCandidate = resource.photo || resource.image || '';
   <!-- Primary actions -->
   <div class="resource-card-actions" role="group" aria-label="Primary actions">
     {hasPhone && (
-      <a href={telHref(phone)} class="action-btn action-btn-primary" aria-label={`Call ${resource.name}`}>
-        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+      <a
+        href={telHref(phone)}
+        class="action-btn action-btn-primary"
+        aria-label={`Call ${resource.name}`}
+      >
+        <svg
+          class="size-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
         </svg>
         Call
       </a>
@@ -183,23 +212,44 @@ const photoCandidate = resource.photo || resource.image || '';
     {canNavigate && (
       <a
         href={directionsHref(resource.address)}
-        target="_blank" rel="noreferrer"
+        target="_blank"
+        rel="noreferrer"
         class="action-btn action-btn-secondary"
         aria-label={`Open directions to ${resource.name} in your map app`}
       >
-        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <polygon points="3 11 22 2 13 21 11 11 3 3 3 11"/>
-          <path d="M13.5 8.5L19 2l1.5 8L23 16l-6-4-6 4 1.5 8z"/>
+        <svg
+          class="size-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <polygon points="3 11 22 2 13 21 11 11 3 3 3 11" />
+          <path d="M13.5 8.5L19 2l1.5 8L23 16l-6-4-6 4 1.5 8z" />
         </svg>
         Map
       </a>
     )}
     {hasWeb && (
-      <a href={webUrl} target="_blank" rel="noreferrer" class="action-btn action-btn-secondary" aria-label={`${webLabel} for ${resource.name}`}>
-        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <circle cx="12" cy="12" r="10"/>
-          <line x1="2" y1="12" x2="22" y2="12"/>
-          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+      <a
+        href={webUrl}
+        target="_blank"
+        rel="noreferrer"
+        class="action-btn action-btn-secondary"
+        aria-label={`${webLabel} for ${resource.name}`}
+      >
+        <svg
+          class="size-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="10" />
+          <line x1="2" y1="12" x2="22" y2="12" />
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
         </svg>
         {webLabel}
       </a>
@@ -210,7 +260,8 @@ const photoCandidate = resource.photo || resource.image || '';
   {canNavigate && (
     <a
       href={directionsHref(resource.address)}
-      target="_blank" rel="noreferrer"
+      target="_blank"
+      rel="noreferrer"
       class="card-map-link"
       aria-label={`Open directions to ${resource.name} in your map app`}
     >
@@ -221,12 +272,8 @@ const photoCandidate = resource.photo || resource.image || '';
   <!-- Footer: status + report + verified -->
   <footer class="resource-card-footer">
     <div class="resource-card-footer-left">
-      {resource.nextAvail && (
-        <StatusBadge avail={resource.nextAvail} class="status-badge" />
-      )}
-      <span class="resource-card-verified">
-        Verified {verifiedDate}
-      </span>
+      {resource.nextAvail && <StatusBadge avail={resource.nextAvail} class="status-badge" />}
+      <span class="resource-card-verified">Verified {verifiedDate}</span>
     </div>
     <button
       type="button"
@@ -287,11 +334,19 @@ const photoCandidate = resource.photo || resource.image || '';
     animation: pulse-soft 1.5s ease-in-out infinite;
   }
   @keyframes pulse-soft {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.5; }
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.5;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
-    .open-badge::before { animation: none; opacity: 1; }
+    .open-badge::before {
+      animation: none;
+      opacity: 1;
+    }
   }
 
   .resource-card-header {
@@ -301,7 +356,10 @@ const photoCandidate = resource.photo || resource.image || '';
     gap: 0.75rem;
     padding: 1rem 1.25rem;
   }
-  .resource-card-header-content { flex: 1; min-width: 0; }
+  .resource-card-header-content {
+    flex: 1;
+    min-width: 0;
+  }
   .resource-card-category {
     font-size: 0.65rem;
     font-weight: 700;
@@ -352,14 +410,18 @@ const photoCandidate = resource.photo || resource.image || '';
     background: transparent;
     border: none;
     cursor: pointer;
-    transition: color 0.2s, background 0.2s;
+    transition:
+      color 0.2s,
+      background 0.2s;
   }
   .resource-card-save:hover,
-  .resource-card-save[aria-pressed="true"] {
+  .resource-card-save[aria-pressed='true'] {
     color: var(--color-accent);
     background: var(--color-signal-soft);
   }
-  .resource-card-save[aria-pressed="true"] svg { fill: currentColor; }
+  .resource-card-save[aria-pressed='true'] svg {
+    fill: currentColor;
+  }
 
   .resource-card-distance {
     display: flex;
@@ -392,7 +454,9 @@ const photoCandidate = resource.photo || resource.image || '';
     gap: 1rem;
   }
   @media (min-width: 640px) {
-    .resource-card-info-row { grid-template-columns: 1fr 1fr; }
+    .resource-card-info-row {
+      grid-template-columns: 1fr 1fr;
+    }
   }
   .resource-card-address,
   .resource-card-hours {
@@ -415,7 +479,11 @@ const photoCandidate = resource.photo || resource.image || '';
     color: var(--color-muted);
     overflow-wrap: anywhere;
   }
-  .resource-card-address-value svg { flex-shrink: 0; margin-top: 0.125rem; color: var(--color-faint); }
+  .resource-card-address-value svg {
+    flex-shrink: 0;
+    margin-top: 0.125rem;
+    color: var(--color-faint);
+  }
   .resource-card-copy-btn {
     margin-left: auto;
     font-size: 0.6875rem;
@@ -426,8 +494,13 @@ const photoCandidate = resource.photo || resource.image || '';
     border: none;
     cursor: pointer;
   }
-  .resource-card-copy-btn:hover { color: #c3c3fb; }
-  .resource-card-hours-value { font-size: 0.8125rem; color: var(--color-muted); }
+  .resource-card-copy-btn:hover {
+    color: #c3c3fb;
+  }
+  .resource-card-hours-value {
+    font-size: 0.8125rem;
+    color: var(--color-muted);
+  }
 
   .resource-card-description {
     margin-top: 1rem;
@@ -442,13 +515,17 @@ const photoCandidate = resource.photo || resource.image || '';
     color: var(--color-faint);
     list-style: none;
   }
-  .resource-card-description summary::-webkit-details-marker { display: none; }
+  .resource-card-description summary::-webkit-details-marker {
+    display: none;
+  }
   .resource-card-description summary::after {
     content: '▾';
     font-size: 0.5em;
     transition: transform 0.2s var(--ease-out-expo);
   }
-  .resource-card-description[open] summary::after { transform: rotate(180deg); }
+  .resource-card-description[open] summary::after {
+    transform: rotate(180deg);
+  }
   .resource-card-description p {
     margin-top: 0.5rem;
     font-size: 0.75rem;
@@ -473,7 +550,11 @@ const photoCandidate = resource.photo || resource.image || '';
     border-top: 1px solid var(--color-line);
     flex-wrap: wrap;
   }
-  .resource-card-footer-left { display: flex; align-items: center; gap: 0.75rem; }
+  .resource-card-footer-left {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
   .resource-card-verified {
     font-size: 0.625rem;
     color: var(--color-faint);
@@ -487,7 +568,9 @@ const photoCandidate = resource.photo || resource.image || '';
     border: none;
     cursor: pointer;
   }
-  .resource-card-report:hover { color: var(--color-link); }
+  .resource-card-report:hover {
+    color: var(--color-link);
+  }
 
   .status-badge {
     display: inline-flex;
@@ -500,10 +583,22 @@ const photoCandidate = resource.photo || resource.image || '';
     letter-spacing: 0.05em;
     border-radius: 9999px;
   }
-  .status-badge-open { background: var(--color-tint-positive); color: var(--color-on-positive); }
-  .status-badge-soon { background: var(--color-tint-caution); color: var(--color-on-caution); }
-  .status-badge-closed { background: var(--color-tint-critical); color: var(--color-on-critical); }
-  .status-badge-unknown { background: var(--color-tint-inactive); color: var(--color-on-inactive); }
+  .status-badge-open {
+    background: var(--color-tint-positive);
+    color: var(--color-on-positive);
+  }
+  .status-badge-soon {
+    background: var(--color-tint-caution);
+    color: var(--color-on-caution);
+  }
+  .status-badge-closed {
+    background: var(--color-tint-critical);
+    color: var(--color-on-critical);
+  }
+  .status-badge-unknown {
+    background: var(--color-tint-inactive);
+    color: var(--color-on-inactive);
+  }
   .status-badge::before {
     content: '';
     width: 0.375rem;
@@ -511,9 +606,13 @@ const photoCandidate = resource.photo || resource.image || '';
     border-radius: 50%;
     background: currentColor;
   }
-  .status-badge-open::before { animation: pulse-soft 1.5s ease-in-out infinite; }
+  .status-badge-open::before {
+    animation: pulse-soft 1.5s ease-in-out infinite;
+  }
   @media (prefers-reduced-motion: reduce) {
-    .status-badge-open::before { animation: none; }
+    .status-badge-open::before {
+      animation: none;
+    }
   }
 
   .card-map-link {
@@ -529,6 +628,14 @@ const photoCandidate = resource.photo || resource.image || '';
     text-decoration: underline;
     text-underline-offset: 2px;
   }
-  .card-map-link:hover { color: #c3c3fb; background: var(--color-inset); border-radius: var(--radius-lg); }
-  @media (min-width: 1024px) { .card-map-link { display: none; } }
+  .card-map-link:hover {
+    color: #c3c3fb;
+    background: var(--color-inset);
+    border-radius: var(--radius-lg);
+  }
+  @media (min-width: 1024px) {
+    .card-map-link {
+      display: none;
+    }
+  }
 </style>

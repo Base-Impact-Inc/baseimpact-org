@@ -33,7 +33,10 @@ export const POST: APIRoute = async ({ request }) => {
     const db = cf.baseimpact_verify;
     if (!db) return json({ error: 'Server error' }, 500);
 
-    await db.prepare('INSERT INTO search_logs (query, results_count) VALUES (?, ?)').bind(query, resultsCount).run();
+    await db
+      .prepare('INSERT INTO search_logs (query, results_count) VALUES (?, ?)')
+      .bind(query, resultsCount)
+      .run();
 
     return json({ ok: true });
   } catch {
@@ -57,7 +60,7 @@ export const GET: APIRoute = async ({ url }) => {
          FROM search_logs
          GROUP BY query
          ORDER BY search_count DESC, last_searched DESC
-         LIMIT ?`,
+         LIMIT ?`
       )
       .bind(limit)
       .all();

@@ -52,7 +52,8 @@ export class OSRMProvider implements RoutingProvider {
     }
 
     const { origin, destinations, mode } = request;
-    if (destinations.length === 0) return { elements: [], meta: { provider: this.id, mode, timestamp: Date.now() } };
+    if (destinations.length === 0)
+      return { elements: [], meta: { provider: this.id, mode, timestamp: Date.now() } };
 
     // OSRM expects lng,lat and the matrix is 1 source row -> N destination columns.
     const coords = [
@@ -62,9 +63,7 @@ export class OSRMProvider implements RoutingProvider {
     const destIndices = destinations.map((_, i) => i + 1).join(';');
     const urls = this.baseUrls.map((base) => {
       // The OSRM demo server only exposes the driving profile.
-      const profile = base.includes('openstreetmap.de')
-        ? this.profiles[request.mode]
-        : 'driving';
+      const profile = base.includes('openstreetmap.de') ? this.profiles[request.mode] : 'driving';
       return (
         `${base}/${profile}/table/v1/driving/${coords}` +
         `?sources=0&destinations=${destIndices}&annotations=distance,duration`

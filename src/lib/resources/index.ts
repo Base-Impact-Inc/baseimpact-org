@@ -5,8 +5,8 @@
  * these files never touches a call site.
  */
 
-export * from "./types";
-export * from "./data";
-export * from "./data/towns";
-export * from "./logic";
-export * from "./links";
+export * from './types';
+export * from './data';
+export * from './data/towns';
+export * from './logic';
+export * from './links';

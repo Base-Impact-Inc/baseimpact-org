@@ -30,19 +30,19 @@ export type Social = {
   /** One short line on what gets posted there. */
   blurb: string;
   /** Icon key resolved by the page. "x" is an inline logo; others are lucide icons. */
-  icon: "x" | "facebook" | "instagram" | "youtube" | "linkedin" | "tiktok" | "github";
+  icon: 'x' | 'facebook' | 'instagram' | 'youtube' | 'linkedin' | 'tiktok' | 'github';
 };
 
 export const SOCIALS: Social[] = [
   {
-    name: "X",
-    handle: "@baseimpactorg",
-    url: "https://x.com/baseimpactorg",
-    blurb: "Day-to-day updates, volunteer calls, and what we are working on.",
-    icon: "x",
+    name: 'X',
+    handle: '@baseimpactorg',
+    url: 'https://x.com/baseimpactorg',
+    blurb: 'Day-to-day updates, volunteer calls, and what we are working on.',
+    icon: 'x',
   },
   {
-    name: "Facebook",
+    name: 'Facebook',
     // The readable vanity URL, set on the Page 2026-10-02. It resolves to the same
     // page as profile.php?id=61594451750493, which is what the URL used to be before
     // the username existed.
@@ -50,17 +50,17 @@ export const SOCIALS: Social[] = [
     // Worth knowing: Facebook can reclaim a Page username for inactivity. The
     // profile.php form cannot be taken away. If this link ever stops resolving, that
     // is the likely cause and the numeric URL is the fallback.
-    handle: "@baseimpactorg",
-    url: "https://www.facebook.com/baseimpactorg",
-    blurb: "The same updates, and where most of our neighbours already are.",
-    icon: "facebook",
+    handle: '@baseimpactorg',
+    url: 'https://www.facebook.com/baseimpactorg',
+    blurb: 'The same updates, and where most of our neighbours already are.',
+    icon: 'facebook',
   },
   {
-    name: "Instagram",
-    handle: "@base_impact_org",
-    url: "https://www.instagram.com/base_impact_org/",
-    blurb: "Photos from the field, event coverage, and community highlights.",
-    icon: "instagram",
+    name: 'Instagram',
+    handle: '@base_impact_org',
+    url: 'https://www.instagram.com/base_impact_org/',
+    blurb: 'Photos from the field, event coverage, and community highlights.',
+    icon: 'instagram',
   },
 ];
 

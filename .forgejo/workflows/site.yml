@@ -26,6 +26,12 @@ jobs:
         continue-on-error: true
         run: npm audit --audit-level=high
 
+      - name: Spelling (blocking)
+        run: npx cspell --config cspell.json --no-progress 'src/**/*.{astro,ts,js,md,html}' 'docs/**/*.md' '*.md'
+
+      - name: Formatting (blocking)
+        run: npx prettier --plugin=prettier-plugin-astro --check 'src/**/*.{astro,ts,js,css}' '*.json'
+
       - name: ShellCheck (pinned, report only)
         continue-on-error: true
         uses: docker://koalaman/shellcheck@sha256:ae5c233b49236e4683a6d6440f0e909003d96fb780a909bfd83b8c0e0d5165d7

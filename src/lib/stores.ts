@@ -1,15 +1,15 @@
-import { create } from "zustand";
-import { PRESET_TOWNS, type Coordinates, type TownName } from "@/lib/resources";
+import { create } from 'zustand';
+import { PRESET_TOWNS, type Coordinates, type TownName } from '@/lib/resources';
 
-const SAVED_KEY = "baseimpact_saved";
+const SAVED_KEY = 'baseimpact_saved';
 
 function readSaved(): string[] {
-  if (typeof window === "undefined") return [];
+  if (typeof window === 'undefined') return [];
   try {
     const stored = localStorage.getItem(SAVED_KEY);
     if (!stored) return [];
     const parsed: unknown = JSON.parse(stored);
-    return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : [];
+    return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string') : [];
   } catch {
     return [];
   }
@@ -41,17 +41,17 @@ export const useSavedStore = create<SavedState>((set, get) => ({
 }));
 
 type LocationState = {
-  town: TownName | "Current GPS";
+  town: TownName | 'Current GPS';
   coords: Coordinates;
   setTown: (town: TownName) => void;
   setGps: (coords: Coordinates) => void;
 };
 
 export const useLocationStore = create<LocationState>((set) => ({
-  town: "Scottsmoor",
+  town: 'Scottsmoor',
   coords: PRESET_TOWNS.Scottsmoor,
   setTown: (town) => set({ town, coords: PRESET_TOWNS[town] }),
-  setGps: (coords) => set({ town: "Current GPS", coords }),
+  setGps: (coords) => set({ town: 'Current GPS', coords }),
 }));
 
 type UiState = {

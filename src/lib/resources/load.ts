@@ -103,8 +103,11 @@ export type LoadResult = {
 
 export async function loadResources(): Promise<LoadResult> {
   try {
-    const db = (env as unknown as { baseimpact_verify?: { prepare?: (sql: string) => { all(): Promise<{ results?: Row[] }> } } })
-      ?.baseimpact_verify;
+    const db = (
+      env as unknown as {
+        baseimpact_verify?: { prepare?: (sql: string) => { all(): Promise<{ results?: Row[] }> } };
+      }
+    )?.baseimpact_verify;
     if (db && typeof db.prepare === 'function') {
       const result = await db.prepare('SELECT * FROM resources ORDER BY name ASC').all();
       const rows = (result?.results ?? []) as Row[];

@@ -3,17 +3,24 @@ import Base from '../layouts/Base.astro';
 import { SOCIALS, PENDING } from '../lib/socials';
 ---
 
-<Base title="Socials — Base Impact" description="Follow Base Impact on social media for updates on resources, events, and community help in Brevard County, FL.">
+<Base
+  title="Socials — Base Impact"
+  description="Follow Base Impact on social media for updates on resources, events, and community help in Brevard County, FL."
+>
   <h1 class="font-display text-3xl font-semibold text-body mb-4 fade-in">Socials</h1>
   <p class="text-muted leading-relaxed mb-8 fade-in max-w-2xl">
-    Follow Base Impact for updates on new resources, events, volunteer calls, and opportunities
-    to get involved. These are the accounts we actually run.
+    Follow Base Impact for updates on new resources, events, volunteer calls, and opportunities to
+    get involved. These are the accounts we actually run.
   </p>
 
   <div class="grid gap-4 sm:grid-cols-2 max-w-3xl">
     {SOCIALS.map((s) => (
-      <a href={s.url} target="_blank" rel="noopener noreferrer"
-         class="rounded-2xl bg-card p-5 shadow-[var(--shadow-border)] hover:border-accent transition-colors">
+      <a
+        href={s.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="rounded-2xl bg-card p-5 shadow-[var(--shadow-border)] hover:border-accent transition-colors"
+      >
         <div class="flex items-center gap-3 mb-2">
           <span class="inline-flex size-9 items-center justify-center rounded-lg bg-band text-on-fill">
             {s.icon === 'x' ? (
@@ -27,7 +34,9 @@ import { SOCIALS, PENDING } from '../lib/socials';
             )}
           </span>
           <div>
-            <p class="font-display text-base font-semibold" style="color: var(--color-body);">{s.name}</p>
+            <p class="font-display text-base font-semibold" style="color: var(--color-body);">
+              {s.name}
+            </p>
             <p class="text-sm text-faint">{s.handle}</p>
           </div>
         </div>
@@ -41,13 +50,21 @@ import { SOCIALS, PENDING } from '../lib/socials';
       <h2 class="font-display text-xl font-semibold text-body mb-3">Being set up</h2>
       <ul class="flex flex-wrap gap-2">
         {PENDING.map((platform) => (
-          <li class="rounded-full border border-line px-4 py-2 text-sm text-muted">{platform} — coming soon</li>
+          <li class="rounded-full border border-line px-4 py-2 text-sm text-muted">
+            {platform} — coming soon
+          </li>
         ))}
       </ul>
       <p class="text-sm text-faint mt-4">
         We only link accounts that exist and are controlled by Base Impact. In the meantime,
-        <a href="/contact" class="text-accent font-semibold">contact us</a> directly or call
-        <a href="tel:+132****0999" class="text-accent font-semibold">(321) 323-0999</a>.
+        <a href="/contact" class="text-accent font-semibold">
+          contact us
+        </a>{' '}
+        directly or call
+        <a href="tel:+132****0999" class="text-accent font-semibold">
+          (321) 323-0999
+        </a>
+        .
       </p>
     </section>
   )}

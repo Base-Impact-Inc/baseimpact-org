@@ -30,8 +30,20 @@ const ogImageUrl = ogImage.startsWith('http') ? ogImage : `${siteUrl}${ogImage}`
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <!-- Self-hosted Inter — the Launchpad typeface -->
-    <link rel="preload" href="/fonts/inter-v12-latin-regular.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/inter-v12-latin-700.woff2" as="font" type="font/woff2" crossorigin />
+    <link
+      rel="preload"
+      href="/fonts/inter-v12-latin-regular.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/inter-v12-latin-700.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
 
     <!-- SEO -->
     <title>{title}</title>
@@ -59,7 +71,11 @@ const ogImageUrl = ogImage.startsWith('http') ? ogImage : `${siteUrl}${ogImage}`
     <meta name="color-scheme" content="dark" />
 
     <!-- Cloudflare Web Analytics -->
-    <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "d7ea3bbf897d40438db5374ed3dc46d7"}'></script>
+    <script
+      defer
+      src="https://static.cloudflareinsights.com/beacon.min.js"
+      data-cf-beacon='{"token": "d7ea3bbf897d40438db5374ed3dc46d7"}'
+    ></script>
 
     <!-- Service Worker -->
     <script>
@@ -69,45 +85,54 @@ const ogImageUrl = ogImage.startsWith('http') ? ogImage : `${siteUrl}${ogImage}`
     </script>
 
     <!-- Structured Data -->
-    <script type="application/ld+json" set:html={JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "NonprofitOrganization",
-      "name": "Base Impact Inc.",
-      "url": siteUrl,
-      "description": "Technology help for Brevard County — devices, internet, and the skills to use them. Helping neighbors get connected and small nonprofits keep their technology working.",
-      "address": {
-        "@type": "PostalAddress",
-        "addressLocality": "Mims",
-        "addressRegion": "FL",
-        "postalCode": "32754",
-        "addressCountry": "US"
-      },
-      "telephone": "+1-321-323-0999",
-      "email": "info@baseimpact.org",
-      "areaServed": {
-        "@type": "GeoCircle",
-        "geoMidpoint": {
-          "@type": "GeoCoordinates",
-          "latitude": 28.7,
-          "longitude": -80.9
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'NonprofitOrganization',
+        name: 'Base Impact Inc.',
+        url: siteUrl,
+        description:
+          'Technology help for Brevard County — devices, internet, and the skills to use them. Helping neighbors get connected and small nonprofits keep their technology working.',
+        address: {
+          '@type': 'PostalAddress',
+          addressLocality: 'Mims',
+          addressRegion: 'FL',
+          postalCode: '32754',
+          addressCountry: 'US',
         },
-        "geoRadius": "50000"
-      },
-      "nonprofitStatus": "NonprofitTypeNotYetDetermined",
-      "foundingLocation": {
-        "@type": "Place",
-        "address": {
-          "@type": "PostalAddress",
-          "addressLocality": "Mims",
-          "addressRegion": "FL",
-          "addressCountry": "US"
-        }
-      }
-    })} />
+        telephone: '+1-321-323-0999',
+        email: 'info@baseimpact.org',
+        areaServed: {
+          '@type': 'GeoCircle',
+          geoMidpoint: {
+            '@type': 'GeoCoordinates',
+            latitude: 28.7,
+            longitude: -80.9,
+          },
+          geoRadius: '50000',
+        },
+        nonprofitStatus: 'NonprofitTypeNotYetDetermined',
+        foundingLocation: {
+          '@type': 'Place',
+          address: {
+            '@type': 'PostalAddress',
+            addressLocality: 'Mims',
+            addressRegion: 'FL',
+            addressCountry: 'US',
+          },
+        },
+      })}
+    />
   </head>
   <body>
     <nav aria-label="Skip links">
-      <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-card focus:px-4 focus:py-2 focus:text-base focus:font-semibold focus:shadow-lg">Skip to main content</a>
+      <a
+        href="#main"
+        class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-card focus:px-4 focus:py-2 focus:text-base focus:font-semibold focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
     </nav>
     <div class="scroll-progress" aria-hidden="true"></div>
     <SiteShell>
@@ -123,16 +148,19 @@ const ogImageUrl = ogImage.startsWith('http') ? ogImage : `${siteUrl}${ogImage}`
       //   .stagger-children  -> add .visible (reveals its children)
       // All start at opacity:0 in CSS; if JS fails they must still be shown.
       const revealEls = document.querySelectorAll('[data-reveal], .fade-in, .stagger-children');
-      const revealClass = (el) => el.hasAttribute('data-reveal') ? 'is-visible' : 'visible';
+      const revealClass = (el) => (el.hasAttribute('data-reveal') ? 'is-visible' : 'visible');
       if ('IntersectionObserver' in window && revealEls.length) {
-        const io = new IntersectionObserver((entries) => {
-          for (const entry of entries) {
-            if (entry.isIntersecting) {
-              entry.target.classList.add(revealClass(entry.target));
-              io.unobserve(entry.target);
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add(revealClass(entry.target));
+                io.unobserve(entry.target);
+              }
             }
-          }
-        }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+          },
+          { threshold: 0.12, rootMargin: '0px 0px -8% 0px' }
+        );
         revealEls.forEach((el) => {
           const r = el.getBoundingClientRect();
           if (r.top < window.innerHeight && r.bottom > 0) el.classList.add(revealClass(el));
@@ -188,7 +216,12 @@ const ogImageUrl = ogImage.startsWith('http') ? ogImage : `${siteUrl}${ogImage}`
     <!-- Fallback for no-JS: show all content -->
     <noscript>
       <style>
-        [data-reveal], .fade-in, .stagger-children > * { opacity: 1 !important; transform: none !important; }
+        [data-reveal],
+        .fade-in,
+        .stagger-children > * {
+          opacity: 1 !important;
+          transform: none !important;
+        }
       </style>
     </noscript>
 

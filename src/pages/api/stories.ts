@@ -4,7 +4,12 @@ export const prerender = false;
 
 export const POST: APIRoute = async ({ request, locals }) => {
   try {
-    const body = await request.json() as { name?: string; email?: string; story?: string; consent?: boolean };
+    const body = (await request.json()) as {
+      name?: string;
+      email?: string;
+      story?: string;
+      consent?: boolean;
+    };
     const { name, email, story, consent } = body;
 
     if (!name || !email || !story || !consent) {
@@ -24,7 +29,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
     }
 
     if (db) {
-      await db.prepare(`
+      await db
+        .prepare(
+          `
         CREATE TABLE IF NOT EXISTS stories (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
           name TEXT NOT NULL,
@@ -34,11 +41,14 @@ export const POST: APIRoute = async ({ request, locals }) => {
           status TEXT NOT NULL DEFAULT 'pending',
           created_at TEXT NOT NULL DEFAULT (datetime('now'))
         )
-      `).run();
+      `
+        )
+        .run();
 
-      await db.prepare(
-        'INSERT INTO stories (name, email, story, consent) VALUES (?, ?, ?, ?)'
-      ).bind(name, email, story, consent ? 1 : 0).run();
+      await db
+        .prepare('INSERT INTO stories (name, email, story, consent) VALUES (?, ?, ?, ?)')
+        .bind(name, email, story, consent ? 1 : 0)
+        .run();
     }
 
     return new Response(JSON.stringify({ success: true, message: 'Story submitted for review' }), {

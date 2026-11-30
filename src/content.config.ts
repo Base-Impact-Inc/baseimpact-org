@@ -1,26 +1,26 @@
-import { glob } from "astro/loaders";
-import { defineCollection } from "astro:content";
-import { z } from "astro/zod";
+import { glob } from 'astro/loaders';
+import { defineCollection } from 'astro:content';
+import { z } from 'astro/zod';
 
 const postsCollection = defineCollection({
-  loader: glob({ pattern: "**/*.{md,mdx}", base: "src/content/posts" }),
+  loader: glob({ pattern: '**/*.{md,mdx}', base: 'src/content/posts' }),
   schema: z.object({
     title: z.string(),
     description: z.string().optional(),
     date: z.coerce.date(),
     image: z.string().optional(),
     /** "cover" crops the banner; "contain" keeps the whole photo visible. */
-    imageFit: z.enum(["cover", "contain"]).default("cover"),
+    imageFit: z.enum(['cover', 'contain']).default('cover'),
     categories: z.array(z.string()).default([]),
     tags: z.array(z.string()).default([]),
     featured: z.boolean().default(false),
     draft: z.boolean().default(false),
-    author: z.string().default("Base Impact"),
+    author: z.string().default('Base Impact'),
   }),
 });
 
 const eventsCollection = defineCollection({
-  loader: glob({ pattern: "**/*.{md,mdx}", base: "src/content/events" }),
+  loader: glob({ pattern: '**/*.{md,mdx}', base: 'src/content/events' }),
   schema: z.object({
     title: z.string(),
     description: z.string().optional(),
@@ -31,14 +31,16 @@ const eventsCollection = defineCollection({
     state: z.string().optional(),
     recurring: z.boolean().default(false),
     recurringDay: z.string().optional(),
-    category: z.enum(["volunteer", "community", "fundraiser", "training", "other"]).default("community"),
+    category: z
+      .enum(['volunteer', 'community', 'fundraiser', 'training', 'other'])
+      .default('community'),
     registrationUrl: z.string().optional(),
     draft: z.boolean().default(false),
   }),
 });
 
 const photosCollection = defineCollection({
-  loader: glob({ pattern: "**/*.{md,mdx}", base: "src/content/photos" }),
+  loader: glob({ pattern: '**/*.{md,mdx}', base: 'src/content/photos' }),
   schema: z.object({
     title: z.string(),
     image: z.string(),
@@ -47,7 +49,7 @@ const photosCollection = defineCollection({
     location: z.string().optional(),
     city: z.string().optional(),
     state: z.string().optional(),
-    album: z.string().default("general"),
+    album: z.string().default('general'),
     consent: z.boolean().default(false),
     draft: z.boolean().default(false),
   }),

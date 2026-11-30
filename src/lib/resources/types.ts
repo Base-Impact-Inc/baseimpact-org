@@ -6,14 +6,24 @@
  */
 
 export type ResourceCategory =
-  | "Food Banks"
-  | "Churches & Faith-Based"
-  | "Charity Free Services"
-  | "Shelters & Housing"
-  | "Showers & Hygiene"
-  | "Gas & Transportation Assistance";
+  | 'Food Banks'
+  | 'Churches & Faith-Based'
+  | 'Charity Free Services'
+  | 'Shelters & Housing'
+  | 'Showers & Hygiene'
+  | 'Gas & Transportation Assistance';
 
-export type ResourceCounty = "Brevard" | "Volusia" | "Orange" | "Indian River" | "Seminole" | "Osceola" | "St. Lucie" | "Polk" | "Lake" | "Statewide";
+export type ResourceCounty =
+  | 'Brevard'
+  | 'Volusia'
+  | 'Orange'
+  | 'Indian River'
+  | 'Seminole'
+  | 'Osceola'
+  | 'St. Lucie'
+  | 'Polk'
+  | 'Lake'
+  | 'Statewide';
 
 /**
  * What kind of help an entry provides - the single browse taxonomy.
@@ -23,9 +33,20 @@ export type ResourceCounty = "Brevard" | "Volusia" | "Orange" | "Indian River" |
  * runs it", and conflating the two is what put children's health insurance under a
  * jobs heading.
  */
-export type HelpGroup = "food" | "shelter" | "health" | "money" | "gas" | "basics" | "crisis" | "technology" | "education" | "work" | "legal";
+export type HelpGroup =
+  | 'food'
+  | 'shelter'
+  | 'health'
+  | 'money'
+  | 'gas'
+  | 'basics'
+  | 'crisis'
+  | 'technology'
+  | 'education'
+  | 'work'
+  | 'legal';
 
-export type HelpService = "Food" | "Faith" | "Charity";
+export type HelpService = 'Food' | 'Faith' | 'Charity';
 
 export type Resource = {
   id: string;
@@ -52,15 +73,15 @@ export type Resource = {
    * different domain than `website` - a program documented on a county site, for example.
    */
   serviceUrl?: string;
-    /**
-     * The page this entry's address, hours, and phone were last confirmed from.
-     *
-     * Provenance, not a link for visitors to follow. Without it there is no way to tell a
-     * verified listing from one somebody typed in from memory, and no way to re-check an
-     * entry later without starting the research over.
-     */
-    sourceUrl?: string;
-    description: string;
+  /**
+   * The page this entry's address, hours, and phone were last confirmed from.
+   *
+   * Provenance, not a link for visitors to follow. Without it there is no way to tell a
+   * verified listing from one somebody typed in from memory, and no way to re-check an
+   * entry later without starting the research over.
+   */
+  sourceUrl?: string;
+  description: string;
   hoursText: string;
   /**
    * Opening ranges keyed by weekday (Sunday 0 … Saturday 6). A day maps to a LIST of
@@ -132,29 +153,29 @@ export type Resource = {
 };
 
 export type TownName =
-  "Cocoa" |
-  "Cocoa Beach" |
-  "Daytona Beach" |
-  "DeLand" |
-  "Edgewater" |
-  "Melbourne" |
-  "Merritt Island" |
-  "Mims" |
-  "Mobile" |
-  "National" |
-  "New Smyrna Beach" |
-  "Orlando" |
-  "Ormond Beach" |
-  "Rockledge" |
-  "Scottsmoor" |
-  "Statewide" |
-  "Titusville" |
-  "Viera" |
-  "Winter Garden";
+  | 'Cocoa'
+  | 'Cocoa Beach'
+  | 'Daytona Beach'
+  | 'DeLand'
+  | 'Edgewater'
+  | 'Melbourne'
+  | 'Merritt Island'
+  | 'Mims'
+  | 'Mobile'
+  | 'National'
+  | 'New Smyrna Beach'
+  | 'Orlando'
+  | 'Ormond Beach'
+  | 'Rockledge'
+  | 'Scottsmoor'
+  | 'Statewide'
+  | 'Titusville'
+  | 'Viera'
+  | 'Winter Garden';
 
 export type Coordinates = { lat: number; lng: number };
 
-export type AvailabilityStatus = "OPEN" | "SOON" | "CLOSED" | "UNKNOWN";
+export type AvailabilityStatus = 'OPEN' | 'SOON' | 'CLOSED' | 'UNKNOWN';
 
 export type Availability = {
   status: AvailabilityStatus;

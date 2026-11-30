@@ -82,9 +82,7 @@ export class HaversineProvider implements RoutingProvider {
     const dLon = ((lon2 - lon1) * Math.PI) / 180;
     const a =
       Math.sin(dLat / 2) ** 2 +
-      Math.cos((lat1 * Math.PI) / 180) *
-        Math.cos((lat2 * Math.PI) / 180) *
-        Math.sin(dLon / 2) ** 2;
+      Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLon / 2) ** 2;
     return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) * 10) / 10;
   }
 }
@@ -143,7 +141,9 @@ export async function upgradeDistances(
     cacheKey,
   } = options;
 
-  const sorted = [...resources].sort((a, b) => (a.distanceMiles || 9999) - (b.distanceMiles || 9999));
+  const sorted = [...resources].sort(
+    (a, b) => (a.distanceMiles || 9999) - (b.distanceMiles || 9999)
+  );
   const toUpgrade = sorted.slice(0, upgradeLimit);
   const remaining = sorted.slice(upgradeLimit);
 
@@ -153,7 +153,9 @@ export async function upgradeDistances(
     const cached = getCachedDistances(cacheKey, origin, provider.id, mode, toUpgrade);
     if (cached) {
       applyCachedDistances(toUpgrade, cached);
-      return [...toUpgrade, ...remaining].sort((a, b) => (a.distanceMiles || 9999) - (b.distanceMiles || 9999));
+      return [...toUpgrade, ...remaining].sort(
+        (a, b) => (a.distanceMiles || 9999) - (b.distanceMiles || 9999)
+      );
     }
   }
 
@@ -175,11 +177,19 @@ export async function upgradeDistances(
     console.warn('Routing upgrade failed, keeping Haversine distances:', e);
   }
 
-  const upgradedSorted = toUpgrade.sort((a, b) => (a.distanceMiles || 9999) - (b.distanceMiles || 9999));
+  const upgradedSorted = toUpgrade.sort(
+    (a, b) => (a.distanceMiles || 9999) - (b.distanceMiles || 9999)
+  );
   return [...upgradedSorted, ...remaining];
 }
 
-function buildCacheKey(prefix: string, origin: Coordinate, providerId: string, mode: TravelMode, resourceIds: string[]): string {
+function buildCacheKey(
+  prefix: string,
+  origin: Coordinate,
+  providerId: string,
+  mode: TravelMode,
+  resourceIds: string[]
+): string {
   const coordKey = origin.lat.toFixed(4) + ',' + origin.lng.toFixed(4);
   const idsKey = resourceIds.slice(0, 50).join(',');
   return prefix + ':' + providerId + ':' + mode + ':' + coordKey + ':' + idsKey;
@@ -193,7 +203,13 @@ function getCachedDistances(
   resources: ResourceWithCoords[]
 ): Map<string, number> | null {
   try {
-    const key = buildCacheKey(prefix, origin, providerId, mode, resources.map((r) => r.id));
+    const key = buildCacheKey(
+      prefix,
+      origin,
+      providerId,
+      mode,
+      resources.map((r) => r.id)
+    );
     const stored = sessionStorage.getItem(key);
     if (!stored) return null;
     const data = JSON.parse(stored);
@@ -215,7 +231,13 @@ function cacheDistances(
   resources: ResourceWithCoords[]
 ): void {
   try {
-    const key = buildCacheKey(prefix, origin, providerId, mode, resources.map((r) => r.id));
+    const key = buildCacheKey(
+      prefix,
+      origin,
+      providerId,
+      mode,
+      resources.map((r) => r.id)
+    );
     const distances: Record<string, number> = {};
     resources.forEach((r) => {
       const d = r.distanceMiles;

@@ -29,7 +29,10 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "cspell": "10.6.0",
     "playwright": "^1.65.1",
+    "prettier": "3.10.1",
+    "prettier-plugin-astro": "1.1.2",
     "typescript": "^6.0.3"
   },
   "description": "Open-source crisis resource directory & nonprofit tech platform for Brevard/Volusia/Orange counties, FL",

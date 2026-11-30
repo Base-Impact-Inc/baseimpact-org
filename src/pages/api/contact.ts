@@ -40,7 +40,9 @@ const STATUS: Record<string, number> = {
 
 async function hashIp(ip: string): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ip));
-  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
 }
 
 function json(body: unknown, status: number): Response {
@@ -96,7 +98,11 @@ function success(request: Request): Response {
   if ((request.headers.get('accept') ?? '').includes('application/json')) {
     return json({ ok: true }, 200);
   }
-  return htmlResult('Message sent', 'Thanks — your message was sent. We reply within a few business days.', true);
+  return htmlResult(
+    'Message sent',
+    'Thanks — your message was sent. We reply within a few business days.',
+    true
+  );
 }
 
 async function checkTurnstile(token: string, secret: string, ip: string): Promise<boolean> {
@@ -129,7 +135,10 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
 
     const clientIp = clientAddress || request.headers.get('cf-connecting-ip') || 'unknown';
 
-    if (cf.TURNSTILE_SECRET && !(await checkTurnstile(turnstileToken, cf.TURNSTILE_SECRET, clientIp))) {
+    if (
+      cf.TURNSTILE_SECRET &&
+      !(await checkTurnstile(turnstileToken, cf.TURNSTILE_SECRET, clientIp))
+    ) {
       return fail(request, 'verify');
     }
 
@@ -137,7 +146,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     const limitRow = await db
       .prepare(
         `SELECT COUNT(*) AS count FROM rate_limits
-         WHERE ip_hash = ? AND action = ? AND created_at > datetime('now', '-1 hour')`,
+         WHERE ip_hash = ? AND action = ? AND created_at > datetime('now', '-1 hour')`
       )
       .bind(ipHash, 'contact')
       .first<{ count: number }>();
@@ -147,7 +156,10 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       .prepare('INSERT INTO contact_messages (name, email, message) VALUES (?, ?, ?)')
       .bind(name.slice(0, 200), email.slice(0, 200) || null, message.slice(0, 4000))
       .run();
-    await db.prepare('INSERT INTO rate_limits (ip_hash, action) VALUES (?, ?)').bind(ipHash, 'contact').run();
+    await db
+      .prepare('INSERT INTO rate_limits (ip_hash, action) VALUES (?, ?)')
+      .bind(ipHash, 'contact')
+      .run();
 
     return success(request);
   } catch {

@@ -19,7 +19,7 @@ export const GET: APIRoute = async ({ url }) => {
         headers: { 'Content-Type': 'application/json' },
       });
     }
-    const data = await res.json() as any;
+    const data = (await res.json()) as any;
     const place = data.places?.[0];
     if (!place) {
       return new Response(JSON.stringify({ error: 'ZIP not found' }), {
@@ -27,14 +27,17 @@ export const GET: APIRoute = async ({ url }) => {
         headers: { 'Content-Type': 'application/json' },
       });
     }
-    return new Response(JSON.stringify({
-      lat: parseFloat(place.latitude),
-      lng: parseFloat(place.longitude),
-      label: `${place['place name']}, ${place['state abbreviation']}`,
-    }), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json' },
-    });
+    return new Response(
+      JSON.stringify({
+        lat: parseFloat(place.latitude),
+        lng: parseFloat(place.longitude),
+        label: `${place['place name']}, ${place['state abbreviation']}`,
+      }),
+      {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }
+    );
   } catch {
     return new Response(JSON.stringify({ error: 'Geocoding failed' }), {
       status: 500,

@@ -4,8 +4,8 @@ export function telHref(phone: string): string {
   // the number. RFC 3966 carries it in the `;ext=` parameter instead. Phones ignore
   // that parameter rather than misdialing, so the entry stays usable either way.
   const ext = phone.match(/\b(?:ext\.?|extension|x)\s*(\d{1,6})\b/i);
-  const base = (ext ? phone.slice(0, ext.index) : phone).replace(/[^\d+]/g, "");
-  if (!base) return "";
+  const base = (ext ? phone.slice(0, ext.index) : phone).replace(/[^\d+]/g, '');
+  if (!base) return '';
   return ext ? `tel:${base};ext=${ext[1]}` : `tel:${base}`;
 }
 
@@ -61,7 +61,7 @@ export function driveHref(address: string): string {
  */
 export function domainOf(url: string): string {
   try {
-    return new URL(url).hostname.replace(/^www\./, "");
+    return new URL(url).hostname.replace(/^www\./, '');
   } catch {
     return url;
   }
@@ -96,24 +96,24 @@ export function servicePageLabel(url: string, mainUrl?: string): string {
   }
   if (!sameHost) return domainOf(url);
 
-  const segments = parsed.pathname.split("/").filter(Boolean);
+  const segments = parsed.pathname.split('/').filter(Boolean);
   const last = segments[segments.length - 1];
-  if (!last) return "Their site";
+  if (!last) return 'Their site';
 
   // Drop purely numeric segments rather than only a trailing one: CMS-generated paths
   // like "/about-4-1" leave "about 4" if you strip just the last, which reads as a
   // typo. Numbers in a slug are nearly always a CMS artefact, not part of the name.
   const words = last
-    .replace(/\.(html?|php|aspx?)$/i, "")
+    .replace(/\.(html?|php|aspx?)$/i, '')
     .split(/[-_]+/)
     .filter((w) => w.length > 0 && !/^\d+$/.test(w))
-    .join(" ")
+    .join(' ')
     .trim();
 
   // "/about-4-1" reduces to just "about", which describes nothing. Fall back to a label
   // that is vague but true rather than one that is specific and wrong.
   if (words.length < 4 || /^(about|page|index|home|more|info)$/i.test(words)) {
-    return "Service page";
+    return 'Service page';
   }
   return words.charAt(0).toUpperCase() + words.slice(1);
 }

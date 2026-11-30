@@ -5,7 +5,14 @@ import TurnstileWidget from '../components/TurnstileWidget.astro';
 
 <Base>
   <div class="picture-band">
-    <img src="/assets/tech-support-session.jpg" alt="Technology support session helping a neighbor" width="1920" height="1280" loading="lazy" decoding="async" />
+    <img
+      src="/assets/tech-support-session.jpg"
+      alt="Technology support session helping a neighbor"
+      width="1920"
+      height="1280"
+      loading="lazy"
+      decoding="async"
+    />
   </div>
   <h1 class="font-display text-3xl font-semibold text-body mb-4 fade-in">Contact Us</h1>
 
@@ -16,12 +23,16 @@ import TurnstileWidget from '../components/TurnstileWidget.astro';
   <div class="grid gap-4 sm:grid-cols-2 max-w-2xl mb-8">
     <div class="rounded-2xl bg-card p-5 shadow-[var(--shadow-border)]">
       <p class="text-xs font-bold uppercase tracking-widest text-faint mb-1">Phone</p>
-      <a href="tel:+132****0999" class="text-accent font-semibold">(321) 323-0999</a>
+      <a href="tel:+132****0999" class="text-accent font-semibold">
+        (321) 323-0999
+      </a>
       <p class="text-sm text-muted mt-1">Call or text · by appointment only</p>
     </div>
     <div class="rounded-2xl bg-card p-5 shadow-[var(--shadow-border)]">
       <p class="text-xs font-bold uppercase tracking-widest text-faint mb-1">Email</p>
-      <a href="mailto:info@baseimpact.org" class="text-accent font-semibold break-all">info@baseimpact.org</a>
+      <a href="mailto:info@baseimpact.org" class="text-accent font-semibold break-all">
+        info@baseimpact.org
+      </a>
       <p class="text-sm text-muted mt-1">We reply within a few business days</p>
     </div>
     <div class="rounded-2xl bg-card p-5 shadow-[var(--shadow-border)]">
@@ -31,30 +42,58 @@ import TurnstileWidget from '../components/TurnstileWidget.astro';
     </div>
     <div class="rounded-2xl bg-card p-5 shadow-[var(--shadow-border)]">
       <p class="text-xs font-bold uppercase tracking-widest text-faint mb-1">Need help now?</p>
-      <a href="tel:211" class="text-accent font-semibold">Call 211</a>
+      <a href="tel:211" class="text-accent font-semibold">
+        Call 211
+      </a>
       <p class="text-sm text-muted mt-1">24/7 crisis &amp; referral line for Florida</p>
     </div>
   </div>
 
   <form id="contact-form" class="max-w-lg space-y-4" method="POST" action="/api/contact">
     <div>
-      <label for="name" class="block text-sm font-semibold text-body mb-1">Name</label>
-      <input type="text" id="name" name="name" required autocomplete="name"
-        class="w-full rounded-lg border border-line bg-card px-3 py-2 text-body" />
+      <label for="name" class="block text-sm font-semibold text-body mb-1">
+        Name
+      </label>
+      <input
+        type="text"
+        id="name"
+        name="name"
+        required
+        autocomplete="name"
+        class="w-full rounded-lg border border-line bg-card px-3 py-2 text-body"
+      />
     </div>
     <div>
-      <label for="email" class="block text-sm font-semibold text-body mb-1">Email</label>
-      <input type="email" id="email" name="email" required autocomplete="email"
-        class="w-full rounded-lg border border-line bg-card px-3 py-2 text-body" />
+      <label for="email" class="block text-sm font-semibold text-body mb-1">
+        Email
+      </label>
+      <input
+        type="email"
+        id="email"
+        name="email"
+        required
+        autocomplete="email"
+        class="w-full rounded-lg border border-line bg-card px-3 py-2 text-body"
+      />
     </div>
     <div>
-      <label for="message" class="block text-sm font-semibold text-body mb-1">Message</label>
-      <textarea id="message" name="message" rows="4" required
-        class="w-full rounded-lg border border-line bg-card px-3 py-2 text-body"></textarea>
+      <label for="message" class="block text-sm font-semibold text-body mb-1">
+        Message
+      </label>
+      <textarea
+        id="message"
+        name="message"
+        rows="4"
+        required
+        class="w-full rounded-lg border border-line bg-card px-3 py-2 text-body"
+      ></textarea>
     </div>
     <TurnstileWidget />
-    <button type="submit" id="contact-submit"
-      class="rounded-xl bg-fill px-6 py-3 text-base font-semibold text-on-fill hover:bg-fill-hover">
+    <button
+      type="submit"
+      id="contact-submit"
+      class="rounded-xl bg-fill px-6 py-3 text-base font-semibold text-on-fill hover:bg-fill-hover"
+    >
       Send message
     </button>
   </form>
@@ -90,7 +129,8 @@ import TurnstileWidget from '../components/TurnstileWidget.astro';
         form.reset();
       } else {
         status.className = 'mb-6 max-w-lg alert-error';
-        status.textContent = data.message || 'Something went wrong. Please try again in a few minutes.';
+        status.textContent =
+          data.message || 'Something went wrong. Please try again in a few minutes.';
       }
       status.setAttribute('role', res.ok ? 'status' : 'alert');
       status.tabIndex = -1;

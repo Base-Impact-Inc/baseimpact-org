@@ -75,19 +75,26 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     const email = body.email?.trim() ?? '';
     const turnstileToken = body.turnstile_token?.trim() ?? '';
 
-    if (!resourceId || !issueType) return json({ error: 'Resource and issue type are required' }, 400);
+    if (!resourceId || !issueType)
+      return json({ error: 'Resource and issue type are required' }, 400);
     if (!ISSUE_TYPES.has(issueType)) return json({ error: 'Invalid issue type' }, 400);
 
     const db = cf.baseimpact_verify;
     if (!db) return json({ error: 'Server error' }, 500);
 
-    const resource = await db.prepare('SELECT id FROM resources WHERE id = ?').bind(resourceId).first();
+    const resource = await db
+      .prepare('SELECT id FROM resources WHERE id = ?')
+      .bind(resourceId)
+      .first();
     if (!resource) return json({ error: 'Resource not found' }, 404);
 
     const clientIp = clientAddress || request.headers.get('cf-connecting-ip') || 'unknown';
 
     if (cf.TURNSTILE_SECRET) {
-      if (!turnstileToken || !(await verifyTurnstile(turnstileToken, cf.TURNSTILE_SECRET, clientIp))) {
+      if (
+        !turnstileToken ||
+        !(await verifyTurnstile(turnstileToken, cf.TURNSTILE_SECRET, clientIp))
+      ) {
         return json({ error: 'Verification failed' }, 403);
       }
     }
@@ -96,7 +103,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     const limitRow = await db
       .prepare(
         `SELECT COUNT(*) AS count FROM rate_limits
-         WHERE ip_hash = ? AND action = ? AND created_at > datetime('now', '-1 hour')`,
+         WHERE ip_hash = ? AND action = ? AND created_at > datetime('now', '-1 hour')`
       )
       .bind(ipHash, 'report')
       .first<{ count: number }>();
@@ -106,12 +113,15 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
 
     await db
       .prepare(
-        'INSERT INTO resource_reports (resource_id, resource_name, issue_type, details, email) VALUES (?, ?, ?, ?, ?)',
+        'INSERT INTO resource_reports (resource_id, resource_name, issue_type, details, email) VALUES (?, ?, ?, ?, ?)'
       )
       .bind(resourceId, resourceName || resourceId, issueType, details || null, email || null)
       .run();
 
-    await db.prepare('INSERT INTO rate_limits (ip_hash, action) VALUES (?, ?)').bind(ipHash, 'report').run();
+    await db
+      .prepare('INSERT INTO rate_limits (ip_hash, action) VALUES (?, ?)')
+      .bind(ipHash, 'report')
+      .run();
 
     return json({ ok: true });
   } catch {

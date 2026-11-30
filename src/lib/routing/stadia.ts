@@ -10,7 +10,14 @@
  * Docs: https://docs.stadiamaps.com/routing/matrix/
  */
 
-import type { RoutingProvider, MatrixRequest, MatrixResponse, MatrixElement, TravelMode, Coordinate } from './provider.js';
+import type {
+  RoutingProvider,
+  MatrixRequest,
+  MatrixResponse,
+  MatrixElement,
+  TravelMode,
+  Coordinate,
+} from './provider.js';
 
 interface StadiaMatrixResponse {
   sources_to_targets: number[][]; // distances in meters
