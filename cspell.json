@@ -100,6 +100,7 @@
     "caridades",
     "casb",
     "categor\u00eda",
+    "catthehacker",
     "cat\u00f3licas",
     "ccpa",
     "ccsm",
@@ -519,5 +520,7 @@
     "*.bak",
     "**/*.lock"
   ],
-  "ignoreRegExpList": ["\\b[0-9a-f]{7,40}\\b"]
+  "ignoreRegExpList": [
+    "\\b[0-9a-f]{7,40}\\b"
+  ]
 }
