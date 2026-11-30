@@ -1,0 +1,80 @@
+name: site checks and deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    name: deterministic checks
+    runs-on: verify
+    steps:
+      - name: Checkout (pinned)
+        uses: https://data.forgejo.org/actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build (blocking)
+        run: npm run build
+
+      - name: npm audit (report only)
+        continue-on-error: true
+        run: npm audit --audit-level=high
+
+      - name: ShellCheck (pinned, report only)
+        continue-on-error: true
+        uses: docker://koalaman/shellcheck@sha256:ae5c233b49236e4683a6d6440f0e909003d96fb780a909bfd83b8c0e0d5165d7
+        with:
+          args: scripts/*.sh
+
+      - name: markdownlint (pinned, report only)
+        continue-on-error: true
+        uses: docker://markdownlint/markdownlint@sha256:76308d71bcc351d1f995bc1ca09f6c8014047f7018d6d87415e99bd04afc9c35
+        with:
+          args: README.md docs/*.md
+
+      - name: Lychee link check (pinned, report only)
+        continue-on-error: true
+        uses: docker://lycheeverse/lychee@sha256:001cb2f8f6a96c87c238ba8c0e48f33f6a4a39141de37523bcbba039b2052337
+        with:
+          args: --no-progress dist/client
+
+      - name: Trivy scan (pinned, report only)
+        continue-on-error: true
+        uses: docker://aquasec/trivy@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
+        with:
+          args: fs --scanners vuln,secret --exit-code 0 .
+
+      - name: Pa11y accessibility (report only)
+        continue-on-error: true
+        run: |
+          npm i --no-save pa11y@8 >/dev/null 2>&1
+          nohup python3 -m http.server 4321 --bind 127.0.0.1 --directory dist/client >/tmp/serve.log 2>&1 &
+          sleep 3
+          npx pa11y http://127.0.0.1:4321/ --standard WCAG2AA --reporter json > pa11y-report.json || true
+          echo "Pa11y report written to pa11y-report.json (not committed)"
+
+  deploy:
+    name: deploy production Worker
+    needs: verify
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true' }}
+    runs-on: verify
+    steps:
+      - name: Checkout (pinned)
+        uses: https://data.forgejo.org/actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+
+      - name: Install and build
+        run: npm ci && npm run build
+
+      - name: Deploy baseimpact-org Worker to Cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler deploy
