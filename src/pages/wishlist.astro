@@ -1,6 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
-import { ITEMS, TIERS, TIER_LABELS, TIER_TINT, TIER_TEXT, type Tier } from '../lib/wishlist-items';
+import {
+  ITEMS,
+  TIERS,
+  TIER_LABELS,
+  TIER_TINT,
+  TIER_TEXT,
+} from '../lib/wishlist-items';
 import PreferredGivingNote from '../components/PreferredGivingNote.astro';
 
 // Group items by priority tier so donors see the most urgent needs first.
@@ -115,6 +121,67 @@ function cta(item: (typeof ITEMS)[0]) {
         >
           Give now · /donate
         </a>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- Bike Safety                                                    -->
+    <!-- ================================================================== -->
+    <section class="mt-6 fade-in rounded-2xl bg-band p-6 sm:p-8 border border-line">
+      <div class="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h2 class="font-display text-xl font-semibold text-body">Bike Safety</h2>
+          <p class="mt-2 text-sm text-muted leading-relaxed">
+            Lights, locks, and a free safety clinic &mdash; so a neighbor can ride
+            to work or the store without being hit, or having their bike stolen.
+          </p>
+        </div>
+        <span class="inline-flex shrink-0 self-start rounded-full bg-accent px-4 py-2 text-xs font-semibold text-white">
+          New
+        </span>
+      </div>
+      <div class="mt-6 grid gap-4 sm:grid-cols-2">
+        <div class="rounded-xl bg-fill/4 p-4 sm:p-5">
+          <p class="font-display text-lg font-semibold text-body">Bike lights</p>
+          <p class="mt-1 text-xs text-faint">
+            Ascher USB rechargeable front + rear set &amp; taillight
+          </p>
+          <a
+            href="https://www.amazon.com/dp/B07FC9NRRR"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="mt-4 inline-flex min-h-11 items-center rounded-full bg-accent px-6 py-2 text-sm font-semibold text-white hover:bg-accent-hover btn-pill"
+          >
+            Buy on Amazon
+          </a>
+        </div>
+        <div class="rounded-xl bg-fill/4 p-4 sm:p-5">
+          <p class="font-display text-lg font-semibold text-body">Bike locks</p>
+          <p class="mt-1 text-xs text-faint">
+            Kryptonite Evolution Mini-5 U-lock, 13 mm
+          </p>
+          <a
+            href="https://www.amazon.com/dp/B06XCTDYS6"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="mt-4 inline-flex min-h-11 items-center rounded-full bg-accent px-6 py-2 text-sm font-semibold text-white hover:bg-accent-hover btn-pill"
+          >
+            Buy on Amazon
+          </a>
+        </div>
+        <div class="rounded-xl bg-fill/4 p-4 sm:p-5 sm:col-span-2">
+          <p class="font-display text-lg font-semibold text-body">Safety times</p>
+          <p class="mt-1 text-xs text-faint">
+            Free weekly bike-safety clinic: helmet fit, lights and lock check,
+            and road-sense for kids (and the bikes that carry them)
+          </p>
+          <a
+            href="/contact"
+            class="mt-4 inline-flex min-h-11 items-center rounded-full bg-warm-orange px-6 py-2 text-sm font-semibold text-white hover:bg-warm-orange/90 btn-pill"
+          >
+            Sign up &middot; contact us
+          </a>
+        </div>
       </div>
     </section>
 
