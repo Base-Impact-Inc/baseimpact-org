@@ -1,12 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import {
-  ITEMS,
-  TIERS,
-  TIER_LABELS,
-  TIER_TINT,
-  TIER_TEXT,
-} from '../lib/wishlist-items';
+import { ITEMS, TIERS, TIER_LABELS, TIER_TINT, TIER_TEXT } from '../lib/wishlist-items';
 import PreferredGivingNote from '../components/PreferredGivingNote.astro';
 
 // Group items by priority tier so donors see the most urgent needs first.
@@ -79,8 +73,8 @@ function cta(item: (typeof ITEMS)[0]) {
       <div>
         <h2 class="font-display text-xl font-semibold text-body">Our Amazon Wish List</h2>
         <p class="mt-2 text-sm text-muted leading-relaxed">
-          See our shared <em>Amazon Wish List</em> (view-only) below, or buy each item directly
-          from its verified product page using the
+          See our shared <em>Amazon Wish List</em> (view-only) below, or buy each item directly from
+          its verified product page using the
           <span class="text-body font-medium underline">"Buy on Amazon"</span>
           links on the item cards below.
         </p>
@@ -97,8 +91,7 @@ function cta(item: (typeof ITEMS)[0]) {
         <p class="mt-3 text-xs text-faint">
           <mark class="bg-inset rounded px-1 py-0.5 text-body">View-only link</mark>
           &nbsp;·&nbsp; Every product link on this page is a real, verified Amazon product page
-          (checked 2026-11-20). Prices are the US Amazon displayed price on that date, not a
-          quote.
+          (checked 2026-11-20). Prices are the US Amazon displayed price on that date, not a quote.
         </p>
       </div>
     </section>
@@ -133,8 +126,8 @@ function cta(item: (typeof ITEMS)[0]) {
         <div>
           <h2 class="font-display text-xl font-semibold text-body">Bike-safety clinic</h2>
           <p class="mt-2 text-sm text-muted leading-relaxed">
-            Free weekly clinic — helmet fit, lights and lock check, road sense for
-            kids and the bikes that carry them.
+            Free weekly clinic — helmet fit, lights and lock check, road sense for kids and the
+            bikes that carry them.
           </p>
         </div>
         <a
@@ -248,7 +241,7 @@ function cta(item: (typeof ITEMS)[0]) {
     <!-- ================================================================== -->
     <!-- Item cards grouped by tier                                        -->
     <!-- ================================================================== -->
-    <section class="mt-12 pb-12 fade-in">
+    <section class="mt-12 pb-12">
       <div class="section-header">
         <div>
           <p class="eyebrow mb-1">What's on the list</p>

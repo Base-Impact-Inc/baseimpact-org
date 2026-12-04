@@ -161,9 +161,25 @@ const ogImageUrl = ogImage.startsWith('http') ? ogImage : `${siteUrl}${ogImage}`
           },
           { threshold: 0.12, rootMargin: '0px 0px -8% 0px' }
         );
+        // Some containers are taller than the entire viewport (the item-list
+        // section is ~12,900px). A 12% threshold is unreachable for those in a
+        // normal viewport, so they would stay invisible forever. Reveal them as
+        // soon as any part of them enters the viewport instead.
+        const tallIo = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add(revealClass(entry.target));
+                tallIo.unobserve(entry.target);
+              }
+            }
+          },
+          { threshold: 0, rootMargin: '0px 0px -8% 0px' }
+        );
         revealEls.forEach((el) => {
           const r = el.getBoundingClientRect();
           if (r.top < window.innerHeight && r.bottom > 0) el.classList.add(revealClass(el));
+          else if (r.height > window.innerHeight * 2) tallIo.observe(el);
           else io.observe(el);
         });
       } else {

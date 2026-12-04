@@ -1850,6 +1850,16 @@ textarea:focus-visible {
   }
 }
 
+/* Print / full-page captures: never hide content that is below the fold */
+@media print {
+  [data-reveal],
+  .fade-in,
+  .stagger-children > * {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
 /* Better keyboard navigation */
 :focus-visible {
   outline: 3px solid var(--color-signal);
