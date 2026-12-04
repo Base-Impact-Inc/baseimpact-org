@@ -55,7 +55,7 @@ const stories = (await getCollection('posts', (p) => !p.data.draft))
 
 <Base title="Base Impact. Find help, get connected.">
   <!-- ───────────────────────── HERO ───────────────────────── -->
-  <section class="lp-hero rounded-5" style="margin-inline: -1rem;" data-reveal="fade">
+  <section class="lp-hero rounded-5" style="margin-inline: -1rem;">
     <div
       class="lp-hero-bg"
       style="background-image: url('/assets/lifepointe-warehouse-shelves.jpg');"
@@ -66,10 +66,8 @@ const stories = (await getCollection('posts', (p) => !p.data.draft))
 
     <div class="lp-hero-content">
       <div class="px-6 py-16 sm:py-24">
-        <p class="eyebrow" data-reveal="fade-up" data-delay="1">
-          Base Impact · Brevard, Volusia &amp; Orange Counties
-        </p>
-        <h1 class="lp-hero-title mt-4" data-reveal="fade-up" data-delay="2">
+        <p class="eyebrow">Base Impact · Brevard, Volusia &amp; Orange Counties</p>
+        <h1 class="lp-hero-title mt-4">
           Help
           <span style="color: var(--color-accent);" aria-hidden="true">
             .
@@ -79,11 +77,11 @@ const stories = (await getCollection('posts', (p) => !p.data.draft))
             Find food, shelter, and essentials in Brevard, Volusia, and Orange Counties.
           </span>
         </h1>
-        <p class="lp-hero-sub mt-5" data-reveal="fade-up" data-delay="3">
+        <p class="lp-hero-sub mt-5">
           Base Impact connects people with food, shelter, showers, and essentials — and helps small
           nonprofits keep their technology working.
         </p>
-        <div class="mt-8 flex flex-wrap gap-3" data-reveal="fade-up" data-delay="4">
+        <div class="mt-8 flex flex-wrap gap-3">
           <a href="/directory" class="btn btn-primary btn-xl">
             Find help near you
             <svg
@@ -114,7 +112,7 @@ const stories = (await getCollection('posts', (p) => !p.data.draft))
         </div>
 
         <!-- Emergency quick dial: never more than a tap away -->
-        <div class="mt-10 flex flex-wrap gap-3" data-reveal="fade-up" data-delay="5">
+        <div class="mt-10 flex flex-wrap gap-3">
           <a href="tel:211" class="lp-card" style="padding: 1rem 1.25rem; min-width: 11rem;">
             <span class="eyebrow">24/7 local help</span>
             <span
@@ -147,7 +145,7 @@ const stories = (await getCollection('posts', (p) => !p.data.draft))
     <div class="px-4 sm:px-6">
       <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
         {stats.map((s, i) => (
-          <div data-reveal="zoom-in-up" data-delay={String(i + 1)}>
+          <div>
             <p class="stat-big">
               <span class="count-up" data-count-up={s.value} data-count-suffix={s.suffix}>
                 0{s.suffix}
@@ -163,7 +161,7 @@ const stories = (await getCollection('posts', (p) => !p.data.draft))
   <!-- ───────────────────────── WHAT WE DO (ThreeTopics) ───────────────────────── -->
   <section class="py-vh-3">
     <div class="grid gap-8 md:grid-cols-2 md:items-start">
-      <div data-reveal="fade-right">
+      <div>
         <span class="eyebrow">What we do</span>
         <h2 class="display-4 mt-3">
           Immediate needs first. Then the skills and tools that keep people housed, employed, and
@@ -172,12 +170,7 @@ const stories = (await getCollection('posts', (p) => !p.data.draft))
       </div>
       <div class="md:pt-2">
         {pillars.map((p, i) => (
-          <div
-            class="flex flex-col gap-1 py-5 border-t"
-            style="border-color: var(--color-line);"
-            data-reveal="fade-left"
-            data-delay={String(i + 1)}
-          >
+          <div class="flex flex-col gap-1 py-5 border-t" style="border-color: var(--color-line);">
             <a
               href={p.href}
               class="link-fancy text-lg font-semibold"
@@ -207,12 +200,7 @@ const stories = (await getCollection('posts', (p) => !p.data.draft))
 
     <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
       {pillars.map((p, i) => (
-        <a
-          href={p.href}
-          class="lp-card group block"
-          data-reveal="zoom-in-up"
-          data-delay={String((i % 4) + 1)}
-        >
+        <a href={p.href} class="lp-card group block">
           <div class="lp-card-media" style="aspect-ratio: 4 / 3;">
             <img src={p.img} alt={p.alt} loading="lazy" decoding="async" width="800" height="600" />
           </div>
@@ -243,7 +231,7 @@ const stories = (await getCollection('posts', (p) => !p.data.draft))
 
   <!-- ───────────────────────── BELIEF STATEMENT ───────────────────────── -->
   <section class="py-vh-3">
-    <div class="rounded-5 gradient p-8 sm:p-12" data-reveal="zoom-in">
+    <div class="rounded-5 gradient p-8 sm:p-12">
       <p class="display-4" style="max-width: 24ch; color: #fff;">
         We believe everyone deserves a working device, a working connection, and someone to show
         them how.
@@ -265,7 +253,7 @@ const stories = (await getCollection('posts', (p) => !p.data.draft))
 
     <div class="grid gap-5 md:grid-cols-3">
       {stories.map((story, i) => (
-        <article class="lp-card flex flex-col" data-reveal="zoom-in-up" data-delay={String(i + 1)}>
+        <article class="lp-card flex flex-col">
           {story.data.image && (
             <div class="lp-card-media" style="aspect-ratio: 16 / 10;">
               <img
@@ -302,23 +290,16 @@ const stories = (await getCollection('posts', (p) => !p.data.draft))
   <!-- ───────────────────────── DONATE ───────────────────────── -->
   <section class="py-vh-5" style="margin-inline: -1rem;">
     <div class="px-4 sm:px-6 text-center">
-      <p class="display-huge" data-reveal="fade-up">
-        Donate
-      </p>
-      <p
-        class="section-lead mx-auto"
-        style="text-align: center;"
-        data-reveal="fade-up"
-        data-delay="1"
-      >
+      <p class="display-huge">Donate</p>
+      <p class="section-lead mx-auto" style="text-align: center;">
         Help us keep connecting people with the resources they need.
       </p>
-      <div class="mt-6" data-reveal="fade-up" data-delay="2">
+      <div class="mt-6">
         <a href="/donate" class="btn btn-light btn-xl">
           Give now
         </a>
       </div>
-      <p class="text-sm text-faint mt-6" data-reveal="fade-up" data-delay="3">
+      <p class="text-sm text-faint mt-6">
         Base Impact Inc. is a Florida nonprofit corporation. Donations are not currently
         tax-deductible while 501(c)(3) status is pending.
       </p>

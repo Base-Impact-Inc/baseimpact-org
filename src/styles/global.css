@@ -668,64 +668,6 @@ body::after {
 
 /* ── Kairo-inspired design upgrades (stage 2) ── */
 
-/* Scroll fade-in animations (CSS-only, enhanced by IntersectionObserver) */
-.fade-in {
-  opacity: 0;
-  transform: translateY(1.5rem);
-  transition:
-    opacity 0.6s var(--ease-out-expo),
-    transform 0.6s var(--ease-out-expo);
-}
-.fade-in.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-@media (prefers-reduced-motion: reduce) {
-  .fade-in {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-}
-
-/* Staggered children */
-.stagger-children > * {
-  opacity: 0;
-  transform: translateY(1rem);
-  transition:
-    opacity 0.5s var(--ease-out-expo),
-    transform 0.5s var(--ease-out-expo);
-}
-.stagger-children.visible > *:nth-child(1) {
-  transition-delay: 0ms;
-}
-.stagger-children.visible > *:nth-child(2) {
-  transition-delay: 80ms;
-}
-.stagger-children.visible > *:nth-child(3) {
-  transition-delay: 160ms;
-}
-.stagger-children.visible > *:nth-child(4) {
-  transition-delay: 240ms;
-}
-.stagger-children.visible > *:nth-child(5) {
-  transition-delay: 320ms;
-}
-.stagger-children.visible > *:nth-child(6) {
-  transition-delay: 400ms;
-}
-.stagger-children.visible > * {
-  opacity: 1;
-  transform: translateY(0);
-}
-@media (prefers-reduced-motion: reduce) {
-  .stagger-children > * {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-}
-
 /* Section dividers (Kairo-style subtle lines) */
 .section-divider {
   border: none;
@@ -1843,21 +1785,6 @@ textarea:focus-visible {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .fade-in,
-  .stagger-children > * {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-}
-
-/* Print / full-page captures: never hide content that is below the fold */
-@media print {
-  [data-reveal],
-  .fade-in,
-  .stagger-children > * {
-    opacity: 1 !important;
-    transform: none !important;
-  }
 }
 
 /* Better keyboard navigation */
@@ -2407,7 +2334,7 @@ html {
    LAUNCHPAD COMPONENT LAYER
    Design language ported from kyr0/astro-launchpad (dark-first,
    electric blue, Inter, oversized display type, soft cards,
-   AOS-style reveals) onto modern vanilla CSS + Astro 7.
+   motion patterns) onto modern vanilla CSS + Astro 7.
    ============================================================ */
 
 /* --- layout primitives --- */
@@ -2882,58 +2809,6 @@ li .link-fancy::after {
   max-width: 56ch;
 }
 
-/* --- reveal-on-scroll (AOS-equivalent, modern IO method) --- */
-[data-reveal] {
-  opacity: 0;
-  transition:
-    opacity 0.8s var(--ease-out-expo),
-    transform 0.8s var(--ease-out-expo);
-  will-change: opacity, transform;
-}
-[data-reveal='fade'] {
-  transform: none;
-}
-[data-reveal='fade-up'] {
-  transform: translateY(48px);
-}
-[data-reveal='fade-down'] {
-  transform: translateY(-48px);
-}
-[data-reveal='fade-left'] {
-  transform: translateX(64px);
-}
-[data-reveal='fade-right'] {
-  transform: translateX(-64px);
-}
-[data-reveal='zoom-in'] {
-  transform: scale(0.94);
-}
-[data-reveal='zoom-in-up'] {
-  transform: translateY(48px) scale(0.94);
-}
-[data-reveal].is-visible {
-  opacity: 1;
-  transform: none;
-}
-[data-reveal][data-delay='1'] {
-  transition-delay: 0.08s;
-}
-[data-reveal][data-delay='2'] {
-  transition-delay: 0.16s;
-}
-[data-reveal][data-delay='3'] {
-  transition-delay: 0.24s;
-}
-[data-reveal][data-delay='4'] {
-  transition-delay: 0.32s;
-}
-[data-reveal][data-delay='5'] {
-  transition-delay: 0.4s;
-}
-[data-reveal][data-delay='6'] {
-  transition-delay: 0.48s;
-}
-
 /* --- count-up numbers --- */
 .count-up {
   font-variant-numeric: tabular-nums;
@@ -2979,11 +2854,6 @@ li .link-fancy::after {
   min-width: 200px;
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-reveal] {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
-  }
   .scroll-progress {
     display: none;
   }
