@@ -2247,6 +2247,9 @@ html {
 @media print {
   /* Hide interactive chrome */
   .chip-row,
+  .chip-group-head,
+  .chip-group-toggle,
+  .filter-collapse-summary,
   #location-bar,
   #view-toggle,
   #map-container,
@@ -3195,31 +3198,57 @@ li .link-fancy::after {
   contain-intrinsic-size: 0 280px;
 }
 
-/* Accordion-style chip groups */
-.chip-group summary {
-  cursor: pointer;
-  list-style: none;
+/* Chip groups: the group header filters; the chevron expands/collapses the list */
+.chip-group {
+  margin-top: 0.5rem;
+}
+.chip-group-head {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.chip-group-title {
+  appearance: none;
+  border: none;
+  background: none;
   padding: 0.25rem 0.5rem;
   font-size: 0.7rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--color-faint);
+  border-radius: 0.25rem;
+  cursor: pointer;
 }
-.chip-group summary::-webkit-details-marker {
-  display: none;
+.chip-group-title:hover {
+  color: var(--color-body);
 }
-.chip-group summary::after {
-  content: '▾';
-  font-size: 0.6em;
-  margin-left: 0.5rem;
-  transition: transform 0.2s var(--ease-out-expo);
-  display: inline-block;
+.chip-group-title[aria-pressed='true'] {
+  color: var(--color-on-fill);
+  background: var(--color-fill);
 }
-.chip-group[open] summary::after {
-  transform: rotate(180deg);
+.chip-group-toggle {
+  appearance: none;
+  border: none;
+  background: none;
+  padding: 0.25rem 0.375rem;
+  color: var(--color-faint);
+  font-size: 0.7rem;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: 0.25rem;
 }
-.chip-group:not([open]) .chip-row {
+.chip-group-toggle:hover {
+  color: var(--color-body);
+  background: var(--color-inset);
+}
+.chip-group .chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+}
+.chip-group:not(.open) .chip-row {
   display: none;
 }
 
@@ -3340,15 +3369,55 @@ li .link-fancy::after {
   box-shadow: var(--shadow-border);
 }
 
-/* Filter bar sticky */
+/* Filter bar (not sticky: it would cover results on short screens) */
 .filter-bar {
-  position: sticky;
-  top: 0;
-  z-index: 40;
+  position: static;
   background: var(--color-page);
   border-bottom: 1px solid var(--color-line);
-  backdrop-filter: blur(8px);
-  background: rgb(0 0 0 / 0.95);
+}
+
+/* Mobile filter disclosure */
+.filter-collapse-summary {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .filter-collapse-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    padding: 0.75rem 1rem;
+    background: var(--color-page);
+    border-bottom: 1px solid var(--color-line);
+    color: var(--color-body);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  .filter-collapse-summary::-webkit-details-marker {
+    display: none;
+  }
+  .filter-collapse-summary::after {
+    content: '▾';
+    color: var(--color-faint);
+    font-size: 0.8rem;
+    transition: transform 0.2s var(--ease-out-expo);
+  }
+  .filter-collapse[open] .filter-collapse-summary::after {
+    transform: rotate(180deg);
+  }
+  .filter-summary-count {
+    color: var(--color-muted);
+    font-weight: 500;
+  }
+  .filter-collapse .filter-bar {
+    position: static;
+  }
 }
 
 /* Filter sheet (mobile bottom sheet) */
