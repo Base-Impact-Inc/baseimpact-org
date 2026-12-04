@@ -608,6 +608,18 @@
     });
   });
 
+  document.querySelector('.filter-collapse-summary')?.addEventListener('click', () => {
+    if (!desktopQuery.matches && window.matchMedia('(max-width: 1023px)').matches) {
+      requestAnimationFrame(() => {
+        if (filterCollapse?.open) {
+          document
+            .querySelector('.chip-groups')
+            ?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        }
+      });
+    }
+  });
+
   allChips.forEach((chip) => {
     chip.addEventListener('click', () => {
       activeGroup = chip.getAttribute('data-group') || 'all';
