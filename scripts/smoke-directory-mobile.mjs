@@ -69,7 +69,30 @@ for (const group of ['food', 'shelter', 'health', 'money', 'technology', 'crisis
   s = await state();
   check(`chip ${group} filters`, s.count > 0 && s.groups.length === 1 && s.groups[0] === group,
     `count=${s.count}, groups=${JSON.stringify(s.groups)}`);
-  // reset (sheet auto-closes after category change)
+
+  // The sheet must actually close after a category change; otherwise the fixed
+  // filter bar covers the results (regression: .filter-bar[hidden]{display:flex}).
+  const sheet = await page.evaluate(() => {
+    const bar = document.getElementById('filter-bar');
+    const cs = getComputedStyle(bar);
+    const r = bar.getBoundingClientRect();
+    return {
+      hidden: bar.hidden,
+      display: cs.display,
+      width: Math.round(r.width),
+      height: Math.round(r.height),
+      top: Math.round(r.top),
+      bottom: Math.round(r.bottom),
+    };
+  });
+  check(
+    `sheet closes after ${group} chip`,
+    sheet.hidden && sheet.display === 'none' && sheet.width === 0 && sheet.height === 0,
+    JSON.stringify(sheet),
+  );
+
+  // Reopen before resetting; the sheet is closed after the category click.
+  await ensureSheetOpen();
   await page.locator('.chip-groups button[data-group="all"]').first().click();
   await page.waitForTimeout(150);
 }
