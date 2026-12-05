@@ -1,5 +1,5 @@
 // Service Worker for Base Impact — offline resource directory
-const CACHE_NAME = 'baseimpact-v4';
+const CACHE_NAME = 'baseimpact-v5';
 const OFFLINE_URLS = [
   '/',
   '/directory',
