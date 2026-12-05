@@ -3377,12 +3377,27 @@ li .link-fancy::after {
 }
 
 /* Mobile filter disclosure */
+.filter-collapse {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--color-page);
+}
+
 .filter-collapse-summary {
   display: none;
 }
 
 @media (max-width: 1023px) {
+  .filter-collapse {
+    position: static; /* no sticky needed; toggle is fixed */
+  }
   .filter-collapse-summary {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -3395,28 +3410,70 @@ li .link-fancy::after {
     font-weight: 600;
     cursor: pointer;
     list-style: none;
+    border: none;
+    width: 100%;
+    text-align: left;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
   }
-  .filter-collapse-summary::-webkit-details-marker {
-    display: none;
-  }
-  .filter-collapse-summary::after {
-    content: '▾';
+  .filter-toggle-icon {
+    width: 1.25rem;
+    height: 1.25rem;
     color: var(--color-faint);
-    font-size: 0.8rem;
+    flex-shrink: 0;
     transition: transform 0.2s var(--ease-out-expo);
   }
-  .filter-collapse[open] .filter-collapse-summary::after {
+  .filter-collapse[data-open="true"] .filter-toggle-icon {
     transform: rotate(180deg);
   }
   .filter-summary-count {
     color: var(--color-muted);
     font-weight: 500;
   }
-  .filter-collapse .filter-bar {
-    position: static;
+  
+  /* Bottom sheet for filter bar on mobile */
+  .filter-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 99;
+    max-height: 75vh;
+    overflow-y: auto;
+    border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+    border: 1px solid var(--color-line);
+    border-bottom: none;
+    background: var(--color-card);
+    box-shadow: 0 -4px 24px rgba(0,0,0,0.15);
+    transform: translateY(100%);
+    transition: transform 0.3s var(--ease-out-expo);
+    display: flex;
+    flex-direction: column;
+  }
+  .filter-bar[hidden] {
+    display: flex !important; /* flex for layout, but transformed off-screen */
+  }
+  .filter-collapse[data-open="true"] .filter-bar {
+    transform: translateY(0);
+  }
+  .filter-bar::before {
+    content: '';
+    position: absolute;
+    top: 0.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 3rem;
+    height: 4px;
+    background: var(--color-line);
+    border-radius: 2px;
   }
   .chip-groups {
     scroll-margin-top: 4.5rem;
+    padding-bottom: 2rem; /* space for grabber */
+  }
+  
+  /* Add padding to page top so content doesn't hide behind fixed toggle */
+  .mobile-filter-padding {
+    padding-top: 3.5rem;
   }
 }
 

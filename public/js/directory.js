@@ -75,15 +75,23 @@
   const clearAllFiltersBtn = $('clear-all-filters');
   const clearAllFiltersBtnMobile = $('clear-all-filters-mobile');
   const filterCollapse = $('filter-collapse');
+  const filterToggleBtn = $('filter-toggle');
+  const filterBar = $('filter-bar');
   const filterSummaryCount = $('filter-summary-count');
 
   const desktopQuery = window.matchMedia('(min-width: 1024px)');
 
   function syncFilterCollapse() {
     if (!filterCollapse) return;
-    filterCollapse.open = desktopQuery.matches;
+    const isDesktop = desktopQuery.matches;
+    // On mobile, default to open so filters are immediately accessible
+    const shouldOpen = isDesktop || true;
+    filterCollapse.dataset.open = shouldOpen ? 'true' : 'false';
+    if (filterBar) filterBar.hidden = !shouldOpen;
+    if (filterToggleBtn) filterToggleBtn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+    // Accordion groups: open by default on ALL sizes (users need to see category chips)
     document.querySelectorAll('.chip-group').forEach((group) => {
-      setGroupOpen(group, desktopQuery.matches);
+      setGroupOpen(group, true);
     });
   }
   syncFilterCollapse();
@@ -594,8 +602,10 @@
   }
 
   function handleCategoryChange() {
-    if (filterCollapse && window.matchMedia('(max-width: 1023px)').matches) {
-      filterCollapse.open = false;
+    if (filterCollapse && filterBar && window.matchMedia('(max-width: 1023px)').matches) {
+      filterCollapse.dataset.open = 'false';
+      filterBar.hidden = true;
+      if (filterToggleBtn) filterToggleBtn.setAttribute('aria-expanded', 'false');
     }
     requestAnimationFrame(scrollToResults);
   }
@@ -608,14 +618,16 @@
     });
   });
 
-  document.querySelector('.filter-collapse-summary')?.addEventListener('click', () => {
-    if (!desktopQuery.matches && window.matchMedia('(max-width: 1023px)').matches) {
+  // Mobile filter toggle button
+  filterToggleBtn?.addEventListener('click', () => {
+    const isOpen = filterCollapse.dataset.open === 'true';
+    const nextOpen = !isOpen;
+    filterCollapse.dataset.open = nextOpen ? 'true' : 'false';
+    if (filterBar) filterBar.hidden = !nextOpen;
+    filterToggleBtn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+    if (nextOpen && window.matchMedia('(max-width: 1023px)').matches) {
       requestAnimationFrame(() => {
-        if (filterCollapse?.open) {
-          document
-            .querySelector('.chip-groups')
-            ?.scrollIntoView({ block: 'start', behavior: 'smooth' });
-        }
+        document.querySelector('.chip-groups')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
       });
     }
   });

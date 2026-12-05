@@ -271,16 +271,26 @@ const mapData = JSON.stringify(cardData);
   </div>
 </section>
 
-<section id="directory" class="py-vh-2">
-  <!-- Filter bar: collapsible on mobile, always visible on desktop -->
-  <details id="filter-collapse" class="filter-collapse" open>
-    <summary class="filter-collapse-summary">
+<section id="directory" class="py-vh-2 mobile-filter-padding">
+  <!-- Filter bar: sticky header on mobile, collapsible sheet -->
+  <div id="filter-collapse" class="filter-collapse" data-open="true">
+    <button
+      type="button"
+      id="filter-toggle"
+      class="filter-collapse-summary"
+      aria-expanded="true"
+      aria-controls="filter-bar"
+      aria-label="Toggle filters"
+    >
       <span>Filters</span>
       <span id="filter-summary-count" class="filter-summary-count">
         {resources.length} {t.results}
       </span>
-    </summary>
-    <div class="filter-bar lp-card p-5 sm:p-6 mb-4" role="search" aria-label="Resource filters">
+      <svg class="filter-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M6 9l6 6 6-6" />
+      </svg>
+    </button>
+    <div id="filter-bar" class="filter-bar lp-card p-5 sm:p-6 mb-4" role="search" aria-label="Resource filters" hidden>
       <!-- Row 1: Search + Location -->
       <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4 md:items-end">
         <div class="lg:col-span-2">
@@ -536,7 +546,7 @@ const mapData = JSON.stringify(cardData);
         </button>
       </div>
     </div>
-  </details>
+  </div>
 
   <!-- Saved Bar (shown when Saved filter active) -->
   <div id="saved-bar" class="saved-bar mb-4 hidden" role="status" aria-live="polite">
