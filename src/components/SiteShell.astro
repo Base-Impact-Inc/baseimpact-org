@@ -61,21 +61,13 @@ import Navigation from './Navigation.astro';
       </div>
     </div>
   </footer>
-  <!-- Floating "Get Help: Call 211" button -->
+  <!-- Floating "Get Help" button: a standard link, always visible. -->
   <nav aria-label="Quick help">
     <a
-      href="tel:211"
+      href="/get-help/#phone-211"
       id="floating-help-btn"
-      aria-label="Get help: Call 211"
-      style="
-    position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9997;
-    display: flex; align-items: center; gap: 0.5rem;
-    padding: 0.75rem 1.25rem; background: var(--color-accent, #f4d96c); color: var(--color-page, #0f1a14);
-    border-radius: 999px; font-weight: 700; font-size: 0.9rem; text-decoration: none;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
-    opacity: 0; transform: translateY(20px);
-    transition: opacity 0.3s, transform 0.3s;
-  "
+      class="float-help"
+      aria-label="Get help: call 211 or browse local help"
     >
       <svg
         aria-hidden="true"
@@ -90,7 +82,7 @@ import Navigation from './Navigation.astro';
       >
         <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z" />
       </svg>
-      Get Help: Call 211
+      <span class="float-label">Get Help Options</span>
     </a>
   </nav>
 </div>
@@ -267,44 +259,40 @@ import Navigation from './Navigation.astro';
     a.addEventListener('click', closeMobileMenu);
   });
 
-  const triageBtn = document.getElementById('triage-btn');
-  if (triageBtn) {
-    triageBtn.addEventListener('click', () => {
-      const overlay = document.createElement('div');
-      overlay.id = 'triage-overlay';
-      overlay.style.cssText =
-        'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;padding:1rem;';
-      overlay.innerHTML = `
-        <div style="background:var(--color-card);border-radius:1rem;padding:1.5rem;max-width:400px;width:100%;max-height:90vh;overflow-y:auto;">
-          <h2 style="font-family:var(--font-display);font-size:1.25rem;font-weight:600;margin-bottom:1rem;color:var(--color-body);">Need Help Now?</h2>
-          <div style="display:flex;flex-direction:column;gap:0.75rem;">
-            <a href="tel:911" style="display:flex;align-items:center;gap:0.75rem;padding:0.75rem;border-radius:0.75rem;background:var(--color-tint-critical);color:var(--color-critical);font-weight:600;text-decoration:none;">Call 911 — Emergency</a>
-            <a href="tel:211" style="display:flex;align-items:center;gap:0.75rem;padding:0.75rem;border-radius:0.75rem;background:var(--color-tint-caution);color:var(--color-caution);font-weight:600;text-decoration:none;">Call 211 — Find local help</a>
-            <a href="tel:988" style="display:flex;align-items:center;gap:0.75rem;padding:0.75rem;border-radius:0.75rem;background:var(--color-tint-caution);color:var(--color-caution);font-weight:600;text-decoration:none;">Call 988 — Crisis lifeline</a>
-            <a href="/directory" style="display:flex;align-items:center;gap:0.75rem;padding:0.75rem;border-radius:0.75rem;background:var(--color-inset);color:var(--color-body);font-weight:600;text-decoration:none;">Browse all resources</a>
-          </div>
-          <button type="button" onclick="document.getElementById('triage-overlay').remove()" style="margin-top:1rem;width:100%;padding:0.75rem;border-radius:0.75rem;border:1px solid var(--color-line);background:var(--color-card);color:var(--color-body);font-weight:600;cursor:pointer;">Close</button>
-        </div>
-      `;
-      document.body.appendChild(overlay);
-      overlay.addEventListener('click', (e) => {
-        if (e.target === overlay) overlay.remove();
-      });
-    });
-  }
-  // Floating help button — show after scrolling past hero
-  const floatBtn = document.getElementById('floating-help-btn');
-  if (floatBtn) {
-    const showBtn = () => {
-      if (window.scrollY > 300) {
-        floatBtn.style.opacity = '1';
-        floatBtn.style.transform = 'translateY(0)';
-      } else {
-        floatBtn.style.opacity = '0';
-        floatBtn.style.transform = 'translateY(20px)';
-      }
-    };
-    window.addEventListener('scroll', showBtn, { passive: true });
-    showBtn();
-  }
+  // The floating help button is a plain anchor to /get-help/#phone-211, so it
+  // scrolls to the 211 card without any JavaScript. No click handler here.
 </script>
+
+<style>
+  /* The floating help link is a real <a href="/get-help/#phone-211">, always
+     visible and working without JS; the browser handles the anchor scroll. */
+  .float-help {
+    position: fixed;
+    right: max(1.5rem, calc(1.5rem + env(safe-area-inset-right)));
+    bottom: max(1.5rem, calc(1.5rem + env(safe-area-inset-bottom)));
+    z-index: 900;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    background: var(--color-accent, #f4d96c);
+    color: var(--color-page, #0f1a14);
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-decoration: none;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  }
+  .float-help:hover {
+    filter: brightness(1.05);
+  }
+  .float-help:focus-visible {
+    outline: 3px solid var(--color-page, #0f1a14);
+    outline-offset: 3px;
+  }
+  /* No entrance animation: the button must be visible and tappable on first paint. */
+  /* Keep the fixed button from covering the footer's contact details. */
+  footer {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
+</style>

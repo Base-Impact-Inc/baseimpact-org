@@ -96,7 +96,7 @@ const stories = (await getCollection('posts', (p) => !p.data.draft))
               <polyline points="12 5 19 12 12 19" />
             </svg>
           </a>
-          <a href="tel:211" class="btn btn-outline-light btn-xl">
+          <a href="/get-help/#phone-211" data-211="true" class="btn btn-outline-light btn-xl">
             <svg
               class="size-4"
               viewBox="0 0 24 24"
@@ -113,7 +113,7 @@ const stories = (await getCollection('posts', (p) => !p.data.draft))
 
         <!-- Emergency quick dial: never more than a tap away -->
         <div class="mt-10 flex flex-wrap gap-3">
-          <a href="tel:211" class="lp-card" style="padding: 1rem 1.25rem; min-width: 11rem;">
+          <a href="/get-help/#phone-211" data-211="true" class="lp-card" style="padding: 1rem 1.25rem; min-width: 11rem;">
             <span class="eyebrow">24/7 local help</span>
             <span
               class="block display-4 mt-2"

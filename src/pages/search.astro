@@ -3,6 +3,19 @@ import Base from '../layouts/Base.astro';
 ---
 
 <Base>
+  <noscript>
+    <div class="py-4 bg-fill-caution text-on-fill">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <p class="text-sm">
+          Search results need JavaScript.
+          <a href="/directory" class="ml-2 font-semibold underline">
+            Browse the full directory
+          </a>
+        </p>
+      </div>
+    </div>
+  </noscript>
+
   <section class="py-16 sm:py-24 bg-page">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center max-w-3xl mx-auto">
@@ -63,7 +76,7 @@ import Base from '../layouts/Base.astro';
       <div class="flex flex-wrap items-center justify-center gap-3">
         <span class="text-lg font-semibold">Need immediate help?</span>
         <a
-          href="tel:211"
+          href="/get-help/#phone-211" data-211="true"
           class="inline-flex items-center gap-2 rounded-xl bg-on-fill px-4 py-2 text-sm font-semibold hover:bg-on-fill/90 transition-colors"
         >
           <svg
