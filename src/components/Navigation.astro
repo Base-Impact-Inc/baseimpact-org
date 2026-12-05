@@ -30,6 +30,7 @@ const resources = [
   { href: '/programs', label: 'Programs' },
   { href: '/grants/ai-toolkit', label: 'Grant Toolkit' },
   { href: '/ai-hardware-campaign', label: 'AI Hardware Campaign' },
+  { href: 'https://baseimpact.ai.studio', label: 'Work Search List', masked: true },
 ];
 
 const connect = [
@@ -132,11 +133,29 @@ const connect = [
         </button>
         <div class="nav-dropdown-menu">
           <div class="dropdown-grid">
-            {resources.map((s) => (
-              <a href={s.href} class="dropdown-item">
-                <span>{s.label}</span>
-              </a>
-            ))}
+            {resources.map((s) =>
+              s.masked ? (
+                <span class="dropdown-item dropdown-item--masked" title="Coming soon">
+                  <span>{s.label}</span>
+                  <svg
+                    class="lock-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                  >
+                    <rect x="4" y="10" width="16" height="11" rx="2"></rect>
+                    <path d="M8 10V7a4 4 0 018 0v3"></path>
+                  </svg>
+                  <span class="sr-only"> (coming soon)</span>
+                </span>
+              ) : (
+                <a href={s.href} class="dropdown-item">
+                  <span>{s.label}</span>
+                </a>
+              )
+            )}
           </div>
         </div>
       </div>
@@ -267,11 +286,32 @@ const connect = [
           </svg>
         </button>
         <div class="mobile-nav-group" hidden>
-          {resources.map((s) => (
-            <a href={s.href} class="mobile-nav-link mobile-nav-sub">
-              {s.label}
-            </a>
-          ))}
+          {resources.map((s) =>
+            s.masked ? (
+              <span
+                class="mobile-nav-link mobile-nav-sub mobile-nav-link--masked"
+                title="Coming soon"
+              >
+                <span>{s.label}</span>
+                <svg
+                  class="lock-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  aria-hidden="true"
+                >
+                  <rect x="4" y="10" width="16" height="11" rx="2"></rect>
+                  <path d="M8 10V7a4 4 0 018 0v3"></path>
+                </svg>
+                <span class="sr-only"> (coming soon)</span>
+              </span>
+            ) : (
+              <a href={s.href} class="mobile-nav-link mobile-nav-sub">
+                {s.label}
+              </a>
+            )
+          )}
         </div>
       </div>
 
@@ -462,6 +502,20 @@ const connect = [
   .dropdown-item:hover {
     background: var(--color-inset);
   }
+  .dropdown-item--masked {
+    color: var(--color-muted);
+    cursor: not-allowed;
+  }
+  .dropdown-item--masked:hover {
+    background: transparent;
+    color: var(--color-muted);
+  }
+  .lock-icon {
+    width: 0.875rem;
+    height: 0.875rem;
+    flex-shrink: 0;
+    opacity: 0.7;
+  }
   .nav-search-btn {
     background: none;
     border: 1px solid var(--color-line);
@@ -637,6 +691,11 @@ const connect = [
   }
   .mobile-nav-link:hover {
     color: var(--color-accent);
+  }
+  .mobile-nav-link--masked {
+    color: var(--color-muted);
+    opacity: 0.6;
+    cursor: not-allowed;
   }
   .mobile-nav-sub {
     font-size: 0.9375rem;
