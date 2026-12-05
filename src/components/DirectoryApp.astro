@@ -265,7 +265,12 @@ const mapData = JSON.stringify(cardData);
 
 <section id="directory" class="py-vh-2">
   <!-- Filter Bar — Sticky on scroll -->
-  <div class="filter-bar lp-card p-5 sm:p-6 mb-4" role="search" aria-label="Resource filters">
+  <div
+    class="filter-bar lp-card p-5 sm:p-6 mb-4"
+    role="search"
+    aria-label="Resource filters"
+    style="max-height: calc(100vh - 272px); overflow-y: auto; top: 0;"
+  >
     <!-- Row 1: Search + Location -->
     <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4 md:items-end">
       <div class="lg:col-span-2">
@@ -424,7 +429,7 @@ const mapData = JSON.stringify(cardData);
     <!-- Row 3: Category Chips — Accordion Groups (Desktop) + Mobile Trigger -->
     <div class="mt-5">
       <!-- Category filter chips (all screen sizes) -->
-      <nav class="chip-groups" aria-label="Filter by type of help">
+      <nav class="chip-groups" aria-label="Filter by type of help" style="padding-bottom: 20rem;">
         <div class="chip-row flex flex-wrap gap-2">
           <button
             type="button"
