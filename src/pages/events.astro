@@ -54,25 +54,23 @@ const categoryColors: Record<string, string> = {
   title="Events — Base Impact"
   description="Upcoming events, inclement-weather supply drives, shelter nights, and community impact stories from Base Impact."
 >
-  <h1 class="font-display text-3xl font-semibold text-body mb-4 fade-in">
-    Events &amp; Community Impact
-  </h1>
+  <h1 class="font-display text-3xl font-semibold text-body mb-4">Events &amp; Community Impact</h1>
   {signedup && (
     <div
-      class="mb-6 rounded-xl bg-green-50 border border-green-200 px-4 py-3 text-green-800 font-semibold fade-in"
+      class="mb-6 rounded-xl bg-green-50 border border-green-200 px-4 py-3 text-green-800 font-semibold"
       role="status"
     >
       Thanks! Your volunteer signup was received. We'll confirm by phone or email.
     </div>
   )}
-  <p class="max-w-2xl text-muted leading-relaxed mb-8 fade-in">
+  <p class="max-w-2xl text-muted leading-relaxed mb-8">
     Inclement weather is coming to Florida, and neighbors will need warmer clothing, blankets, and
     supplies for extended stays at inclement-weather shelter facilities. Here's what's coming up,
     what's needed, and what we've done together.
   </p>
 
   <!-- Upcoming events -->
-  <section class="mb-10 space-y-4 fade-in">
+  <section class="mb-10 space-y-4">
     <h2 class="font-display text-2xl font-semibold text-body">Upcoming</h2>
     {upcoming.length === 0 && (
       <p class="text-muted">No upcoming events scheduled. Check back soon.</p>
@@ -152,7 +150,7 @@ const categoryColors: Record<string, string> = {
   </section>
 
   <!-- Calendar -->
-  <section class="mb-10 fade-in">
+  <section class="mb-10">
     <h2 class="font-display text-2xl font-semibold text-body mb-1">Event calendar</h2>
     <p class="text-sm text-muted mb-6">
       November {year}. Tentative dates; will be confirmed as events are scheduled.
@@ -228,7 +226,7 @@ const categoryColors: Record<string, string> = {
   </section>
 
   <!-- Recent impact -->
-  <section class="mb-10 space-y-4 fade-in">
+  <section class="mb-10 space-y-4">
     <h2 class="font-display text-2xl font-semibold text-body">Recent impact</h2>
     <div class="space-y-4">
       <article class="rounded-2xl bg-card p-6 shadow-[var(--shadow-border)] space-y-2">
@@ -257,7 +255,7 @@ const categoryColors: Record<string, string> = {
   </section>
 
   <!-- Volunteer signup -->
-  <section class="mb-10 fade-in">
+  <section class="mb-10">
     <h2 class="font-display text-2xl font-semibold text-body mb-3">Sign up to volunteer</h2>
     <p class="text-muted mb-4 max-w-2xl">
       Pick a shift and we'll confirm by phone or email. All are welcome — no experience needed.
@@ -326,7 +324,7 @@ const categoryColors: Record<string, string> = {
     </form>
   </section>
 
-  <section class="rounded-2xl bg-band p-6 text-on-fill fade-in">
+  <section class="rounded-2xl bg-band p-6 text-on-fill">
     <h2 class="font-display text-xl font-semibold mb-2">Help with inclement-weather supplies</h2>
     <p class="text-sm opacity-90 mb-4">
       Have heavier clothing, blankets, or supplies to donate? Want to volunteer at a shelter night
@@ -545,7 +543,7 @@ const categoryColors: Record<string, string> = {
       if (!h1) return;
       var banner = document.createElement('div');
       banner.className =
-        'mb-6 rounded-xl bg-green-50 border border-green-200 px-4 py-3 text-green-800 font-semibold fade-in';
+        'mb-6 rounded-xl bg-green-50 border border-green-200 px-4 py-3 text-green-800 font-semibold ';
       banner.setAttribute('role', 'status');
       banner.textContent =
         "Thanks! Your volunteer signup was received. We'll confirm by phone or email.";

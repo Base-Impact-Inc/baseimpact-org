@@ -14,13 +14,13 @@ const recent = posts.filter((p) => !p.data.featured);
   title="Blog — Base Impact"
   description="Impact stories, resource spotlights, and community news from Base Impact."
 >
-  <h1 class="font-display text-3xl font-semibold text-body mb-4 fade-in">Blog</h1>
-  <p class="text-muted leading-relaxed mb-8 fade-in max-w-2xl">
+  <h1 class="font-display text-3xl font-semibold text-body mb-4">Blog</h1>
+  <p class="text-muted leading-relaxed mb-8 max-w-2xl">
     Impact stories, resource spotlights, volunteer highlights, and community news.
   </p>
 
   {featured.length > 0 && (
-    <section class="mb-10 fade-in">
+    <section class="mb-10">
       <h2 class="font-display text-xl font-semibold text-body mb-4">Featured</h2>
       <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
         {featured.map((post) => (
@@ -65,7 +65,7 @@ const recent = posts.filter((p) => !p.data.featured);
   )}
 
   {recent.length > 0 && (
-    <section class="fade-in">
+    <section>
       <h2 class="font-display text-xl font-semibold text-body mb-4">Recent posts</h2>
       <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
         {recent.map((post) => (

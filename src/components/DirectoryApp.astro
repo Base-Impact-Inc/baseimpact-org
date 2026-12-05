@@ -69,6 +69,10 @@ const COPY: Record<string, Record<string, string>> = {
     results: 'results',
     empty: 'No resources found.',
     emptyHint: 'Try a different search or filter.',
+    emptyPrompt: 'Try one of these:',
+    savedEmpty: 'No saved resources yet.',
+    savedEmptyHint: 'Save resources from any listing and they will appear here.',
+    browseAll: 'Browse all resources',
     needHelp: 'Need immediate help?',
     call211: 'Call 211 — 24/7',
     crisis988: 'Crisis 988 — 24/7',
@@ -141,6 +145,10 @@ const COPY: Record<string, Record<string, string>> = {
     results: 'resultados',
     empty: 'No se encontraron recursos.',
     emptyHint: 'Prueba con otra búsqueda o filtro.',
+    emptyPrompt: 'Prueba con uno de estos:',
+    savedEmpty: 'No hay recursos guardados todavía.',
+    savedEmptyHint: 'Guarda recursos desde cualquier lista y aparecerán aquí.',
+    browseAll: 'Ver todos los recursos',
     needHelp: '¿Necesitas ayuda inmediata?',
     call211: 'Llama al 211 — 24/7',
     crisis988: 'Crisis 988 — 24/7',
@@ -187,7 +195,7 @@ const chipGroups = [
     label: t.support,
     groups: ['money', 'gas', 'basics', 'technology', 'education', 'work'],
   },
-  { id: 'crisis-saved', label: t.crisisSaved, groups: ['crisis', 'legal', 'saved'] },
+  { id: 'crisis-saved', label: t.crisisSaved, groups: ['crisis', 'legal'] },
 ];
 
 // Flat group list for mobile sheet (all groups)
@@ -264,251 +272,271 @@ const mapData = JSON.stringify(cardData);
 </section>
 
 <section id="directory" class="py-vh-2">
-  <!-- Filter Bar — Sticky on scroll -->
-  <div
-    class="filter-bar lp-card p-5 sm:p-6 mb-4"
-    role="search"
-    aria-label="Resource filters"
-    style="max-height: calc(100vh - 272px); overflow-y: auto; top: 0;"
-  >
-    <!-- Row 1: Search + Location -->
-    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4 md:items-end">
-      <div class="lg:col-span-2">
-        <label for="search-input" class="sr-only">
-          {t.search}
-        </label>
-        <div class="search-wrapper relative">
-          <input
-            type="search"
-            id="search-input"
-            placeholder={t.search}
-            autocomplete="off"
-            list="search-suggestions"
-            aria-autocomplete="list"
-            aria-controls="search-suggestions"
-            class="w-full rounded-xl border-line px-4 py-3 pl-10 pr-10"
-            style="background: var(--color-page); color: var(--color-body);"
-          />
-          <svg
-            class="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-faint"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            aria-hidden="true"
-          >
-            <circle cx="11" cy="11" r="8" />
-            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-          </svg>
-          <button
-            type="button"
-            id="search-clear"
-            class="absolute right-3 top-1/2 -translate-y-1/2 text-faint hover:text-body opacity-0 pointer-events-none transition-opacity"
-            aria-label="Clear search"
-            hidden
-          >
+  <!-- Filter bar: collapsible on mobile, always visible on desktop -->
+  <details id="filter-collapse" class="filter-collapse" open>
+    <summary class="filter-collapse-summary">
+      <span>Filters</span>
+      <span id="filter-summary-count" class="filter-summary-count">
+        {resources.length} {t.results}
+      </span>
+    </summary>
+    <div class="filter-bar lp-card p-5 sm:p-6 mb-4" role="search" aria-label="Resource filters">
+      <!-- Row 1: Search + Location -->
+      <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4 md:items-end">
+        <div class="lg:col-span-2">
+          <label for="search-input" class="sr-only">
+            {t.search}
+          </label>
+          <div class="search-wrapper relative">
+            <input
+              type="search"
+              id="search-input"
+              placeholder={t.search}
+              autocomplete="off"
+              list="search-suggestions"
+              aria-autocomplete="list"
+              aria-controls="search-suggestions"
+              class="w-full rounded-xl border-line px-4 py-3 pl-10 pr-10"
+              style="background: var(--color-page); color: var(--color-body);"
+            />
             <svg
-              class="size-5"
+              class="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-faint"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
               stroke-width="2"
               aria-hidden="true"
             >
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
             </svg>
+            <button
+              type="button"
+              id="search-clear"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-faint hover:text-body opacity-0 pointer-events-none transition-opacity"
+              aria-label="Clear search"
+              hidden
+            >
+              <svg
+                class="size-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+            <datalist id="search-suggestions">
+              {searchTerms.map((term) => (
+                <option value={term} />
+              ))}
+            </datalist>
+          </div>
+        </div>
+        <div>
+          <label for="zip-input" class="sr-only">
+            {t.zip}
+          </label>
+          <input
+            type="text"
+            id="zip-input"
+            placeholder={t.zip}
+            autocomplete="postal-code"
+            inputmode="numeric"
+            maxlength="5"
+            pattern="[0-9]{5}"
+            class="w-full rounded-xl border-line px-4 py-3"
+            style="background: var(--color-page); color: var(--color-body);"
+          />
+        </div>
+        <div class="flex gap-2">
+          <button type="button" id="use-location-btn" class="btn btn-outline-light flex-1">
+            <svg
+              class="size-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <line x1="12" y1="2" x2="12" y2="6" />
+              <line x1="12" y1="18" x2="12" y2="22" />
+              <line x1="2" y1="12" x2="6" y2="12" />
+              <line x1="18" y1="12" x2="22" y2="12" />
+            </svg>
+            {t.useLocation}
           </button>
-          <datalist id="search-suggestions">
-            {searchTerms.map((term) => (
-              <option value={term} />
-            ))}
-          </datalist>
+          <label for="distance-mode" class="sr-only">
+            {t.distanceMode}
+          </label>
+          <select
+            id="distance-mode"
+            aria-label={t.distanceMode}
+            class="w-32 rounded-xl border-line px-3 py-3"
+            style="background: var(--color-page); color: var(--color-body);"
+          >
+            <option value="driving">{t.byRoad}</option>
+            <option value="walking">{t.walking}</option>
+          </select>
         </div>
       </div>
-      <div>
-        <label for="zip-input" class="sr-only">
-          {t.zip}
+
+      <!-- Row 2: Radius + State + Open Now -->
+      <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4 md:items-end mt-4">
+        <div>
+          <label for="radius-select" class="sr-only">
+            {t.anyDistance}
+          </label>
+          <select
+            id="radius-select"
+            class="w-full rounded-xl border-line px-3 py-3"
+            style="background: var(--color-page); color: var(--color-body);"
+          >
+            <option value="0">{t.anyDistance}</option>
+            <option value="5">
+              {t.within} 5 {t.miles}
+            </option>
+            <option value="10" selected>
+              {t.within} 10 {t.miles}
+            </option>
+            <option value="25">
+              {t.within} 25 {t.miles}
+            </option>
+            <option value="50">
+              {t.within} 50 {t.miles}
+            </option>
+            <option value="100">
+              {t.within} 100 {t.miles}
+            </option>
+          </select>
+        </div>
+        <div>
+          <label for="state-filter" class="sr-only">
+            State
+          </label>
+          <select
+            id="state-filter"
+            class="w-full rounded-xl border-line px-3 py-3"
+            style="background: var(--color-page); color: var(--color-body);"
+          >
+            <option value="all">All states</option>
+            {states.map((s) => (
+              <option value={s}>{s}</option>
+            ))}
+          </select>
+        </div>
+        <label class="flex items-center gap-2 text-sm text-muted cursor-pointer min-h-11">
+          <input type="checkbox" id="open-now" class="rounded" />
+          {t.openNow}
         </label>
-        <input
-          type="text"
-          id="zip-input"
-          placeholder={t.zip}
-          autocomplete="postal-code"
-          inputmode="numeric"
-          maxlength="5"
-          pattern="[0-9]{5}"
-          class="w-full rounded-xl border-line px-4 py-3"
-          style="background: var(--color-page); color: var(--color-body);"
-        />
+        <p id="location-status" class="text-sm text-accent" role="status" aria-live="polite"></p>
       </div>
-      <div class="flex gap-2">
-        <button type="button" id="use-location-btn" class="btn btn-outline-light flex-1">
+
+      <!-- Row 3: Category Chips — Accordion Groups (Desktop) + Mobile Trigger -->
+      <div class="mt-5">
+        <!-- Category filter chips (all screen sizes) -->
+        <nav class="chip-groups" aria-label="Filter by type of help">
+          <div class="chip-row flex flex-wrap gap-2">
+            <button
+              type="button"
+              data-group="all"
+              class="rounded-full px-3 py-1.5 text-xs font-semibold bg-fill text-on-fill sm:px-4 sm:py-2 sm:text-sm transition-colors"
+            >
+              {t.all}
+            </button>
+          </div>
+          {chipGroups.map((group) => (
+            <div class="chip-group open" data-filter-group={group.id}>
+              <div class="chip-group-head">
+                <button
+                  type="button"
+                  class="chip-group-title"
+                  data-group={group.id}
+                  aria-pressed="false"
+                >
+                  {group.label}
+                </button>
+                <button
+                  type="button"
+                  class="chip-group-toggle"
+                  aria-expanded="true"
+                  aria-label={`Hide ${group.label} filters`}
+                >
+                  ▾
+                </button>
+              </div>
+              <div class="chip-row flex flex-wrap gap-2">
+                {group.groups.map((g) => (
+                  <button
+                    type="button"
+                    data-group={g}
+                    class:list={[
+                      'rounded-full px-3 py-1.5 text-xs font-semibold sm:px-4 sm:py-2 sm:text-sm transition-colors',
+                      g === 'all' ? 'bg-fill text-on-fill' : 'bg-inset text-body hover:bg-line',
+                    ]}
+                  >
+                    {t[g] ?? g}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </nav>
+      </div>
+
+      <!-- Row 4: View toggle + Saved + Print -->
+      <div class="flex flex-wrap items-center gap-2 mt-5">
+        <div class="flex flex-wrap gap-2" id="view-toggle" role="tablist" aria-label="View mode">
+          <button
+            type="button"
+            id="view-list"
+            role="tab"
+            aria-selected="true"
+            class="rounded-full px-3 py-1.5 text-xs font-semibold bg-fill text-on-fill sm:px-4 sm:py-2 sm:text-sm transition-colors"
+          >
+            {t.list}
+          </button>
+          <button
+            type="button"
+            id="view-map"
+            role="tab"
+            aria-selected="false"
+            class="rounded-full px-3 py-1.5 text-xs font-semibold bg-inset text-body hover:bg-line sm:px-4 sm:py-2 sm:text-sm transition-colors"
+          >
+            {t.map}
+          </button>
+        </div>
+        <button
+          type="button"
+          id="save-all-btn"
+          class="rounded-lg border-line bg-card px-3 py-2 text-sm font-semibold text-body hover:bg-inset transition-colors"
+        >
           <svg
-            class="size-4"
+            class="size-4 mr-1 inline"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
             stroke-width="2"
             aria-hidden="true"
           >
-            <circle cx="12" cy="12" r="4" />
-            <line x1="12" y1="2" x2="12" y2="6" />
-            <line x1="12" y1="18" x2="12" y2="22" />
-            <line x1="2" y1="12" x2="6" y2="12" />
-            <line x1="18" y1="12" x2="22" y2="12" />
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
           </svg>
-          {t.useLocation}
-        </button>
-        <label for="distance-mode" class="sr-only">
-          {t.distanceMode}
-        </label>
-        <select
-          id="distance-mode"
-          aria-label={t.distanceMode}
-          class="w-32 rounded-xl border-line px-3 py-3"
-          style="background: var(--color-page); color: var(--color-body);"
-        >
-          <option value="driving">{t.byRoad}</option>
-          <option value="walking">{t.walking}</option>
-        </select>
-      </div>
-    </div>
-
-    <!-- Row 2: Radius + State + Open Now -->
-    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4 md:items-end mt-4">
-      <div>
-        <label for="radius-select" class="sr-only">
-          {t.anyDistance}
-        </label>
-        <select
-          id="radius-select"
-          class="w-full rounded-xl border-line px-3 py-3"
-          style="background: var(--color-page); color: var(--color-body);"
-        >
-          <option value="0">{t.anyDistance}</option>
-          <option value="5">
-            {t.within} 5 {t.miles}
-          </option>
-          <option value="10" selected>
-            {t.within} 10 {t.miles}
-          </option>
-          <option value="25">
-            {t.within} 25 {t.miles}
-          </option>
-          <option value="50">
-            {t.within} 50 {t.miles}
-          </option>
-          <option value="100">
-            {t.within} 100 {t.miles}
-          </option>
-        </select>
-      </div>
-      <div>
-        <label for="state-filter" class="sr-only">
-          State
-        </label>
-        <select
-          id="state-filter"
-          class="w-full rounded-xl border-line px-3 py-3"
-          style="background: var(--color-page); color: var(--color-body);"
-        >
-          <option value="all">All states</option>
-          {states.map((s) => (
-            <option value={s}>{s}</option>
-          ))}
-        </select>
-      </div>
-      <label class="flex items-center gap-2 text-sm text-muted cursor-pointer min-h-11">
-        <input type="checkbox" id="open-now" class="rounded" />
-        {t.openNow}
-      </label>
-      <p id="location-status" class="text-sm text-accent" role="status" aria-live="polite"></p>
-    </div>
-
-    <!-- Row 3: Category Chips — Accordion Groups (Desktop) + Mobile Trigger -->
-    <div class="mt-5">
-      <!-- Category filter chips (all screen sizes) -->
-      <nav class="chip-groups" aria-label="Filter by type of help" style="padding-bottom: 20rem;">
-        <div class="chip-row flex flex-wrap gap-2">
-          <button
-            type="button"
-            data-group="all"
-            class="rounded-full px-3 py-1.5 text-xs font-semibold bg-fill text-on-fill sm:px-4 sm:py-2 sm:text-sm transition-colors"
-          >
-            {t.all}
-          </button>
-        </div>
-        {chipGroups.map((group) => (
-          <details class="chip-group" open>
-            <summary class="chip-group-title">{group.label}</summary>
-            <div class="chip-row flex flex-wrap gap-2">
-              {group.groups.map((g) => (
-                <button
-                  type="button"
-                  data-group={g}
-                  class:list={[
-                    'rounded-full px-3 py-1.5 text-xs font-semibold sm:px-4 sm:py-2 sm:text-sm transition-colors',
-                    g === 'all' ? 'bg-fill text-on-fill' : 'bg-inset text-body hover:bg-line',
-                  ]}
-                >
-                  {t[g] ?? g}
-                </button>
-              ))}
-            </div>
-          </details>
-        ))}
-      </nav>
-    </div>
-
-    <!-- Row 4: View toggle + Saved + Print -->
-    <div class="flex flex-wrap items-center gap-2 mt-5">
-      <div class="flex flex-wrap gap-2" id="view-toggle" role="tablist" aria-label="View mode">
-        <button
-          type="button"
-          id="view-list"
-          role="tab"
-          aria-selected="true"
-          class="rounded-full px-3 py-1.5 text-xs font-semibold bg-fill text-on-fill sm:px-4 sm:py-2 sm:text-sm transition-colors"
-        >
-          {t.list}
+          {t.saved}
         </button>
         <button
           type="button"
-          id="view-map"
-          role="tab"
-          aria-selected="false"
-          class="rounded-full px-3 py-1.5 text-xs font-semibold bg-inset text-body hover:bg-line sm:px-4 sm:py-2 sm:text-sm transition-colors"
+          id="print-list"
+          class="rounded-lg border-line bg-card px-3 py-2 text-sm font-semibold text-body hover:bg-inset transition-colors"
         >
-          {t.map}
+          {t.print}
         </button>
       </div>
-      <button
-        type="button"
-        id="save-all-btn"
-        class="rounded-lg border-line bg-card px-3 py-2 text-sm font-semibold text-body hover:bg-inset transition-colors"
-      >
-        <svg
-          class="size-4 mr-1 inline"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          aria-hidden="true"
-        >
-          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
-        </svg>
-        {t.saved}
-      </button>
-      <button
-        type="button"
-        id="print-list"
-        class="rounded-lg border-line bg-card px-3 py-2 text-sm font-semibold text-body hover:bg-inset transition-colors"
-      >
-        {t.print}
-      </button>
     </div>
-  </div>
+  </details>
 
   <!-- Saved Bar (shown when Saved filter active) -->
   <div id="saved-bar" class="saved-bar mb-4 hidden" role="status" aria-live="polite">
@@ -578,8 +606,22 @@ const mapData = JSON.stringify(cardData);
           <line x1="8" y1="8" x2="14" y2="14" />
           <line x1="14" y1="8" x2="8" y2="14" />
         </svg>
-        <h3 class="text-lg font-semibold mt-4 text-body">{t.empty}</h3>
-        <p class="text-muted mt-1">Try one of these:</p>
+        <h3
+          data-empty-title
+          data-default-title={t.empty}
+          data-saved-empty-title={t.savedEmpty}
+          class="text-lg font-semibold mt-4 text-body"
+        >
+          {t.empty}
+        </h3>
+        <p
+          data-empty-hint
+          data-default-hint={t.emptyPrompt}
+          data-saved-empty-hint={t.savedEmptyHint}
+          class="text-muted mt-1"
+        >
+          {t.emptyPrompt}
+        </p>
         <ul class="mt-4 space-y-2 text-sm text-muted text-left max-w-xs mx-auto">
           <li class="flex items-center gap-2">
             <span class="size-5 rounded-full bg-inset flex items-center justify-center">
@@ -642,7 +684,13 @@ const mapData = JSON.stringify(cardData);
             {t.searchDifferent}
           </li>
         </ul>
-        <button type="button" id="clear-all-filters" class="btn-pill mt-6 bg-fill text-on-fill">
+        <button
+          type="button"
+          id="clear-all-filters"
+          class="btn-pill mt-6 bg-fill text-on-fill"
+          data-default-clear={t.clearFilters}
+          data-browse-all={t.browseAll}
+        >
           {t.clearFilters}
         </button>
       </div>

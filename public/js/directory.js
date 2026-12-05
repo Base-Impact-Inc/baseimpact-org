@@ -35,9 +35,18 @@
   const desktopChips = Array.from(document.querySelectorAll('.chip-groups button[data-group]'));
   const allChips = [...desktopChips];
 
+  // Group filters: the group header filters every category in its group.
+  const GROUP_CHILDREN = {
+    essentials: ['food', 'shelter', 'health'],
+    support: ['money', 'gas', 'basics', 'technology', 'education', 'work'],
+    'crisis-saved': ['crisis', 'legal'],
+  };
+
   // --- Map legend chips ---
-  const mapChips = Array.from(document.querySelectorAll('.map-legend-chip, #map-legend-mobile button[data-mapgroup]'));
-  mapChips.forEach(chip => {
+  const mapChips = Array.from(
+    document.querySelectorAll('.map-legend-chip, #map-legend-mobile button[data-mapgroup]')
+  );
+  mapChips.forEach((chip) => {
     chip.addEventListener('click', () => filterMap(chip.getAttribute('data-mapgroup') || 'all'));
   });
 
@@ -65,6 +74,20 @@
   // --- Clear filters ---
   const clearAllFiltersBtn = $('clear-all-filters');
   const clearAllFiltersBtnMobile = $('clear-all-filters-mobile');
+  const filterCollapse = $('filter-collapse');
+  const filterSummaryCount = $('filter-summary-count');
+
+  const desktopQuery = window.matchMedia('(min-width: 1024px)');
+
+  function syncFilterCollapse() {
+    if (!filterCollapse) return;
+    filterCollapse.open = desktopQuery.matches;
+    document.querySelectorAll('.chip-group').forEach((group) => {
+      setGroupOpen(group, desktopQuery.matches);
+    });
+  }
+  syncFilterCollapse();
+  desktopQuery.addEventListener?.('change', syncFilterCollapse);
 
   // --- Data ---
   let cardData = [];
@@ -84,10 +107,7 @@
   const ROAD_DISTANCE_KEY = 'baseimpact-road-distance-v1';
   const ROAD_MODE_KEY = 'baseimpact-road-mode';
   const ROAD_PROFILES = { driving: 'routed-car', walking: 'routed-foot' };
-  const ROAD_BASES = [
-    'https://routing.openstreetmap.de',
-    'https://router.project-osrm.org',
-  ];
+  const ROAD_BASES = ['https://routing.openstreetmap.de', 'https://router.project-osrm.org'];
   const ROAD_LIMIT = 20;
   const ROAD_TTL_MS = 60 * 60 * 1000;
   const METERS_PER_MILE = 1609.344;
@@ -104,8 +124,15 @@
   // must preselect the same chip a user would click. Validate against the
   // rendered chips so unknown values are ignored instead of yielding an
   // empty list. syncChips()/render() at the end of init apply this state.
-  const requestedFilter = (new URLSearchParams(window.location.search).get('filter') || '').trim().toLowerCase();
-  if (requestedFilter && allChips.some(chip => chip.getAttribute('data-group') === requestedFilter)) {
+  const requestedFilter = (new URLSearchParams(window.location.search).get('filter') || '')
+    .trim()
+    .toLowerCase();
+  const isValidGroupFilter =
+    requestedFilter === 'all' ||
+    requestedFilter === 'saved' ||
+    Boolean(GROUP_CHILDREN[requestedFilter]) ||
+    allChips.some((chip) => chip.getAttribute('data-group') === requestedFilter);
+  if (requestedFilter && isValidGroupFilter) {
     activeGroup = requestedFilter;
   }
   let activeState = 'all';
@@ -143,11 +170,15 @@
 
   // --- Helpers ---
   function syncSelectors(selectors, value) {
-    selectors.forEach(s => { if (s) s.value = value; });
+    selectors.forEach((s) => {
+      if (s) s.value = value;
+    });
   }
 
   function syncCheckboxes(checkboxes, checked) {
-    checkboxes.forEach(c => { if (c) c.checked = checked; });
+    checkboxes.forEach((c) => {
+      if (c) c.checked = checked;
+    });
   }
 
   function updateActiveFilterCount() {
@@ -172,8 +203,10 @@
 
   function saveRecentSearch(q) {
     if (!q || q.length < 2) return;
-    recentSearches = [q, ...recentSearches.filter(s => s !== q)].slice(0, 5);
-    try { localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(recentSearches)); } catch {}
+    recentSearches = [q, ...recentSearches.filter((s) => s !== q)].slice(0, 5);
+    try {
+      localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(recentSearches));
+    } catch {}
   }
 
   // --- Distance ---
@@ -181,7 +214,9 @@
     const R = 3958.8;
     const dLat = ((lat2 - lat1) * Math.PI) / 180;
     const dLon = ((lon2 - lon1) * Math.PI) / 180;
-    const a = Math.sin(dLat / 2) ** 2 + Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLon / 2) ** 2;
+    const a =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLon / 2) ** 2;
     return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) * 10) / 10;
   }
 
@@ -208,21 +243,30 @@
       const data = JSON.parse(raw);
       if (!data || Date.now() - data.timestamp > ROAD_TTL_MS) return null;
       return data.distances && typeof data.distances === 'object' ? data.distances : null;
-    } catch { return null; }
+    } catch {
+      return null;
+    }
   }
 
   function writeRoadCache(origin, ids, distances) {
     try {
-      sessionStorage.setItem(roadCacheKey(origin, ids), JSON.stringify({ distances, timestamp: Date.now() }));
+      sessionStorage.setItem(
+        roadCacheKey(origin, ids),
+        JSON.stringify({ distances, timestamp: Date.now() })
+      );
     } catch {}
   }
 
-  function clearRoadDistances() { roadDistances = new Map(); }
+  function clearRoadDistances() {
+    roadDistances = new Map();
+  }
 
   function setDistanceStatus(ok) {
     if (!locationStatus || !location) return;
     const base = location.label ? `Showing results near ${location.label}` : '';
-    const note = ok ? ` · road distance (${roadMode})` : ' · road distance unavailable, showing straight-line';
+    const note = ok
+      ? ` · road distance (${roadMode})`
+      : ' · road distance unavailable, showing straight-line';
     locationStatus.textContent = base + note;
   }
 
@@ -233,7 +277,7 @@
 
     const itemsNow = getItems();
     const candidates = itemsNow
-      .filter(item => {
+      .filter((item) => {
         const lat = parseFloat(item.getAttribute('data-lat'));
         const lng = parseFloat(item.getAttribute('data-lng'));
         return Number.isFinite(lat) && Number.isFinite(lng);
@@ -243,12 +287,15 @@
 
     if (candidates.length === 0) return;
 
-    const ids = candidates.map(item => item.getAttribute('data-resource-id') || '');
+    const ids = candidates.map((item) => item.getAttribute('data-resource-id') || '');
     const seq = ++roadUpgradeSeq;
 
     const cached = readRoadCache(location, ids);
     if (cached) {
-      ids.forEach((id, i) => { const d = cached[id]; if (Number.isFinite(d)) roadDistances.set(id, d); });
+      ids.forEach((id, i) => {
+        const d = cached[id];
+        if (Number.isFinite(d)) roadDistances.set(id, d);
+      });
       render();
       setDistanceStatus(true);
       return;
@@ -256,10 +303,12 @@
 
     const coords = [
       `${location.lng},${location.lat}`,
-      ...candidates.map(item => `${item.getAttribute('data-lng')},${item.getAttribute('data-lat')}`),
+      ...candidates.map(
+        (item) => `${item.getAttribute('data-lng')},${item.getAttribute('data-lat')}`
+      ),
     ].join(';');
     const destinations = candidates.map((_, i) => i + 1).join(';');
-    const urls = ROAD_BASES.map(base => {
+    const urls = ROAD_BASES.map((base) => {
       const profile = base.includes('openstreetmap.de') ? ROAD_PROFILES[roadMode] : 'driving';
       return `${base}/${profile}/table/v1/driving/${coords}?sources=0&destinations=${destinations}&annotations=distance,duration`;
     });
@@ -271,14 +320,20 @@
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 10000);
         try {
-          const response = await fetch(url, { signal: controller.signal, referrerPolicy: 'no-referrer' });
+          const response = await fetch(url, {
+            signal: controller.signal,
+            referrerPolicy: 'no-referrer',
+          });
           if (!response.ok) throw new Error(`OSRM ${response.status}`);
           const parsed = await response.json();
           if (parsed.code !== 'Ok') throw new Error(parsed.message || parsed.code || 'OSRM error');
           data = parsed;
           break;
-        } catch (err) { lastError = err; }
-        finally { clearTimeout(timer); }
+        } catch (err) {
+          lastError = err;
+        } finally {
+          clearTimeout(timer);
+        }
       }
       if (!data) throw lastError || new Error('No road-distance provider available');
 
@@ -315,8 +370,14 @@
     const itemState = item.dataset.state || '';
     const id = item.getAttribute('data-resource-id') || '';
 
-    const matchesGroup = activeGroup === 'all' || group === activeGroup || (activeGroup === 'saved' && savedIds.includes(id));
-    const matchesSearch = !query || name.includes(query) || desc.includes(query) || tags.includes(query);
+    const groupList = GROUP_CHILDREN[activeGroup] || [];
+    const matchesGroup =
+      activeGroup === 'all' ||
+      group === activeGroup ||
+      groupList.includes(group) ||
+      ((activeGroup === 'saved' || activeGroup === 'crisis-saved') && savedIds.includes(id));
+    const matchesSearch =
+      !query || name.includes(query) || desc.includes(query) || tags.includes(query);
     const matchesOpen = !openOnly || isOpen;
     const matchesState = activeState === 'all' || itemState === activeState;
 
@@ -340,37 +401,69 @@
     if (!currentGrid) return;
 
     let matched = itemsNow.filter(matches);
-    visibleIds = new Set(matched.map(item => item.getAttribute('data-resource-id')));
+    visibleIds = new Set(matched.map((item) => item.getAttribute('data-resource-id')));
 
     if (location) {
       matched.sort((a, b) => itemDistance(a) - itemDistance(b));
-      matched.forEach(item => {
+      matched.forEach((item) => {
         const d = itemDistance(item);
         const span = item.querySelector('.distance-miles, .resource-card-distance-value');
         if (span) span.textContent = d >= 9999 ? 'No map' : `${d.toFixed(1)} mi`;
         item.setAttribute('data-distance', String(d));
       });
       // Re-append in sorted order
-      matched.forEach(item => currentGrid.appendChild(item));
+      matched.forEach((item) => currentGrid.appendChild(item));
     }
 
     const total = matched.length;
     matched.forEach((item, index) => {
       item.classList.toggle('hidden', index >= visibleCount);
     });
-    itemsNow.forEach(item => {
+    itemsNow.forEach((item) => {
       if (!matched.includes(item)) item.classList.add('hidden');
     });
 
     if (currentCountEl) currentCountEl.textContent = `${total} result${total !== 1 ? 's' : ''}`;
-    if (currentEmptyState) currentEmptyState.classList.toggle('hidden', total > 0);
+    if (filterSummaryCount && currentCountEl)
+      filterSummaryCount.textContent = currentCountEl.textContent;
+    if (currentEmptyState) {
+      const isSavedEmpty = activeGroup === 'saved' && savedIds.length === 0;
+      const emptyTitle = currentEmptyState.querySelector('h3');
+      const emptyHint = currentEmptyState.querySelector('p.text-muted.mt-1');
+      const emptyList = currentEmptyState.querySelector('ul');
+      const emptyClear = currentEmptyState.querySelector('#clear-all-filters');
+      if (isSavedEmpty) {
+        if (emptyTitle)
+          emptyTitle.textContent =
+            emptyTitle.dataset.savedEmptyTitle || emptyTitle.dataset.defaultTitle || '';
+        if (emptyHint)
+          emptyHint.textContent =
+            emptyHint.dataset.savedEmptyHint || emptyHint.dataset.defaultHint || '';
+        emptyList?.classList.add('hidden');
+        if (emptyClear) {
+          emptyClear.textContent =
+            emptyClear.dataset.browseAll || emptyClear.dataset.defaultClear || '';
+        }
+      } else {
+        if (emptyTitle)
+          emptyTitle.textContent = emptyTitle.dataset.defaultTitle || emptyTitle.textContent;
+        if (emptyHint)
+          emptyHint.textContent = emptyHint.dataset.defaultHint || emptyHint.textContent;
+        emptyList?.classList.remove('hidden');
+        if (emptyClear) {
+          emptyClear.textContent = emptyClear.dataset.defaultClear || emptyClear.textContent;
+        }
+      }
+      currentEmptyState.classList.toggle('hidden', total > 0);
+    }
     if (currentGrid) currentGrid.classList.toggle('hidden', total === 0);
 
     const remaining = total - visibleCount;
     if (currentPagination) currentPagination.classList.toggle('hidden', total <= PAGE_SIZE);
     if (currentLoadMoreBtn) {
       currentLoadMoreBtn.disabled = remaining <= 0;
-      currentLoadMoreBtn.textContent = remaining > 0 ? `Load more (${remaining} left)` : 'All results shown';
+      currentLoadMoreBtn.textContent =
+        remaining > 0 ? `Load more (${remaining} left)` : 'All results shown';
     }
 
     updateSavedBar();
@@ -379,7 +472,7 @@
   }
 
   // --- Load more ---
-  [loadMoreBtn].forEach(btn => {
+  [loadMoreBtn].forEach((btn) => {
     btn?.addEventListener('click', () => {
       visibleCount += PAGE_SIZE;
       render();
@@ -440,7 +533,9 @@
     const next = distanceModeSelect.value;
     if (!Object.prototype.hasOwnProperty.call(ROAD_PROFILES, next)) return;
     roadMode = next;
-    try { sessionStorage.setItem(ROAD_MODE_KEY, roadMode); } catch {}
+    try {
+      sessionStorage.setItem(ROAD_MODE_KEY, roadMode);
+    } catch {}
     roadUpgradeSeq += 1;
     clearRoadDistances();
     render();
@@ -449,21 +544,89 @@
 
   // --- Chips (category filters) ---
   function syncChips() {
-    allChips.forEach(chip => {
-      const active = chip.getAttribute('data-group') === activeGroup;
+    allChips.forEach((chip) => {
+      const groupId = chip.getAttribute('data-group');
+      const groupChildren = GROUP_CHILDREN[groupId] || [];
+      const active = chip.classList.contains('chip-group-title')
+        ? groupId === activeGroup || groupChildren.includes(activeGroup)
+        : groupId === activeGroup;
       chip.classList.toggle('bg-fill', active);
       chip.classList.toggle('text-on-fill', active);
       chip.classList.toggle('bg-inset', !active);
       chip.classList.toggle('text-body', !active);
       chip.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
+    if (saveAllBtn) {
+      const savedActive = activeGroup === 'saved';
+      saveAllBtn.setAttribute('aria-pressed', savedActive ? 'true' : 'false');
+      saveAllBtn.classList.toggle('text-accent', savedActive);
+      saveAllBtn.classList.toggle('bg-inset', savedActive);
+    }
   }
 
-  allChips.forEach(chip => {
+  const isGroupFilter = (chip) => Boolean(GROUP_CHILDREN[chip.getAttribute('data-group')]);
+
+  function openGroupFor(chip) {
+    if (!isGroupFilter(chip)) return;
+    const group = chip.closest('.chip-group');
+    if (!group) return;
+    setGroupOpen(group, true);
+  }
+
+  function setGroupOpen(group, open) {
+    group.classList.toggle('open', open);
+    const btn = group.querySelector('.chip-group-toggle');
+    btn?.setAttribute('aria-expanded', String(open));
+    const title = group.querySelector('.chip-group-title')?.textContent?.trim() || '';
+    btn?.setAttribute('aria-label', `${open ? 'Hide' : 'Show'} ${title} filters`);
+  }
+
+  function scrollToResults() {
+    const target = $('results-count') || $('resource-grid');
+    if (!target) return;
+    const isMobile = window.matchMedia('(max-width: 1023px)').matches;
+    const offset = isMobile ? 64 : 16;
+    const y = target.getBoundingClientRect().top + window.scrollY - offset;
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 'auto'
+      : 'smooth';
+    window.scrollTo({ top: y, behavior });
+  }
+
+  function handleCategoryChange() {
+    if (filterCollapse && window.matchMedia('(max-width: 1023px)').matches) {
+      filterCollapse.open = false;
+    }
+    requestAnimationFrame(scrollToResults);
+  }
+
+  document.querySelectorAll('.chip-group-toggle').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const group = btn.closest('.chip-group');
+      if (!group) return;
+      setGroupOpen(group, !group.classList.contains('open'));
+    });
+  });
+
+  document.querySelector('.filter-collapse-summary')?.addEventListener('click', () => {
+    if (!desktopQuery.matches && window.matchMedia('(max-width: 1023px)').matches) {
+      requestAnimationFrame(() => {
+        if (filterCollapse?.open) {
+          document
+            .querySelector('.chip-groups')
+            ?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        }
+      });
+    }
+  });
+
+  allChips.forEach((chip) => {
     chip.addEventListener('click', () => {
       activeGroup = chip.getAttribute('data-group') || 'all';
+      openGroupFor(chip);
       syncChips();
       render();
+      handleCategoryChange();
     });
   });
 
@@ -472,16 +635,29 @@
     activeGroup = activeGroup === 'saved' ? 'all' : 'saved';
     syncChips();
     render();
+    handleCategoryChange();
   });
 
   // --- Saved bar actions ---
   exportSavedBtn?.addEventListener('click', () => {
     const itemsNow = getItems();
-    const savedItems = itemsNow.filter(item => savedIds.includes(item.getAttribute('data-resource-id')));
+    const savedItems = itemsNow.filter((item) =>
+      savedIds.includes(item.getAttribute('data-resource-id'))
+    );
     if (savedItems.length === 0) return;
-    const headers = ['Name', 'Category', 'Address', 'Phone', 'Website', 'Distance (mi)', 'Hours', 'Tags', 'Verified'];
-    const rows = savedItems.map(item => {
-      const data = cardData.find(d => d.id === item.getAttribute('data-resource-id'));
+    const headers = [
+      'Name',
+      'Category',
+      'Address',
+      'Phone',
+      'Website',
+      'Distance (mi)',
+      'Hours',
+      'Tags',
+      'Verified',
+    ];
+    const rows = savedItems.map((item) => {
+      const data = cardData.find((d) => d.id === item.getAttribute('data-resource-id'));
       if (!data) return [];
       return [
         `"${data.name.replace(/"/g, '""')}"`,
@@ -500,7 +676,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `saved-resources-${new Date().toISOString().slice(0,10)}.csv`;
+    a.download = `saved-resources-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   });
@@ -532,13 +708,20 @@
     syncSelectors([stateFilter], 'all');
     syncSelectors([radiusSelect], '0');
     syncCheckboxes([openNowCheckbox], false);
-    if (searchInput) { searchInput.value = ''; }
-    if (searchClear) { searchClear.hidden = true; searchClear.classList.remove('visible'); }
+    if (searchInput) {
+      searchInput.value = '';
+    }
+    if (searchClear) {
+      searchClear.hidden = true;
+      searchClear.classList.remove('visible');
+    }
     if (zipInput) zipInput.value = '';
     if (locationStatus) locationStatus.textContent = '';
     if (distanceModeSelect) distanceModeSelect.value = 'driving';
     roadMode = 'driving';
-    try { sessionStorage.setItem(ROAD_MODE_KEY, roadMode); } catch {}
+    try {
+      sessionStorage.setItem(ROAD_MODE_KEY, roadMode);
+    } catch {}
 
     clearRoadDistances();
     visibleCount = PAGE_SIZE;
@@ -546,13 +729,13 @@
     render();
   }
 
-  [clearAllFiltersBtn, clearAllFiltersBtnMobile].forEach(btn => {
+  [clearAllFiltersBtn, clearAllFiltersBtnMobile].forEach((btn) => {
     btn?.addEventListener('click', clearAllFilters);
   });
 
   // --- Save buttons ---
   function updateSaveButtons() {
-    document.querySelectorAll('.save-btn, .resource-card-save').forEach(btn => {
+    document.querySelectorAll('.save-btn, .resource-card-save').forEach((btn) => {
       const id = btn.getAttribute('data-resource-id');
       const saved = savedIds.includes(id);
       btn.setAttribute('aria-pressed', saved ? 'true' : 'false');
@@ -563,7 +746,7 @@
     });
   }
 
-  document.addEventListener('click', e => {
+  document.addEventListener('click', (e) => {
     const btn = e.target.closest('.save-btn, .resource-card-save');
     if (!btn) return;
     e.preventDefault();
@@ -577,7 +760,7 @@
   });
 
   // --- Copy address ---
-  document.addEventListener('click', async e => {
+  document.addEventListener('click', async (e) => {
     const btn = e.target.closest('.copy-addr-btn, .resource-card-copy-btn');
     if (!btn) return;
     const addr = btn.getAttribute('data-copy-address') || '';
@@ -585,10 +768,14 @@
       await navigator.clipboard.writeText(addr);
       const original = btn.textContent;
       btn.textContent = 'Copied!';
-      setTimeout(() => { btn.textContent = original; }, 1500);
+      setTimeout(() => {
+        btn.textContent = original;
+      }, 1500);
     } catch {
       btn.textContent = 'Copy failed';
-      setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
+      setTimeout(() => {
+        btn.textContent = 'Copy';
+      }, 1500);
     }
   });
 
@@ -596,7 +783,10 @@
   function setLocation(loc, label) {
     location = { lat: loc.lat, lng: loc.lng, label };
     sessionStorage.setItem(LOCATION_KEY, JSON.stringify(location));
-    if (locationStatus) locationStatus.textContent = label ? `Showing results near ${label} · straight-line distance (road distances load shortly)` : '';
+    if (locationStatus)
+      locationStatus.textContent = label
+        ? `Showing results near ${label} · straight-line distance (road distances load shortly)`
+        : '';
     syncSelectors([zipInput], '');
     visibleCount = PAGE_SIZE;
     clearRoadDistances();
@@ -613,7 +803,7 @@
     return data;
   }
 
-  zipInput?.addEventListener('keydown', async e => {
+  zipInput?.addEventListener('keydown', async (e) => {
     if (e.key !== 'Enter') return;
     e.preventDefault();
     const zip = zipInput.value.trim();
@@ -625,19 +815,28 @@
       const loc = await geocodeZip(zip);
       setLocation({ lat: loc.lat, lng: loc.lng }, loc.label);
     } catch {
-      if (locationStatus) locationStatus.textContent = 'Could not find that ZIP code. Please try again.';
+      if (locationStatus)
+        locationStatus.textContent = 'Could not find that ZIP code. Please try again.';
     }
   });
 
   useLocationBtn?.addEventListener('click', () => {
     if (!navigator.geolocation) {
-      if (locationStatus) locationStatus.textContent = 'Geolocation is not supported by your browser.';
+      if (locationStatus)
+        locationStatus.textContent = 'Geolocation is not supported by your browser.';
       return;
     }
     if (locationStatus) locationStatus.textContent = 'Locating…';
     navigator.geolocation.getCurrentPosition(
-      pos => setLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude }, 'your current location'),
-      () => { if (locationStatus) locationStatus.textContent = 'Could not get your location. Enter a ZIP code instead.'; },
+      (pos) =>
+        setLocation(
+          { lat: pos.coords.latitude, lng: pos.coords.longitude },
+          'your current location'
+        ),
+      () => {
+        if (locationStatus)
+          locationStatus.textContent = 'Could not get your location. Enter a ZIP code instead.';
+      },
       { timeout: 10000 }
     );
   });
@@ -646,13 +845,32 @@
   function buildPopup(r) {
     const base = `https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lng}`;
     const hasCoords = r.lat && r.lng;
-    const modes = hasCoords ? [
-      { mode: 'walking', label: 'Walk', aria: 'Open walking directions', icon: '<svg class="inline size-3.5 mr-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="13" cy="2" r="2"/><circle cx="13" cy="18" r="2"/><path d="M13 6l-2-4h4l-2-4"/><path d="M11 11h2"/></svg>' },
-      { mode: 'transit', label: 'Bus', aria: 'Open transit directions (SCAT)', icon: '<svg class="inline size-3.5 mr-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M3 11h18"/></svg>' },
-      { mode: 'driving', label: 'Drive', aria: 'Open driving directions', icon: '<svg class="inline size-3.5 mr-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 11 3 3 3 11"/><path d="M13.5 8.5L19 2l1.5 8L23 16l-6-4-6 4 1.5 8z"/></svg>' }
-    ] : [];
+    const modes = hasCoords
+      ? [
+          {
+            mode: 'walking',
+            label: 'Walk',
+            aria: 'Open walking directions',
+            icon: '<svg class="inline size-3.5 mr-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="13" cy="2" r="2"/><circle cx="13" cy="18" r="2"/><path d="M13 6l-2-4h4l-2-4"/><path d="M11 11h2"/></svg>',
+          },
+          {
+            mode: 'transit',
+            label: 'Bus',
+            aria: 'Open transit directions (SCAT)',
+            icon: '<svg class="inline size-3.5 mr-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M3 11h18"/></svg>',
+          },
+          {
+            mode: 'driving',
+            label: 'Drive',
+            aria: 'Open driving directions',
+            icon: '<svg class="inline size-3.5 mr-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 11 3 3 3 11"/><path d="M13.5 8.5L19 2l1.5 8L23 16l-6-4-6 4 1.5 8z"/></svg>',
+          },
+        ]
+      : [];
 
-    const directionsHtml = modes.map(m => `
+    const directionsHtml = modes
+      .map(
+        (m) => `
       <a href="${base}&travelmode=${m.mode}" target="_blank" rel="noreferrer"
         aria-label="${m.aria} to ${escapeHTML(r.name)}"
         class="direction-pill"
@@ -663,7 +881,9 @@
         onmousedown="this.style.transform='scale(0.96)';"
         onmouseup="this.style.transform='scale(1)';"
       >${m.icon}${m.label}</a>
-    `).join('');
+    `
+      )
+      .join('');
 
     return `
       <div style="min-width:200px;font-family:Inter,system-ui,sans-serif;">
@@ -674,31 +894,42 @@
   }
 
   function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    return String(value).replace(
+      /[&<>"']/g,
+      (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]
+    );
   }
 
   function initMap(container) {
     if (mapInitialised) return;
     mapInitialised = true;
-    if (typeof L === 'undefined') { setTimeout(() => initMap(container), 200); return; }
+    if (typeof L === 'undefined') {
+      setTimeout(() => initMap(container), 200);
+      return;
+    }
 
-    const mapInstance = L.map(container, { scrollWheelZoom: false }).setView([28.6653, -80.8481], 10);
+    const mapInstance = L.map(container, { scrollWheelZoom: false }).setView(
+      [28.6653, -80.8481],
+      10
+    );
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap contributors', maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors',
+      maxZoom: 19,
     }).addTo(mapInstance);
 
     const layerGroup = L.layerGroup().addTo(mapInstance);
     const bounds = [];
 
-    cardData.forEach(r => {
-      const lat = Number(r.lat), lng = Number(r.lng);
+    cardData.forEach((r) => {
+      const lat = Number(r.lat),
+        lng = Number(r.lng);
       if (!Number.isFinite(lat) || !Number.isFinite(lng) || (lat === 0 && lng === 0)) return;
       const marker = L.marker([lat, lng]);
       marker.bindPopup(buildPopup(r));
       marker._group = r.group || 'all';
       marker._data = r;
       allMarkers.push(marker);
-        marker.addTo(layerGroup);
+      marker.addTo(layerGroup);
       bounds.push([lat, lng]);
     });
 
@@ -707,7 +938,8 @@
     const legend = mapLegend;
     legend?.classList.remove('hidden');
 
-    map = mapInstance; markerLayer = layerGroup;
+    map = mapInstance;
+    markerLayer = layerGroup;
 
     filterMap(currentMapGroup);
   }
@@ -715,7 +947,7 @@
   function filterMap(group) {
     currentMapGroup = group;
     const chips = mapChips;
-    chips.forEach(chip => {
+    chips.forEach((chip) => {
       const active = chip.getAttribute('data-mapgroup') === group;
       chip.classList.toggle('bg-fill', active);
       chip.classList.toggle('text-on-fill', active);
@@ -728,7 +960,7 @@
     // Rebuild from the persistent marker list: removing layers while iterating
     // the layer group skips entries and permanently drops markers.
     layer.clearLayers();
-    allMarkers.forEach(m => {
+    allMarkers.forEach((m) => {
       const id = String(m._data?.id ?? '');
       const groupOk = group === 'all' || m._group === group;
       const listOk = !visibleIds || visibleIds.has(id);
@@ -750,7 +982,6 @@
     viewListBtn?.setAttribute('aria-selected', 'true');
     viewMapBtn?.setAttribute('aria-selected', 'false');
     mapContainer?.setAttribute('aria-hidden', 'true');
-
   }
 
   function showMapView() {
@@ -769,7 +1000,6 @@
     else filterMap(currentMapGroup);
     if (map) setTimeout(() => map.invalidateSize(), 250);
     mapContainer?.setAttribute('aria-hidden', 'false');
-
   }
 
   // Desktop view toggle
@@ -777,19 +1007,45 @@
   viewMapBtn?.addEventListener('click', showMapView);
 
   // --- Transit ---
-  let transitPanel = null, transitPanelClose = null, transitPanelStatus = null, transitPanelBody = null, transitReturnFocus = null;
+  let transitPanel = null,
+    transitPanelClose = null,
+    transitPanelStatus = null,
+    transitPanelBody = null,
+    transitReturnFocus = null;
 
-  function googleTransitUrl(toLat, toLng) { return `https://www.google.com/maps/dir/?api=1&destination=${toLat},${toLng}&travelmode=transit`; }
+  function googleTransitUrl(toLat, toLng) {
+    return `https://www.google.com/maps/dir/?api=1&destination=${toLat},${toLng}&travelmode=transit`;
+  }
   function transitCacheKey(toLat, toLng) {
-    const origin = location && Number.isFinite(location.lat) ? `${location.lat.toFixed(5)},${location.lng.toFixed(5)}` : 'current-location';
+    const origin =
+      location && Number.isFinite(location.lat)
+        ? `${location.lat.toFixed(5)},${location.lng.toFixed(5)}`
+        : 'current-location';
     return `${TRANSIT_CACHE_KEY}|${origin}>${Number(toLat).toFixed(5)},${Number(toLng).toFixed(5)}`;
   }
   function readTransitCache(key) {
-    try { const raw = sessionStorage.getItem(key); if (!raw) return null; const p = JSON.parse(raw); if (!p || !p.data || Date.now() - p._t > TRANSIT_TTL_MS) return null; return p.data; } catch { return null; }
+    try {
+      const raw = sessionStorage.getItem(key);
+      if (!raw) return null;
+      const p = JSON.parse(raw);
+      if (!p || !p.data || Date.now() - p._t > TRANSIT_TTL_MS) return null;
+      return p.data;
+    } catch {
+      return null;
+    }
   }
-  function writeTransitCache(key, data) { try { sessionStorage.setItem(key, JSON.stringify({ _t: Date.now(), data })); } catch {} }
+  function writeTransitCache(key, data) {
+    try {
+      sessionStorage.setItem(key, JSON.stringify({ _t: Date.now(), data }));
+    } catch {}
+  }
 
-  function closeTransitPanel() { if (!transitPanel) return; transitPanel.classList.add('hidden'); if (transitReturnFocus?.focus) transitReturnFocus.focus(); transitReturnFocus = null; }
+  function closeTransitPanel() {
+    if (!transitPanel) return;
+    transitPanel.classList.add('hidden');
+    if (transitReturnFocus?.focus) transitReturnFocus.focus();
+    transitReturnFocus = null;
+  }
 
   function ensureTransitPanel() {
     if (transitPanel) return;
@@ -799,7 +1055,8 @@
     transitPanel.setAttribute('role', 'dialog');
     transitPanel.setAttribute('aria-modal', 'false');
     transitPanel.setAttribute('aria-labelledby', 'transit-panel-title');
-    transitPanel.style.cssText = 'position:fixed;inset-inline:1rem;bottom:1rem;z-index:2000;max-width:26rem;margin-inline:auto;padding:1rem;border-radius:14px;background:var(--color-card);border:1px solid var(--color-line);box-shadow:0 12px 32px rgba(0,0,0,.18);font-family:Inter,system-ui,sans-serif;color:var(--color-body);max-height:min(70vh,34rem);overflow:auto;';
+    transitPanel.style.cssText =
+      'position:fixed;inset-inline:1rem;bottom:1rem;z-index:2000;max-width:26rem;margin-inline:auto;padding:1rem;border-radius:14px;background:var(--color-card);border:1px solid var(--color-line);box-shadow:0 12px 32px rgba(0,0,0,.18);font-family:Inter,system-ui,sans-serif;color:var(--color-body);max-height:min(70vh,34rem);overflow:auto;';
     transitPanel.innerHTML = `
       <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem;">
         <h2 id="transit-panel-title" style="margin:0;font-size:.95rem;line-height:1.3;color:#111;">Bus routes</h2>
@@ -812,31 +1069,55 @@
     transitPanelStatus = $('transit-panel-status');
     transitPanelBody = $('transit-panel-body');
     transitPanelClose?.addEventListener('click', closeTransitPanel);
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !transitPanel?.classList.contains('hidden')) closeTransitPanel(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !transitPanel?.classList.contains('hidden')) closeTransitPanel();
+    });
   }
 
   function renderTransitItineraries(data, destinationName, toLat, toLng) {
     const all = Array.isArray(data.itineraries) ? data.itineraries : [];
     const ranked = all.slice().sort((a, b) => {
-      const aBus = (a.legs || []).some(l => l.mode !== 'WALK') ? 0 : 1;
-      const bBus = (b.legs || []).some(l => l.mode !== 'WALK') ? 0 : 1;
+      const aBus = (a.legs || []).some((l) => l.mode !== 'WALK') ? 0 : 1;
+      const bBus = (b.legs || []).some((l) => l.mode !== 'WALK') ? 0 : 1;
       return aBus - bBus || a.durationMin - b.durationMin;
     });
-    if (!ranked.length) { transitPanelStatus.textContent = 'No SCAT bus itinerary found for this trip.'; transitPanelBody.innerHTML = ''; return; }
-    const fmtMin = n => `${Math.max(1, Math.round(n || 0))} min`;
-    const fmtDist = m => { if (!m) return ''; if (m < 160) return `${Math.round(m * 3.28084)} ft`; return `${(m / METERS_PER_MILE).toFixed(1)} mi`; };
-    const legLabel = leg => {
-      if (leg.mode === 'WALK') return `Walk ${fmtMin(leg.durationMin)}${fmtDist(leg.distanceM) ? ` (${fmtDist(leg.distanceM)})` : ''}`;
+    if (!ranked.length) {
+      transitPanelStatus.textContent = 'No SCAT bus itinerary found for this trip.';
+      transitPanelBody.innerHTML = '';
+      return;
+    }
+    const fmtMin = (n) => `${Math.max(1, Math.round(n || 0))} min`;
+    const fmtDist = (m) => {
+      if (!m) return '';
+      if (m < 160) return `${Math.round(m * 3.28084)} ft`;
+      return `${(m / METERS_PER_MILE).toFixed(1)} mi`;
+    };
+    const legLabel = (leg) => {
+      if (leg.mode === 'WALK')
+        return `Walk ${fmtMin(leg.durationMin)}${fmtDist(leg.distanceM) ? ` (${fmtDist(leg.distanceM)})` : ''}`;
       const route = leg.routeShortName || leg.route || 'Bus';
       let headsign = leg.headsign || '';
-      if (headsign) { const esc = route.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); headsign = headsign.replace(new RegExp(`^${esc}\\s*[-:–]?\s*`, 'i'), ''); }
+      if (headsign) {
+        const esc = route.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        headsign = headsign.replace(new RegExp(`^${esc}\\s*[-:–]?\s*`, 'i'), '');
+      }
       return `${route}${headsign ? ` toward ${headsign}` : ''} · ${fmtMin(leg.durationMin)}`;
     };
-    const cards = ranked.slice(0, 3).map(itin => {
-      const legs = (itin.legs || []).map(leg => `<li style="display:flex;gap:.5rem;align-items:baseline;padding:.125rem 0;font-size:.8rem;color:#333;"><span aria-hidden="true" style="width:.5rem;height:.5rem;border-radius:50%;flex:none;background:${leg.mode === 'WALK' ? '#8a8a8e' : 'var(--color-accent)'};transform:translateY(-1px);"></span><span>${escapeHTML(legLabel(leg))}</span></li>`).join('');
-      const transfers = itin.transfers ? `${itin.transfers} transfer${itin.transfers === 1 ? '' : 's'}` : 'no transfers';
-      return `<div style="border:1px solid var(--color-line);border-radius:10px;padding:.625rem .75rem;margin-bottom:.5rem;background:var(--color-inset);"><strong style="font-size:.85rem;color:#111;">${fmtMin(itin.durationMin)}</strong><span style="font-size:.75rem;color:#555;"> · ${fmtMin(itin.walkTimeMin)} walking · ${transfers}</span><ul style="list-style:none;margin:.375rem 0 0;padding:0;">${legs}</ul></div>`;
-    }).join('');
+    const cards = ranked
+      .slice(0, 3)
+      .map((itin) => {
+        const legs = (itin.legs || [])
+          .map(
+            (leg) =>
+              `<li style="display:flex;gap:.5rem;align-items:baseline;padding:.125rem 0;font-size:.8rem;color:#333;"><span aria-hidden="true" style="width:.5rem;height:.5rem;border-radius:50%;flex:none;background:${leg.mode === 'WALK' ? '#8a8a8e' : 'var(--color-accent)'};transform:translateY(-1px);"></span><span>${escapeHTML(legLabel(leg))}</span></li>`
+          )
+          .join('');
+        const transfers = itin.transfers
+          ? `${itin.transfers} transfer${itin.transfers === 1 ? '' : 's'}`
+          : 'no transfers';
+        return `<div style="border:1px solid var(--color-line);border-radius:10px;padding:.625rem .75rem;margin-bottom:.5rem;background:var(--color-inset);"><strong style="font-size:.85rem;color:#111;">${fmtMin(itin.durationMin)}</strong><span style="font-size:.75rem;color:#555;"> · ${fmtMin(itin.walkTimeMin)} walking · ${transfers}</span><ul style="list-style:none;margin:.375rem 0 0;padding:0;">${legs}</ul></div>`;
+      })
+      .join('');
     const fallback = data.fallbackUrl || googleTransitUrl(toLat, toLng);
     transitPanelBody.innerHTML = `${cards}<a href="${fallback}" target="_blank" rel="noreferrer" style="display:inline-block;margin-top:.25rem;font-size:.8rem;font-weight:600;color:var(--color-accent);text-decoration:none;">Open in Google Maps ↗</a><p style="margin:.5rem 0 0;font-size:.72rem;color:#777;">Schedules: Space Coast Area Transit (GTFS). Times are estimates.</p>`;
     transitPanelStatus.textContent = `Bus options to ${destinationName || 'this location'} · departing now`;
@@ -849,12 +1130,22 @@
     if (cached) return cached;
     const url = `${TRANSIT_API}?from=${location.lat},${location.lng}&to=${toLat},${toLng}&mode=TRANSIT,WALK`;
     try {
-      const response = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(TRANSIT_TIMEOUT_MS) });
+      const response = await fetch(url, {
+        headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(TRANSIT_TIMEOUT_MS),
+      });
       const data = await response.json();
-      const payload = { success: Boolean(data && data.success), itineraries: (data && data.itineraries) || [], fallbackUrl: (data && data.fallbackUrl) || fallbackUrl, error: (data && data.error) || '' };
+      const payload = {
+        success: Boolean(data && data.success),
+        itineraries: (data && data.itineraries) || [],
+        fallbackUrl: (data && data.fallbackUrl) || fallbackUrl,
+        error: (data && data.error) || '',
+      };
       writeTransitCache(cacheKey, payload);
       return payload;
-    } catch { return { success: false, itineraries: [], fallbackUrl, error: 'unavailable' }; }
+    } catch {
+      return { success: false, itineraries: [], fallbackUrl, error: 'unavailable' };
+    }
   }
 
   async function showTransitRoutes(link) {
@@ -871,12 +1162,15 @@
     transitPanel.classList.remove('hidden');
     transitPanelClose?.focus();
     const data = await planTransit(toLat, toLng, name);
-    if (data.success && data.itineraries.length) { renderTransitItineraries(data, name, toLat, toLng); return; }
+    if (data.success && data.itineraries.length) {
+      renderTransitItineraries(data, name, toLat, toLng);
+      return;
+    }
     window.open(data.fallbackUrl || googleTransitUrl(toLat, toLng), '_blank', 'noopener');
     closeTransitPanel();
   }
 
-  document.addEventListener('click', e => {
+  document.addEventListener('click', (e) => {
     const link = e.target.closest('a[data-transit]');
     if (!link) return;
     if (!location || !Number.isFinite(location.lat) || !Number.isFinite(location.lng)) return;
@@ -891,7 +1185,8 @@
   // --- Restore session ---
   if (radiusSelect && radius) radiusSelect.value = String(radius);
   if (distanceModeSelect) distanceModeSelect.value = roadMode;
-  if (location && locationStatus) locationStatus.textContent = `Showing results near ${location.label} · straight-line distance (road distances load shortly)`;
+  if (location && locationStatus)
+    locationStatus.textContent = `Showing results near ${location.label} · straight-line distance (road distances load shortly)`;
   syncChips();
   updateSaveButtons();
   updateActiveFilterCount();
