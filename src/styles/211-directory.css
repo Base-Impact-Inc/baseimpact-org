@@ -1,0 +1,54 @@
+/* ============================================================================
+   211 BRIVARD DIRECTORY SECTION
+   Taxonomy topic cards linking to search.211brevard.org
+   ========================================================================== */
+
+.directory-211-cat-card {
+  background: var(--color-card);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-xl);
+  transition: border-color 0.2s var(--ease-out-expo), box-shadow 0.2s var(--ease-out-expo);
+}
+.directory-211-cat-card[open] {
+  border-color: var(--color-fill);
+  box-shadow: 0 4px 16px rgba(23, 23, 229, 0.08);
+}
+.directory-211-cat-card > summary {
+  user-select: none;
+}
+.directory-211-cat-card > summary:hover {
+  background: var(--color-inset);
+}
+.directory-211-cat-card > summary:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: -2px;
+  border-radius: var(--radius-lg);
+}
+.directory-211-cat-card > summary svg:last-child {
+  transition: transform 0.2s var(--ease-out-expo);
+}
+.directory-211-cat-card[open] > summary svg:last-child {
+  transform: rotate(180deg);
+}
+.directory-211-cat-card ul li a {
+  transition: background 0.15s var(--ease-out-expo);
+}
+.directory-211-cat-card ul li a:hover {
+  background: var(--color-inset);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Mobile-first: 44px minimum touch targets for 211 cards (small/old phones) */
+@media (max-width: 640px) {
+  .directory-211-cat-card > summary {
+    min-height: 44px;
+    padding-top: 0.625rem;
+    padding-bottom: 0.625rem;
+  }
+  .directory-211-cat-card ul li a {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+}

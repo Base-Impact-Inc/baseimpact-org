@@ -106,6 +106,10 @@ const COPY: Record<string, Record<string, string>> = {
     essentials: 'Essentials',
     support: 'Support',
     crisisSaved: 'Crisis & Saved',
+    directory211: '211 Brevard Directory',
+    directory211Hint: 'Browse Brevard County resources from the 211 network',
+    directory211Link: 'Open 211 Brevard search',
+    directory211Categories: 'Topics',
   },
   es: {
     eyebrow: 'Encuentra ayuda. Cerca de ti.',
@@ -215,6 +219,149 @@ const allGroups = [
   'saved',
 ];
 
+// 211 Brevard.org taxonomy — categories and their Brevard 211 search links.
+// Each category maps to one or more taxonomy codes used by search.211brevard.org.
+const directory211Categories = [
+  {
+    id: 'children-family',
+    label: 'Children & Family',
+    icon: 'family',
+    links: [
+      { label: 'Help Me Grow Brevard', url: 'https://211brevard.org/help-me-grow/' },
+      { label: 'Child Development', url: 'https://search.211brevard.org/search?query=LF-7000.6520%2CHH-8000.1500%2CLR-1700&query_label=Child%20Development&query_type=taxonomy' },
+      { label: 'Preschool & Subsidized Child Care', url: 'https://search.211brevard.org/search?query=HD-1800%2CHD-1800.6500%2CYB-9500.1500%2CPH-2400.1500&query_label=Preschool%20%26%20Subsidized%20Child%20Care&query_type=taxonomy' },
+      { label: 'Child & Adult Protective Services/Abuse Hotline', url: 'https://search.211brevard.org/search?query=PH-6500.0500-050%2CPH%20-%206500.0500-180%2CPH-6500.1500-140%2CRP-1500.1400-150&query_label=Child%20%26%20Adult%20Protective%20Services%2FAbuse%20Hotline&query_type=taxonomy' },
+      { label: 'Adult Day Programs', url: 'https://search.211brevard.org/search?query=PH-0320.0200&query_label=Adult%20Day%20Programs&query_type=taxonomy' },
+      { label: 'Animal Care & Services', url: 'https://search.211brevard.org/search?query=PD-7000.0400%2CPD-0700.0600%2CPD-7600.0100%2CPD-7600.0300%2CPD-9000.7000%2CPD-9000.6000&query_label=Animal%20Care%20%26%20Services&query_type=taxonomy' },
+      { label: 'Holiday Toys', url: 'https://search.211brevard.org/search?query=PH-2950.3200%2CPH-2950.1500-120%2CPH-2950.3200&query_label=Holiday%20Toys&query_type=taxonomy' },
+      { label: 'Respite Care', url: 'https://search.211brevard.org/search?query=PH-7000%2CPH-7000.3300&query_label=Respite%20Care&query_type=taxonomy' },
+    ],
+  },
+  {
+    id: 'disaster',
+    label: 'Disaster',
+    icon: 'disaster',
+    links: [
+      { label: 'Preparation', url: 'https://search.211brevard.org/search?query=TH-1500.1600%2CTH-1700%2CTH-2100%2CTH-9000.1500%2CTH-2600.1580%2CTH-2600.1580&query_label=Preparation&query_type=taxonomy' },
+      { label: 'Response & Recovery', url: 'https://search.211brevard.org/search?query=TH-2300%2CTH2300.1200%2CTH-2600%2CTH-2600.6450%2CTH-2600.6500%2CTH-2900%2CTH-1500.1700&query_label=Response%20%20%26%20Recovery&query_type=taxonomy' },
+    ],
+  },
+  {
+    id: 'employment-income',
+    label: 'Employment & Income Support',
+    icon: 'employment',
+    links: [
+      { label: 'Job Preparation/Search', url: 'https://search.211brevard.org/search?query=ND-3500.3600%2CND-2000%2CND-6500.9200&query_label=Job%20Preparation%2FSearch&query_type=taxonomy' },
+      { label: 'Social Security/Disability', url: 'https://search.211brevard.org/search?query=NS-7000.8000%2CNL-1000.8100-820%2CNS-1800.8000&query_label=Social%20Security%2FDisability&query_type=taxonomy' },
+    ],
+  },
+  {
+    id: 'education',
+    label: 'Education',
+    icon: 'education',
+    links: [
+      { label: 'Educational Institutions', url: 'https://search.211brevard.org/search?query=HD-8000%2CHD-6000.1300%2CHH-0500.1600&query_label=Educational%20Institutions&query_type=taxonomy' },
+      { label: 'School Supplies', url: 'https://211brevard.org/school-supply-giveaways-2026/' },
+      { label: 'Mentoring/Tutoring/Youth Support', url: 'https://search.211brevard.org/search?query=PH-1400.5000%2CPS-9800.1000%2CPH-6200.4600&query_label=Mentoring%2FTutoring%2FYouth%20Support&query_type=taxonomy' },
+    ],
+  },
+  {
+    id: 'food',
+    label: 'Food',
+    icon: 'food',
+    links: [
+      { label: 'Pantries', url: 'https://search.211brevard.org/search?query=BD-1800.2000&query_label=Pantries&query_type=taxonomy' },
+      { label: 'Food Stamps', url: 'https://search.211brevard.org/search?query=NL-6000.2000&query_label=Food%20Stamps&query_type=taxonomy' },
+      { label: 'Home-Delivered Meals', url: 'https://search.211brevard.org/search?query=BD-5000.3500&query_label=Home-Delivered%20Meals&query_type=taxonomy' },
+      { label: 'Meal Sites', url: 'https://search.211brevard.org/search?query=BD-5000.1500%2CBD-5000.8500%2CBD-5000.8300&query_label=Meal%20Sites&query_type=taxonomy' },
+      { label: 'Holiday Meals', url: 'https://search.211brevard.org/search?query=PH-2950.8500-870%2CPH-2950.8500-850&query_label=Holiday%20Meals&query_type=taxonomy' },
+      { label: 'Women, Infants & Children (WIC)', url: 'https://search.211brevard.org/search?query=NL-6000.9500&query_label=Women%2C%20Infants%20%26%20Children%20(WIC)&query_type=taxonomy' },
+    ],
+  },
+  {
+    id: 'financial',
+    label: 'Financial',
+    icon: 'financing',
+    links: [
+      { label: 'Rent Payment Assistance', url: 'https://search.211brevard.org/search?query=BH-3800.7000%2CBH-3800.1920&query_label=Rent%20Payment%20Assistance&query_type=taxonomy' },
+      { label: 'Mortgage Payment Assistance', url: 'https://search.211brevard.org/search?query=BH-3800.5000&query_label=Mortgage%20Payment%20Assistance&query_type=taxonomy' },
+      { label: 'Electric Payment Assistance', url: 'https://search.211brevard.org/search?query=BJ-8900.9300-180&query_label=Electric%20Payment%20Assistance&query_type=taxonomy' },
+      { label: 'Gas Payment Assistance', url: 'https://search.211brevard.org/search?query=BV-8900.9300-250%2CBV-8900.9300&query_label=Gas%20Payment%20Assistance&query_type=taxonomy' },
+      { label: 'Water Payment Assistance', url: 'https://search.211brevard.org/search?query=BV-8900.9300-950&query_label=Water%20Payment%20Assistance&query_type=taxonomy' },
+      { label: 'Move-in Assistance', url: 'https://search.211brevard.org/search?query=BH-3800.7250&query_label=Move-in%20Assistance&query_type=taxonomy' },
+    ],
+  },
+  {
+    id: 'government-legal',
+    label: 'Government & Legal',
+    icon: 'legal',
+    links: [
+      { label: 'Legal Assistance', url: 'https://search.211brevard.org/search?query=FT-3200%2CFP-4000&query_label=Legal%20Assistance&query_type=taxonomy' },
+      { label: 'Licenses & Public Records', url: 'https://search.211brevard.org/search?query=TD-6600.4500-160%2CDF-7000.1200%2C%20DF-7000.1850%2CDF-7000.5500&query_label=Licenses%20%26%20Public%20Records&query_type=taxonomy' },
+      { label: 'Tax Preparation', url: 'https://search.211brevard.org/search?query=DT-8800.0100%2CDT-8400.8500%2CDT-8500.3300%2CDT-8800.9300&query_label=Tax%20Preparation&query_type=taxonomy' },
+      { label: 'Municipal Services & Gov Offices', url: 'https://search.211brevard.org/search?query=TD-6600%2CTD-6600.4500%20&query_label=Municipal%20Services%20%26%20Gov%20Offices&query_type=taxonomy' },
+      { label: 'Elections & Voter Registration', url: 'https://search.211brevard.org/search?query=TQ-1800.9000%2CTQ-1800.1600%2CTQ-1800.0500&query_label=Elections%20%26%20Voter%20Registration&query_type=taxonomy' },
+    ],
+  },
+  {
+    id: 'health',
+    label: 'Health Care',
+    icon: 'health',
+    links: [
+      { label: 'Primary Care', url: 'https://search.211brevard.org/search?query=LN-1500%2CLV-6800&query_label=Primary%20Care&query_type=taxonomy' },
+      { label: 'Dental Care', url: 'https://search.211brevard.org/search?query=LV-1600%2CLV-1600.6400&query_label=Dental%20Care&query_type=taxonomy' },
+      { label: 'Health Insurance/Medicaid', url: 'https://search.211brevard.org/search?query=NL-5000.8000-050%2CNL-5000.8000-150%2CLH-3500.0200-200%2CNL-5000.5000&query_label=Health%20Insurance%2FMedicaid&query_type=taxonomy' },
+      { label: 'Immunizations', url: 'https://search.211brevard.org/search?query=LT-3400&query_label=Immunizations&query_type=taxonomy' },
+      { label: "Women's Health", url: 'https://search.211brevard.org/search?query=LN-9500%2CLJ-5000.6600&query_label=Women%27s%20Health&query_type=taxonomy' },
+      { label: "Men's Health", url: 'https://search.211brevard.org/search?query=LN-4925&query_label=Men%27s%20Health&query_type=taxonomy' },
+    ],
+  },
+  {
+    id: 'housing-shelter',
+    label: 'Housing & Shelter',
+    icon: 'housing',
+    links: [
+      { label: 'Cold Night Shelter', url: 'https://search.211brevard.org/search?query=BH-1800.8500-185&query_label=Cold%20Night%20Shelter&query_type=taxonomy' },
+      { label: 'Domestic Violence Shelters', url: 'https://search.211brevard.org/search?query=BH-1800.1500-100&query_label=Domestic%20Violence%20Shelters&query_type=taxonomy' },
+      { label: 'Transitional Housing', url: 'https://search.211brevard.org/search?query=BH-8600&query_label=Transitional%20Housing&query_type=taxonomy' },
+      { label: 'Subsidized Housing (Housing Authorities, Section 8)', url: 'https://search.211brevard.org/search?query=BH-8300.3000%2CBH-7000.4600&query_label=Subsidized%20Housing%20(Housing%20Authorities%2C%20Section%208)&query_type=taxonomy' },
+    ],
+  },
+  {
+    id: 'mental-health',
+    label: 'Mental Health & Substance Abuse',
+    icon: 'mental-health',
+    links: [
+      { label: 'Mental Health Assessment & Treatment', url: 'https://search.211brevard.org/search?query=RP-5000%2CRP-5000.5000%2CRM-6500%2CRP-5000.1400%2CRP-5000.1500%2CRP-1400.8000-050%2CRP-1400.8000-100%2CRM-6500.1500%2CRM-6500.2000%2CPN-8100.5000%2CRP-6400.8000-600&query_label=Mental%20Health%20Assessment%20%26%20Treatment&query_type=taxonomy' },
+      { label: 'General Counseling', url: 'https://search.211brevard.org/search?query=RP-1400.2500&query_label=General%20Counseling&query_type=taxonomy' },
+      { label: 'Crisis Hotlines & Text Lines', url: 'https://search.211brevard.org/search?query=RP-1500.1400%2CRP-1500.1400-400%20&query_label=Crisis%20Hotlines%20%26%20Text%20Lines&query_type=taxonomy' },
+      { label: 'Detox Facilities', url: 'https://search.211brevard.org/search?query=RX-1700%2CRX-1700.0500%2CRX-1700.1700&query_label=Detox%20Facilities&query_type=taxonomy' },
+      { label: 'Substance Abuse Assessment & Treatment', url: 'https://search.211brevard.org/search?query=RX-0400%2CRX-8450&query_label=Substance%20Abuse%20Assessment%20%26%20Treatment&query_type=taxonomy' },
+    ],
+  },
+  {
+    id: 'transportation',
+    label: 'Transportation',
+    icon: 'transport',
+    links: [
+      { label: 'Local Transportation', url: 'https://search.211brevard.org/search?query=BT-4500.4700-500%2CBT-4500.4500-710&query_label=Local%20Transportation&query_type=taxonomy' },
+      { label: 'Disabled & Senior Ride Programs', url: 'https://search.211brevard.org/search?query=BT-4500.6500-170%2CBT-4500.6500-800%2CBT-4500.6500-280%2CBT-4500.4700-500&query_label=Disabled%20%26%20Senior%20Ride%20Programs&query_type=taxonomy' },
+    ],
+  },
+  {
+    id: 'veterans',
+    label: 'Veterans',
+    icon: 'veterans',
+    links: [
+      { label: 'Florida Veterans Support Line (MyFLVet)', url: 'https://211brevard.org/veterans/' },
+      { label: 'Education/Employment', url: 'https://search.211brevard.org/search?query=HL-8000.800-900%2CND-6500.9200%2CHL-8000.1800-900&query_label=Education%2FEmployment&query_type=taxonomy' },
+      { label: 'Benefits Assistance', url: 'https://search.211brevard.org/search?query=FT-1000.9000&query_label=Benefits%20Assistance&query_type=taxonomy' },
+      { label: 'Health, Mental Health & Substance Abuse', url: 'https://search.211brevard.org/search?query=LL-3000.9000%2CLN-9000%2CRP-1400.2500&query_label=Health%2C%20Mental%20Health%20%26%20Substance%20Abuse&query_type=taxonomy' },
+      { label: 'Housing/Support', url: 'https://search.211brevard.org/search?query=BH-0500.3140&query_label=Housing%2FSupport&query_type=taxonomy' },
+    ],
+  },
+];
+
 // Unique states, derived server-side so the filter works even without JS.
 const states = Array.from(
   new Set(resources.map((r) => r.state).filter(Boolean))
@@ -272,6 +419,25 @@ const mapData = JSON.stringify(cardData);
 </section>
 
 <section id="directory" class="py-vh-2 mobile-filter-padding">
+  <!-- Sort bar: results count + sort + pagination -->
+  <div class="directory-sort-bar" role="region" aria-label="Results and sorting">
+    <div class="directory-sort-bar-left">
+      <p id="results-count" class="results-viewing" aria-live="polite">
+        Showing <strong>1–12</strong> of <strong>{resources.length}</strong> resources
+      </p>
+      <span class="badge" style="background: rgba(23,23,229,.16); color: #a3a3f7;">
+        {source === 'database' ? 'Live database' : 'Snapshot'}
+      </span>
+    </div>
+    <div class="directory-sort-bar-right">
+      <label for="sort-select" class="sr-only">Sort results</label>
+      <select id="sort-select" class="sort-select rounded-xl border-line px-3 py-2 text-sm" style="background: var(--color-card); color: var(--color-body);">
+        <option value="distance">Sort: Distance</option>
+        <option value="relevance">Sort: Relevance</option>
+      </select>
+    </div>
+  </div>
+
   <!-- Filter bar: sticky header on mobile, collapsible sheet -->
   <div id="filter-collapse" class="filter-collapse" data-open="true">
     <button
@@ -291,262 +457,306 @@ const mapData = JSON.stringify(cardData);
       </svg>
     </button>
     <div id="filter-bar" class="filter-bar lp-card p-5 sm:p-6 mb-4" role="search" aria-label="Resource filters" hidden>
-      <!-- Row 1: Search + Location -->
-      <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4 md:items-end">
-        <div class="lg:col-span-2">
-          <label for="search-input" class="sr-only">
-            {t.search}
-          </label>
-          <div class="search-wrapper relative">
-            <input
-              type="search"
-              id="search-input"
-              placeholder={t.search}
-              autocomplete="off"
-              list="search-suggestions"
-              aria-autocomplete="list"
-              aria-controls="search-suggestions"
-              class="w-full rounded-xl border-line px-4 py-3 pl-10 pr-10"
-              style="background: var(--color-page); color: var(--color-body);"
-            />
-            <svg
-              class="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-faint"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              aria-hidden="true"
-            >
-              <circle cx="11" cy="11" r="8" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
-            <button
-              type="button"
-              id="search-clear"
-              class="absolute right-3 top-1/2 -translate-y-1/2 text-faint hover:text-body opacity-0 pointer-events-none transition-opacity"
-              aria-label="Clear search"
-              hidden
-            >
+      <div class="filter-panel">
+        <!-- Row 1: Search + Location -->
+        <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4 md:items-end">
+          <div class="lg:col-span-2">
+            <label for="search-input" class="sr-only">
+              {t.search}
+            </label>
+            <div class="search-wrapper relative">
+              <input
+                type="search"
+                id="search-input"
+                placeholder={t.search}
+                autocomplete="off"
+                list="search-suggestions"
+                aria-autocomplete="list"
+                aria-controls="search-suggestions"
+                class="w-full rounded-xl border-line px-4 py-3 pl-10 pr-10"
+                style="background: var(--color-page); color: var(--color-body);"
+              />
               <svg
-                class="size-5"
+                class="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-faint"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
                 stroke-width="2"
                 aria-hidden="true"
               >
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
               </svg>
+              <button
+                type="button"
+                id="search-clear"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-faint hover:text-body opacity-0 pointer-events-none transition-opacity"
+                aria-label="Clear search"
+                hidden
+              >
+                <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+              <datalist id="search-suggestions">
+                {searchTerms.map((term) => (
+                  <option value={term} />
+                ))}
+              </datalist>
+            </div>
+          </div>
+          <div>
+            <label for="zip-input" class="sr-only">
+              {t.zip}
+            </label>
+            <input
+              type="text"
+              id="zip-input"
+              placeholder={t.zip}
+              autocomplete="postal-code"
+              inputmode="numeric"
+              maxlength="5"
+              pattern="[0-9]{5}"
+              class="w-full rounded-xl border-line px-4 py-3"
+              style="background: var(--color-page); color: var(--color-body);"
+            />
+          </div>
+          <div class="flex gap-2">
+            <button type="button" id="use-location-btn" class="btn btn-outline-light flex-1">
+              <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <line x1="12" y1="2" x2="12" y2="6" />
+                <line x1="12" y1="18" x2="12" y2="22" />
+                <line x1="2" y1="12" x2="6" y2="12" />
+                <line x1="18" y1="12" x2="22" y2="12" />
+              </svg>
+              {t.useLocation}
             </button>
-            <datalist id="search-suggestions">
-              {searchTerms.map((term) => (
-                <option value={term} />
+            <label for="distance-mode" class="sr-only">
+              {t.distanceMode}
+            </label>
+            <select
+              id="distance-mode"
+              aria-label={t.distanceMode}
+              class="w-32 rounded-xl border-line px-3 py-3"
+              style="background: var(--color-page); color: var(--color-body);"
+            >
+              <option value="driving">{t.byRoad}</option>
+              <option value="walking">{t.walking}</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Row 2: Radius + State + Open Now -->
+        <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4 md:items-end mt-4">
+          <div>
+            <label for="radius-select" class="sr-only">
+              {t.anyDistance}
+            </label>
+            <select
+              id="radius-select"
+              class="w-full rounded-xl border-line px-3 py-3"
+              style="background: var(--color-page); color: var(--color-body);"
+            >
+              <option value="0">{t.anyDistance}</option>
+              <option value="5">
+                {t.within} 5 {t.miles}
+              </option>
+              <option value="10" selected>
+                {t.within} 10 {t.miles}
+              </option>
+              <option value="25">
+                {t.within} 25 {t.miles}
+              </option>
+              <option value="50">
+                {t.within} 50 {t.miles}
+              </option>
+              <option value="100">
+                {t.within} 100 {t.miles}
+              </option>
+            </select>
+          </div>
+          <div>
+            <label for="state-filter" class="sr-only">
+              State
+            </label>
+            <select
+              id="state-filter"
+              class="w-full rounded-xl border-line px-3 py-3"
+              style="background: var(--color-page); color: var(--color-body);"
+            >
+              <option value="all">All states</option>
+              {states.map((s) => (
+                <option value={s}>{s}</option>
               ))}
-            </datalist>
+            </select>
           </div>
-        </div>
-        <div>
-          <label for="zip-input" class="sr-only">
-            {t.zip}
+          <label class="flex items-center gap-2 text-sm text-muted cursor-pointer min-h-11">
+            <input type="checkbox" id="open-now" class="rounded" />
+            {t.openNow}
           </label>
-          <input
-            type="text"
-            id="zip-input"
-            placeholder={t.zip}
-            autocomplete="postal-code"
-            inputmode="numeric"
-            maxlength="5"
-            pattern="[0-9]{5}"
-            class="w-full rounded-xl border-line px-4 py-3"
-            style="background: var(--color-page); color: var(--color-body);"
-          />
+          <p id="location-status" class="text-sm text-accent" role="status" aria-live="polite"></p>
         </div>
-        <div class="flex gap-2">
-          <button type="button" id="use-location-btn" class="btn btn-outline-light flex-1">
-            <svg
-              class="size-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="4" />
-              <line x1="12" y1="2" x2="12" y2="6" />
-              <line x1="12" y1="18" x2="12" y2="22" />
-              <line x1="2" y1="12" x2="6" y2="12" />
-              <line x1="18" y1="12" x2="22" y2="12" />
-            </svg>
-            {t.useLocation}
-          </button>
-          <label for="distance-mode" class="sr-only">
-            {t.distanceMode}
-          </label>
-          <select
-            id="distance-mode"
-            aria-label={t.distanceMode}
-            class="w-32 rounded-xl border-line px-3 py-3"
-            style="background: var(--color-page); color: var(--color-body);"
-          >
-            <option value="driving">{t.byRoad}</option>
-            <option value="walking">{t.walking}</option>
-          </select>
-        </div>
-      </div>
 
-      <!-- Row 2: Radius + State + Open Now -->
-      <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4 md:items-end mt-4">
-        <div>
-          <label for="radius-select" class="sr-only">
-            {t.anyDistance}
-          </label>
-          <select
-            id="radius-select"
-            class="w-full rounded-xl border-line px-3 py-3"
-            style="background: var(--color-page); color: var(--color-body);"
-          >
-            <option value="0">{t.anyDistance}</option>
-            <option value="5">
-              {t.within} 5 {t.miles}
-            </option>
-            <option value="10" selected>
-              {t.within} 10 {t.miles}
-            </option>
-            <option value="25">
-              {t.within} 25 {t.miles}
-            </option>
-            <option value="50">
-              {t.within} 50 {t.miles}
-            </option>
-            <option value="100">
-              {t.within} 100 {t.miles}
-            </option>
-          </select>
-        </div>
-        <div>
-          <label for="state-filter" class="sr-only">
-            State
-          </label>
-          <select
-            id="state-filter"
-            class="w-full rounded-xl border-line px-3 py-3"
-            style="background: var(--color-page); color: var(--color-body);"
-          >
-            <option value="all">All states</option>
-            {states.map((s) => (
-              <option value={s}>{s}</option>
-            ))}
-          </select>
-        </div>
-        <label class="flex items-center gap-2 text-sm text-muted cursor-pointer min-h-11">
-          <input type="checkbox" id="open-now" class="rounded" />
-          {t.openNow}
-        </label>
-        <p id="location-status" class="text-sm text-accent" role="status" aria-live="polite"></p>
-      </div>
-
-      <!-- Row 3: Category Chips — Accordion Groups (Desktop) + Mobile Trigger -->
-      <div class="mt-5">
-        <!-- Category filter chips (all screen sizes) -->
-        <nav class="chip-groups" aria-label="Filter by type of help">
-          <div class="chip-row flex flex-wrap gap-2">
-            <button
-              type="button"
-              data-group="all"
-              class="rounded-full px-3 py-1.5 text-xs font-semibold bg-fill text-on-fill sm:px-4 sm:py-2 sm:text-sm transition-colors"
-            >
-              {t.all}
-            </button>
-          </div>
-          {chipGroups.map((group) => (
-            <div class="chip-group open" data-filter-group={group.id}>
-              <div class="chip-group-head">
-                <button
-                  type="button"
-                  class="chip-group-title"
-                  data-group={group.id}
-                  aria-pressed="false"
-                >
-                  {group.label}
-                </button>
-                <button
-                  type="button"
-                  class="chip-group-toggle"
-                  aria-expanded="true"
-                  aria-label={`Hide ${group.label} filters`}
-                >
-                  ▾
-                </button>
-              </div>
-              <div class="chip-row flex flex-wrap gap-2">
-                {group.groups.map((g) => (
+        <!-- Row 3: Category Chips — Accordion Groups (Desktop) + Mobile Trigger -->
+        <div class="mt-5">
+          <nav class="chip-groups" aria-label="Filter by type of help">
+            <div class="chip-row flex flex-wrap gap-2">
+              <button
+                type="button"
+                data-group="all"
+                class="rounded-full px-3 py-1.5 text-xs font-semibold bg-fill text-on-fill sm:px-4 sm:py-2 sm:text-sm transition-colors"
+              >
+                {t.all}
+              </button>
+            </div>
+            {chipGroups.map((group) => (
+              <div class="chip-group open" data-filter-group={group.id}>
+                <div class="chip-group-head">
                   <button
                     type="button"
-                    data-group={g}
-                    class:list={[
-                      'rounded-full px-3 py-1.5 text-xs font-semibold sm:px-4 sm:py-2 sm:text-sm transition-colors',
-                      g === 'all' ? 'bg-fill text-on-fill' : 'bg-inset text-body hover:bg-line',
-                    ]}
+                    class="chip-group-title"
+                    data-group={group.id}
+                    aria-pressed="false"
                   >
-                    {t[g] ?? g}
+                    {group.label}
                   </button>
-                ))}
+                  <button
+                    type="button"
+                    class="chip-group-toggle"
+                    aria-expanded="true"
+                    aria-label={`Hide ${group.label} filters`}
+                  >
+                    ▾
+                  </button>
+                </div>
+                <div class="chip-row flex flex-wrap gap-2">
+                  {group.groups.map((g) => (
+                    <button
+                      type="button"
+                      data-group={g}
+                      class:list={[
+                        'rounded-full px-3 py-1.5 text-xs font-semibold sm:px-4 sm:py-2 sm:text-sm transition-colors',
+                        g === 'all' ? 'bg-fill text-on-fill' : 'bg-inset text-body hover:bg-line',
+                      ]}
+                    >
+                      {t[g] ?? g}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
-        </nav>
-      </div>
+            ))}
+          </nav>
+        </div>
 
-      <!-- Row 4: View toggle + Saved + Print -->
-      <div class="flex flex-wrap items-center gap-2 mt-5">
-        <div class="flex flex-wrap gap-2" id="view-toggle" role="tablist" aria-label="View mode">
+        <!-- Row 4: View toggle + Saved + Print -->
+        <div class="flex flex-wrap items-center gap-2 mt-5">
+          <div class="flex flex-wrap gap-2" id="view-toggle" role="tablist" aria-label="View mode">
+            <button
+              type="button"
+              id="view-list"
+              role="tab"
+              aria-selected="true"
+              class="rounded-full px-3 py-1.5 text-xs font-semibold bg-fill text-on-fill sm:px-4 sm:py-2 sm:text-sm transition-colors"
+            >
+              {t.list}
+            </button>
+            <button
+              type="button"
+              id="view-map"
+              role="tab"
+              aria-selected="false"
+              class="rounded-full px-3 py-1.5 text-xs font-semibold bg-inset text-body hover:bg-line sm:px-4 sm:py-2 sm:text-sm transition-colors"
+            >
+              {t.map}
+            </button>
+          </div>
           <button
             type="button"
-            id="view-list"
-            role="tab"
-            aria-selected="true"
-            class="rounded-full px-3 py-1.5 text-xs font-semibold bg-fill text-on-fill sm:px-4 sm:py-2 sm:text-sm transition-colors"
+            id="save-all-btn"
+            class="rounded-lg border-line bg-card px-3 py-2 text-sm font-semibold text-body hover:bg-inset transition-colors"
           >
-            {t.list}
+            <svg class="size-4 mr-1 inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+            </svg>
+            {t.saved}
           </button>
           <button
             type="button"
-            id="view-map"
-            role="tab"
-            aria-selected="false"
-            class="rounded-full px-3 py-1.5 text-xs font-semibold bg-inset text-body hover:bg-line sm:px-4 sm:py-2 sm:text-sm transition-colors"
+            id="print-list"
+            class="rounded-lg border-line bg-card px-3 py-2 text-sm font-semibold text-body hover:bg-inset transition-colors"
           >
-            {t.map}
+            {t.print}
           </button>
         </div>
-        <button
-          type="button"
-          id="save-all-btn"
-          class="rounded-lg border-line bg-card px-3 py-2 text-sm font-semibold text-body hover:bg-inset transition-colors"
-        >
-          <svg
-            class="size-4 mr-1 inline"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            aria-hidden="true"
-          >
-            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
-          </svg>
-          {t.saved}
-        </button>
-        <button
-          type="button"
-          id="print-list"
-          class="rounded-lg border-line bg-card px-3 py-2 text-sm font-semibold text-body hover:bg-inset transition-colors"
-        >
-          {t.print}
-        </button>
       </div>
     </div>
   </div>
+
+  <!-- 211 Brevard Directory: taxonomy topics with links to search.211brevard.org -->
+  <section id="directory-211" class="lp-card rounded-2xl p-4 sm:p-6 mb-6" aria-label="211 Brevard Directory">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div>
+        <h2 class="text-lg font-bold" style="color:var(--color-body);">
+          {t.directory211}
+        </h2>
+        <p class="text-sm text-muted mt-1">
+          {t.directory211Hint}
+        </p>
+      </div>
+      <a
+        href="https://search.211brevard.org/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-primary text-sm"
+      >
+        {t.directory211Link}
+        <svg class="size-4 ml-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+          <polyline points="15 3 21 3 21 9" />
+          <line x1="10" y1="14" x2="21" y2="3" />
+        </svg>
+      </a>
+    </div>
+    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {directory211Categories.map((cat) => (
+        <details class="directory-211-cat-card rounded-xl border border-line bg-page overflow-hidden" open>
+          <summary class="flex items-center gap-2 px-3 py-2.5 text-sm font-semibold cursor-pointer select-none" style="color:var(--color-body);">
+            <svg class="size-4 shrink-0 text-fill" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="2" y1="12" x2="22" y2="12" />
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+            </svg>
+            <span class="flex-1">{cat.label}</span>
+            <span class="text-xs text-muted">({cat.links.length})</span>
+            <svg class="size-4 shrink-0 text-faint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </summary>
+          <ul class="border-t border-line px-2 py-1">
+            {cat.links.map((link) => (
+              <li>
+                <a
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="211-link flex items-start gap-2 px-2 py-2 rounded-lg text-sm text-body hover:bg-inset transition-colors"
+                >
+                  <svg class="size-3.5 shrink-0 mt-0.5 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                    <polyline points="15 3 21 3 21 9" />
+                    <line x1="10" y1="14" x2="21" y2="3" />
+                  </svg>
+                  <span>{link.label}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
+    </div>
+  </section>
 
   <!-- Saved Bar (shown when Saved filter active) -->
   <div id="saved-bar" class="saved-bar mb-4 hidden" role="status" aria-live="polite">
@@ -571,10 +781,6 @@ const mapData = JSON.stringify(cardData);
   <div class="directory-main">
     <!-- List Panel (full width) -->
     <div class="directory-list-panel" role="feed" aria-label="Resources">
-      <h2 class="sr-only">{t.results}</h2>
-      <p id="results-count" class="text-sm text-muted mb-4" aria-live="polite">
-        {resources.length} {t.results}
-      </p>
 
       <div class="grid gap-4 grid-cols-1 w-full" id="resource-grid">
         {resources.map((r) => (
@@ -596,10 +802,17 @@ const mapData = JSON.stringify(cardData);
         ))}
       </div>
 
-      <div id="pagination" class="mt-6 flex justify-center gap-3">
-        <button type="button" id="load-more" class="btn btn-soft">
-          {t.loadMore}
-        </button>
+      <div id="pagination" class="mt-6 flex flex-col items-center gap-2">
+        <p id="viewing-text" class="text-sm text-muted font-medium" aria-live="polite">
+          Viewing 1–12 of {resources.length}
+        </p>
+        <div id="load-sentinel" class="flex flex-col items-center gap-3 py-4">
+          <div id="load-spinner" class="hidden size-8 animate-spin rounded-full border-2 border-line border-t-fill" role="status" aria-label="Loading more resources"></div>
+          <button type="button" id="load-more" class="btn btn-soft">
+            {t.loadMore}
+          </button>
+          <p id="load-status" class="text-sm text-muted" aria-live="polite"></p>
+        </div>
       </div>
 
       <div id="empty-state" class="empty-state hidden" role="status" aria-live="polite">

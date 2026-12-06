@@ -32,7 +32,10 @@
   const locationStatus = $('location-status');
 
   // --- Chips ---
-  const desktopChips = Array.from(document.querySelectorAll('.chip-groups button[data-group]'));
+  // Exclude group title buttons (they toggle the accordion, not a filter)
+  const desktopChips = Array.from(
+    document.querySelectorAll('.chip-groups button[data-group]:not(.chip-group-title)')
+  );
   const allChips = [...desktopChips];
 
   // Group filters: the group header filters every category in its group.
@@ -84,8 +87,9 @@
   function syncFilterCollapse() {
     if (!filterCollapse) return;
     const isDesktop = desktopQuery.matches;
-    // On mobile, default to open so filters are immediately accessible
-    const shouldOpen = isDesktop || true;
+    // On mobile, default to collapsed so the filter bar is a tappable sheet (findhelp.org style).
+    // On desktop, keep the filter bar visible alongside the list.
+    const shouldOpen = isDesktop;
     filterCollapse.dataset.open = shouldOpen ? 'true' : 'false';
     if (filterBar) filterBar.hidden = !shouldOpen;
     if (filterToggleBtn) filterToggleBtn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
@@ -397,6 +401,28 @@
     return matchesGroup && matchesSearch && matchesOpen && matchesState;
   }
 
+  // --- Sort ---
+  const sortSelect = $('sort-select');
+  let sortMode = 'distance'; // 'distance' | 'relevance'
+
+  sortSelect?.addEventListener('change', () => {
+    sortMode = sortSelect.value;
+    render();
+  });
+
+  // Compute a simple relevance score: query matches name (2x) > tags (1.5x) > description (1x)
+  function computeRelevance(item, query) {
+    if (!query) return 0;
+    const name = (item.getAttribute('data-name') || '').toLowerCase();
+    const tags = (item.getAttribute('data-tags') || '').toLowerCase();
+    const desc = (item.getAttribute('data-desc') || '').toLowerCase();
+    let score = 0;
+    if (name.includes(query)) score += 2;
+    if (tags.includes(query)) score += 1.5;
+    if (desc.includes(query)) score += 1;
+    return score;
+  }
+
   // --- Render ---
   function render() {
     const itemsNow = getItems();
@@ -419,9 +445,18 @@
         if (span) span.textContent = d >= 9999 ? 'No map' : `${d.toFixed(1)} mi`;
         item.setAttribute('data-distance', String(d));
       });
-      // Re-append in sorted order
-      matched.forEach((item) => currentGrid.appendChild(item));
     }
+
+    if (sortMode === 'relevance') {
+      matched.sort((a, b) => {
+        const scoreA = computeRelevance(a, query);
+        const scoreB = computeRelevance(b, query);
+        return scoreB - scoreA;
+      });
+    }
+
+    // Re-append in sorted order
+    matched.forEach((item) => currentGrid.appendChild(item));
 
     const total = matched.length;
     matched.forEach((item, index) => {
@@ -431,9 +466,17 @@
       if (!matched.includes(item)) item.classList.add('hidden');
     });
 
-    if (currentCountEl) currentCountEl.textContent = `${total} result${total !== 1 ? 's' : ''}`;
-    if (filterSummaryCount && currentCountEl)
+    // Update "Showing X–Y of N" count
+    if (currentCountEl) {
+      const end = Math.min(visibleCount, total);
+      const start = total > 0 ? 1 : 0;
+      currentCountEl.innerHTML =
+        `Showing <strong>${start}–${end}</strong> of <strong>${total}</strong> resources` +
+        (total > 0 && end < total ? ` (${total - end} more)` : '');
+    }
+    if (filterSummaryCount && currentCountEl) {
       filterSummaryCount.textContent = currentCountEl.textContent;
+    }
     if (currentEmptyState) {
       const isSavedEmpty = activeGroup === 'saved' && savedIds.length === 0;
       const emptyTitle = currentEmptyState.querySelector('h3');
@@ -474,18 +517,73 @@
         remaining > 0 ? `Load more (${remaining} left)` : 'All results shown';
     }
 
+    // Update load status / sentinel for infinite scroll
+    const loadStatusEl = $('load-status');
+    const loadSpinnerEl = $('load-spinner');
+    if (loadStatusEl && !isLoadingMore) {
+      if (remaining <= 0) {
+        loadStatusEl.textContent = total > 0 ? 'All results shown' : '';
+        if (loadSpinnerEl) loadSpinnerEl.classList.add('hidden');
+      } else {
+        loadStatusEl.textContent = '';
+      }
+    }
+
+    // Update "Viewing" text in pagination
+    const viewingText = $('viewing-text');
+    if (viewingText) {
+      const end = Math.min(visibleCount, total);
+      const start = total > 0 ? 1 : 0;
+      viewingText.textContent = `Viewing ${start}–${end} of ${total}`;
+    }
+
     updateSavedBar();
     updateSaveButtons();
     if (mapInitialised) filterMap(currentMapGroup);
   }
 
-  // --- Load more ---
-  [loadMoreBtn].forEach((btn) => {
-    btn?.addEventListener('click', () => {
+  // --- Load more (with infinite scroll) ---
+  const loadSentinel = $('load-sentinel');
+  const loadSpinner = $('load-spinner');
+  const loadStatus = $('load-status');
+  let isLoadingMore = false;
+
+  function loadMore() {
+    if (isLoadingMore) return;
+    const total = getItems().filter(matches).length;
+    if (visibleCount >= total) return;
+    isLoadingMore = true;
+    if (loadSpinner) loadSpinner.classList.remove('hidden');
+    if (loadStatus) loadStatus.textContent = 'Loading more…';
+    // Small delay to show the spinner, then load
+    setTimeout(() => {
       visibleCount += PAGE_SIZE;
       render();
-    });
+      isLoadingMore = false;
+      if (loadSpinner) loadSpinner.classList.add('hidden');
+      if (loadStatus) loadStatus.textContent = '';
+    }, 150);
+  }
+
+  [loadMoreBtn].forEach((btn) => {
+    btn?.addEventListener('click', loadMore);
   });
+
+  // Infinite scroll: observe the sentinel and auto-load when it approaches the viewport
+  if ('IntersectionObserver' in window && loadSentinel) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && !isLoadingMore) {
+            const total = getItems().filter(matches).length;
+            if (visibleCount < total) loadMore();
+          }
+        });
+      },
+      { rootMargin: '400px 0px' }
+    );
+    observer.observe(loadSentinel);
+  }
 
   // --- Search ---
   let searchDebounceTimer = null;
@@ -618,14 +716,32 @@
     });
   });
 
+  // Clicking the group title also toggles the group (findhelp.org style)
+  document.querySelectorAll('.chip-group-title').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const group = btn.closest('.chip-group');
+      if (!group) return;
+      setGroupOpen(group, !group.classList.contains('open'));
+    });
+  });
+
   // Mobile filter toggle button
   filterToggleBtn?.addEventListener('click', () => {
     const isOpen = filterCollapse.dataset.open === 'true';
     const nextOpen = !isOpen;
+    const isMobile = window.matchMedia('(max-width: 1023px)').matches;
     filterCollapse.dataset.open = nextOpen ? 'true' : 'false';
-    if (filterBar) filterBar.hidden = !nextOpen;
+    // On mobile, rely on CSS transform for slide animation; don't use hidden.
+    // On desktop, hidden controls visibility (bar is in normal flow).
+    if (filterBar) {
+      if (isMobile) {
+        filterBar.hidden = false;
+      } else {
+        filterBar.hidden = !nextOpen;
+      }
+    }
     filterToggleBtn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
-    if (nextOpen && window.matchMedia('(max-width: 1023px)').matches) {
+    if (nextOpen && isMobile) {
       requestAnimationFrame(() => {
         document.querySelector('.chip-groups')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
       });

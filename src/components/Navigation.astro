@@ -5,6 +5,7 @@ const findHelp = [
   { href: '/technology-access', label: 'Technology Access' },
   { href: '/guide', label: 'Resource Guide' },
   { href: '/directory?filter=crisis', label: 'Crisis Help (211)' },
+  { href: '#', label: 'Workforce Hub', 'data-external': 'baseimpact.ai.studio' },
 ];
 
 const about = [
@@ -75,7 +76,7 @@ const connect = [
         <div class="nav-dropdown-menu">
           <div class="dropdown-grid">
             {findHelp.map((s) => (
-              <a href={s.href} class="dropdown-item">
+              <a href={s.href} class="dropdown-item" data-external={s['data-external']}>
                 <span>{s.label}</span>
               </a>
             ))}
@@ -855,6 +856,18 @@ const connect = [
     if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
       e.preventDefault();
       openSearch();
+    }
+  });
+
+  // Mask external links — show internal href but route through proxy
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('a[data-external]');
+    if (link) {
+      e.preventDefault();
+      const external = link.getAttribute('data-external');
+      // Navigate to masked path that proxies to the external URL
+      const maskedPath = `/external?url=${encodeURIComponent(external)}`;
+      window.location.href = maskedPath;
     }
   });
 
