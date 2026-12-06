@@ -1895,9 +1895,25 @@ button:disabled,
 /* Improved mobile tap targets (WCAG 2.5.5) */
 a,
 button,
-[role='button'] {
+[role='button'],
+summary {
   min-height: 2.75rem;
   min-width: 2.75rem;
+}
+
+/* Ensure filter chips, accordion toggles, and dropdown triggers meet 44px */
+.chip,
+.chip-group-toggle,
+.chip-group-title,
+.filter-toggle,
+.nav-dropdown-trigger,
+.mobile-nav-group-toggle,
+.mega-trigger,
+.directory-211-cat-card > summary {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  display: inline-flex;
+  align-items: center;
 }
 
 /* Better card spacing on mobile */
