@@ -67,7 +67,7 @@ import Navigation from './Navigation.astro';
           <p>Mims, FL 32754</p>
           <p class="mt-2">
             <a
-              href="tel:+13213230999"
+              href="tel:+1-321-323-0999"
               class="font-medium hover:underline"
               style="color: var(--color-body);"
             >
@@ -294,3 +294,37 @@ import Navigation from './Navigation.astro';
     });
   }
 </script>
+
+<style>
+  /* The floating help link is a real <a href="/get-help/#phone-211">, always
+     visible and working without JS; the browser handles the anchor scroll. */
+  .float-help {
+    position: fixed;
+    right: max(1.5rem, calc(1.5rem + env(safe-area-inset-right)));
+    bottom: max(1.5rem, calc(1.5rem + env(safe-area-inset-bottom)));
+    z-index: 900;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    background: var(--color-accent, #f4d96c);
+    color: var(--color-page, #0f1a14);
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-decoration: none;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  }
+  .float-help:hover {
+    filter: brightness(1.05);
+  }
+  .float-help:focus-visible {
+    outline: 3px solid var(--color-page, #0f1a14);
+    outline-offset: 3px;
+  }
+  /* No entrance animation: the button must be visible and tappable on first paint. */
+  /* Keep the fixed button from covering the footer's contact details. */
+  footer {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
+</style>

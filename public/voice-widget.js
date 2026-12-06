@@ -18,6 +18,7 @@
     '#bi-ai-log .bi-msg{padding:.6rem .8rem;border-radius:12px;max-width:92%;white-space:pre-wrap}',
     '#bi-ai-log .bi-msg.user{align-self:flex-end;background:#2a4a39}',
     '#bi-ai-log .bi-msg.bot{align-self:flex-start;background:#243029}',
+    '#bi-ai-log .bi-msg a{color:#f4d96c;text-decoration:underline}',
     '#bi-ai-urgent{padding:.55rem 1rem;font-size:.82rem;background:#3a2a1d;color:#ffdca8}',
     '#bi-ai-urgent a{color:#ffe9b0;font-weight:700}',
     '#bi-ai-form{display:flex;gap:.5rem;padding:.75rem;border-top:1px solid rgba(255,255,255,.12)}',
@@ -100,11 +101,11 @@
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ question: text })
     }).then(function (r) { return r.json(); }).then(function (d) {
-      pending.textContent = d.answer || 'Sorry, I could not answer that. Please call 321 323 0999.';
+      pending.innerHTML = 'Sorry, I could not answer that. Please call <a href="tel:+1-321-323-0999">(321) 323-0999</a>.';
       log.scrollTop = log.scrollHeight;
       speak(pending.textContent);
     }).catch(function () {
-      pending.textContent = 'I could not reach the helper just now. Please call 321 323 0999, or dial 211 for urgent help.';
+      pending.innerHTML = 'I could not reach the helper just now. Please call <a href="tel:+1-321-323-0999">(321) 323-0999</a>, or dial <a href="tel:211">211</a> for urgent help.';
     });
   }
 
