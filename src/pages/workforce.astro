@@ -15,121 +15,325 @@ import Base from '../layouts/Base.astro';
     </div>
   </section>
 
-  <section class="py-vh-2">
-    <div class="mx-auto max-w-6xl grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      <!-- CareerSource Brevard -->
-      <a href="https://careersourcebrevard.com/" target="_blank" rel="noopener noreferrer" class="lp-card p-6 hover:border-fill transition-colors">
-        <div class="flex items-start gap-4">
-          <div class="rounded-xl bg-fill/10 p-3 shrink-0" aria-hidden="true">
-            <svg class="size-6 text-fill" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-              <circle cx="12" cy="7" r="4" />
-            </svg>
-          </div>
+  <!-- Job Readiness Quick Check -->
+  <section class="py-vh-2" aria-labelledby="readiness-heading">
+    <div class="mx-auto max-w-4xl">
+      <h2 id="readiness-heading" class="text-2xl font-bold text-center mb-6" style="color: var(--color-body);">
+        Quick: Are You Job-Ready Today?
+      </h2>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <label class="lp-card p-4 flex items-start gap-3 cursor-pointer hover:border-fill transition-colors">
+          <input type="checkbox" class="mt-1 h-5 w-5 rounded border-line text-accent focus:ring-accent" name="readiness" value="id" />
           <div>
-            <h3 class="font-bold text-lg" style="color: var(--color-body);">CareerSource Brevard</h3>
-            <p class="text-sm text-muted mt-1">Brevard's official workforce board — job search, training grants, employer services, and veterans priority.</p>
-            <p class="text-xs text-accent mt-2 font-medium">Free · In-person & virtual</p>
+            <p class="font-semibold text-sm" style="color: var(--color-body);">Valid ID / Birth Certificate</p>
+            <p class="text-xs text-muted mt-0.5">Need help? We can assist with replacements.</p>
           </div>
-        </div>
-      </a>
-
-      <!-- Digital Skills Coaching (Base Impact) -->
-      <a href="/programs/digital-skills" class="lp-card p-6 hover:border-fill transition-colors">
-        <div class="flex items-start gap-4">
-          <div class="rounded-xl bg-fill/10 p-3 shrink-0" aria-hidden="true">
-            <svg class="size-6 text-fill" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="2" y="3" width="20" height="14" rx="2" />
-              <path d="M8 21h8" />
-              <path d="M12 17v4" />
-            </svg>
-          </div>
+        </label>
+        <label class="lp-card p-4 flex items-start gap-3 cursor-pointer hover:border-fill transition-colors">
+          <input type="checkbox" class="mt-1 h-5 w-5 rounded border-line text-accent focus:ring-accent" name="readiness" value="phone" />
           <div>
-            <h3 class="font-bold text-lg" style="color: var(--color-body);">Digital Skills Coaching</h3>
-            <p class="text-sm text-muted mt-1">One-on-one help with online job applications, housing portals, benefits sites, and computer basics.</p>
-            <p class="text-xs text-accent mt-2 font-medium">Free · By appointment</p>
+            <p class="font-semibold text-sm" style="color: var(--color-body);">Working Phone + Voicemail</p>
+            <p class="text-xs text-muted mt-0.5">Employers must be able to reach you.</p>
           </div>
-        </div>
-      </a>
-
-      <!-- 211 Brevard Employment -->
-      <a href="https://search.211brevard.org/search?query=ND-3500.3600%2CND-2000%2CND-6500.9200&query_label=Job%20Preparation%2FSearch&query_type=taxonomy" target="_blank" rel="noopener noreferrer" class="lp-card p-6 hover:border-fill transition-colors">
-        <div class="flex items-start gap-4">
-          <div class="rounded-xl bg-fill/10 p-3 shrink-0" aria-hidden="true">
-            <svg class="size-6 text-fill" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10" />
-              <line x1="2" y1="12" x2="22" y2="12" />
-              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-            </svg>
-          </div>
+        </label>
+        <label class="lp-card p-4 flex items-start gap-3 cursor-pointer hover:border-fill transition-colors">
+          <input type="checkbox" class="mt-1 h-5 w-5 rounded border-line text-accent focus:ring-accent" name="readiness" value="resume" />
           <div>
-            <h3 class="font-bold text-lg" style="color: var(--color-body);">211 Brevard: Job Help</h3>
-            <p class="text-sm text-muted mt-1">Search the 211 network for job prep, resume workshops, career counseling, and placement programs.</p>
-            <p class="text-xs text-accent mt-2 font-medium">Free · County-wide</p>
+            <p class="font-semibold text-sm" style="color: var(--color-body);">Current Resume (PDF + printed)</p>
+            <p class="text-xs text-muted mt-0.5">We'll help you build one in a 30-min session.</p>
           </div>
-        </div>
-      </a>
-
-      <!-- Vocational Rehabilitation -->
-      <a href="https://www.rehabworks.org/" target="_blank" rel="noopener noreferrer" class="lp-card p-6 hover:border-fill transition-colors">
-        <div class="flex items-start gap-4">
-          <div class="rounded-xl bg-fill/10 p-3 shrink-0" aria-hidden="true">
-            <svg class="size-6 text-fill" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-              <polyline points="22 4 12 14.01 9 11.01" />
-            </svg>
-          </div>
+        </label>
+        <label class="lp-card p-4 flex items-start gap-3 cursor-pointer hover:border-fill transition-colors">
+          <input type="checkbox" class="mt-1 h-5 w-5 rounded border-line text-accent focus:ring-accent" name="readiness" value="transport" />
           <div>
-            <h3 class="font-bold text-lg" style="color: var(--color-body);">Vocational Rehabilitation (VR)</h3>
-            <p class="text-sm text-muted mt-1">Florida VR helps people with disabilities prepare for, find, and keep jobs. Free eligibility assessment.</p>
-            <p class="text-xs text-accent mt-2 font-medium">Free · Disability-focused</p>
+            <p class="font-semibold text-sm" style="color: var(--color-body);">Reliable Transport Plan</p>
+            <p class="text-xs text-muted mt-0.5">Bus pass, bike, or ride arranged for shifts.</p>
           </div>
-        </div>
-      </a>
-
-      <!-- Library Career Resources -->
-      <a href="https://www.brevardfl.gov/PublicLibraries" target="_blank" rel="noopener noreferrer" class="lp-card p-6 hover:border-fill transition-colors">
-        <div class="flex items-start gap-4">
-          <div class="rounded-xl bg-fill/10 p-3 shrink-0" aria-hidden="true">
-            <svg class="size-6 text-fill" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-            </svg>
-          </div>
-          <div>
-            <h3 class="font-bold text-lg" style="color: var(--color-body);">Brevard County Libraries</h3>
-            <p class="text-sm text-muted mt-1">Free computer access, Wi-Fi, resume templates, job databases, and career workshops at all branches.</p>
-            <p class="text-xs text-accent mt-2 font-medium">Free · 17 locations</p>
-          </div>
-        </div>
-      </a>
-
-      <!-- Goodwill Job Connection -->
-      <a href="https://www.goodwillcfl.org/services/job-connection/" target="_blank" rel="noopener noreferrer" class="lp-card p-6 hover:border-fill transition-colors">
-        <div class="flex items-start gap-4">
-          <div class="rounded-xl bg-fill/10 p-3 shrink-0" aria-hidden="true">
-            <svg class="size-6 text-fill" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-            </svg>
-          </div>
-          <div>
-            <h3 class="font-bold text-lg" style="color: var(--color-body);">Goodwill Job Connection</h3>
-            <p class="text-sm text-muted mt-1">Free job placement, resume review, interview coaching, and skills training for Central Florida.</p>
-            <p class="text-xs text-accent mt-2 font-medium">Free · Career coaching</p>
-          </div>
-        </div>
-      </a>
+        </label>
+      </div>
+      <p class="text-center text-sm text-muted mt-4">Check all four? You're ready to apply today. Missing any? <a href="/programs/digital-skills" class="text-accent underline">We'll help you close the gaps.</a></p>
     </div>
   </section>
 
+  <!-- Core Partners (High-Fit First) -->
+  <section class="py-vh-2" aria-labelledby="partners-heading">
+    <div class="mx-auto max-w-6xl">
+      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
+        <div>
+          <h2 id="partners-heading" class="text-2xl font-bold" style="color: var(--color-body);">Trusted Local Partners</h2>
+          <p class="text-muted mt-1">These organizations specialize in helping people with barriers to employment. All services are free.</p>
+        </div>
+        <select id="partner-filter" class="w-full sm:w-auto min-h-11 px-4 py-2 rounded-lg border border-line bg-card text-sm" style="color: var(--color-body);" aria-label="Filter partners">
+          <option value="all">All Partners</option>
+          <option value="high-fit">Best Fit for Barriers</option>
+          <option value="training">Training & Certifications</option>
+          <option value="placement">Direct Job Placement</option>
+          <option value="disability">Disability-Focused</option>
+        </select>
+      </div>
+
+      <div id="partner-grid" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <!-- CareerSource Brevard - HIGH FIT -->
+        <article class="lp-card p-6 hover:border-fill transition-colors partner-card" data-fit="high-fit" data-tags="placement,training,veterans">
+          <div class="flex items-start gap-4">
+            <div class="rounded-xl bg-emerald-500/10 p-3 shrink-0" aria-hidden="true">
+              <svg class="size-6 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="font-bold text-lg" style="color: var(--color-body);">CareerSource Brevard</h3>
+                <span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-emerald-500/20 text-emerald-400">Best Fit</span>
+              </div>
+              <p class="text-sm text-muted mt-1">Brevard's official workforce board — job search, training grants, employer services, veterans priority. <strong>Walk-ins welcome.</strong></p>
+              <div class="flex flex-wrap gap-1 mt-2">
+                <span class="px-2 py-0.5 text-xs rounded bg-fill text-muted">Job Placement</span>
+                <span class="px-2 py-0.5 text-xs rounded bg-fill text-muted">Training Grants</span>
+                <span class="px-2 py-0.5 text-xs rounded bg-fill text-muted">Veterans Priority</span>
+                <span class="px-2 py-0.5 text-xs rounded bg-fill text-muted">Walk-In OK</span>
+              </div>
+              <p class="text-xs text-accent mt-2 font-medium">Free · In-person & virtual · Multiple locations</p>
+              <a href="https://careersourcebrevard.com/" target="_blank" rel="noopener noreferrer" class="mt-3 inline-flex items-center gap-1 text-sm text-accent hover:underline">Visit site →</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Digital Skills Coaching (Base Impact) - HIGH FIT -->
+        <article class="lp-card p-6 hover:border-fill transition-colors partner-card" data-fit="high-fit" data-tags="training,digital,one-on-one">
+          <div class="flex items-start gap-4">
+            <div class="rounded-xl bg-blue-500/10 p-3 shrink-0" aria-hidden="true">
+              <svg class="size-6 text-blue-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="3" width="20" height="14" rx="2" />
+                <path d="M8 21h8" />
+                <path d="M12 17v4" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="font-bold text-lg" style="color: var(--color-body);">Digital Skills Coaching</h3>
+                <span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-blue-500/20 text-blue-400">Best Fit</span>
+              </div>
+              <p class="text-sm text-muted mt-1">One-on-one help with online job applications, housing portals, benefits sites, and computer basics. <strong>By appointment at our office.</strong></p>
+              <div class="flex flex-wrap gap-1 mt-2">
+                <span class="px-2 py-0.5 text-xs rounded bg-fill text-muted">1-on-1 Coaching</span>
+                <span class="px-2 py-0.5 text-xs rounded bg-fill text-muted">Online Applications</span>
+                <span class="px-2 py-0.5 text-xs rounded bg-fill text-muted">Resume Building</span>
+                <span class="px-2 py-0.5 text-xs rounded bg-fill text-muted">Interview Practice</span>
+              </div>
+              <p class="text-xs text-accent mt-2 font-medium">Free · By appointment · Base Impact office</p>
+              <a href="/programs/digital-skills" class="mt-3 inline-flex items-center gap-1 text-sm text-accent hover:underline">Book a session →</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Vocational Rehabilitation - HIGH FIT for disability -->
+        <article class="lp-card p-6 hover:border-fill transition-colors partner-card" data-fit="high-fit" data-tags="disability,placement,training">
+          <div class="flex items-start gap-4">
+            <div class="rounded-xl bg-purple-500/10 p-3 shrink-0" aria-hidden="true">
+              <svg class="size-6 text-purple-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                <polyline points="22 4 12 14.01 9 11.01" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="font-bold text-lg" style="color: var(--color-body);">Vocational Rehabilitation (VR)</h3>
+                <span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-purple-500/20 text-purple-400">Disability Focus</span>
+              </div>
+              <p class="text-sm text-muted mt-1">Florida VR helps people with disabilities prepare for, find, and keep jobs. Free eligibility assessment. <strong>Covers training, tools, workplace accommodations.</strong></p>
+              <div class="flex flex-wrap gap-1 mt-2">
+                <span class="px-2 py-0.5 text-xs rounded bg-fill text-muted">Disability-Focused</span>
+                <span class="px-2 py-0.5 text-xs rounded bg-fill text-muted">Training Funds</span>
+                <span class="px-2 py-0.5 text-xs rounded bg-fill text-muted">Accommodations</span>
+                <span class="px-2 py-0.5 text-xs rounded bg-fill text-muted">Job Retention</span>
+              </div>
+              <p class="text-xs text-accent mt-2 font-medium">Free · Disability-focused · Statewide</p>
+              <a href="https://www.rehabworks.org/" target="_blank" rel="noopener noreferrer" class="mt-3 inline-flex items-center gap-1 text-sm text-accent hover:underline">Check eligibility →</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Goodwill Job Connection - HIGH FIT -->
+        <article class="lp-card p-6 hover:border-fill transition-colors partner-card" data-fit="high-fit" data-tags="placement,coaching,training">
+          <div class="flex items-start gap-4">
+            <div class="rounded-xl bg-orange-500/10 p-3 shrink-0" aria-hidden="true">
+              <svg class="size-6 text-orange-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="font-bold text-lg" style="color: var(--color-body);">Goodwill Job Connection</h3>
+                <span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-orange-500/20 text-orange-400">Best Fit</span>
+              </div>
+              <p class="text-sm text-muted mt-1">Free job placement, resume review, interview coaching, and skills training for Central Florida. <strong>Specializes in second-chance hiring.</strong></p>
+              <div class="flex flex-wrap gap-1 mt-2">
+                <span class="px-2 py-0.5 text-xs rounded bg-fill text-muted">Job Placement</span>
+                <span class="px-2 py-0.5 text-xs rounded bg-fill text-muted">Second-Chance</span>
+                <span class="px-2 py-0.5 text-xs rounded bg-fill text-muted">Interview Coaching</span>
+                <span class="px-2 py-0.5 text-xs rounded bg-fill text-muted">Skills Training</span>
+              </div>
+              <p class="text-xs text-accent mt-2 font-medium">Free · Career coaching · Central FL locations</p>
+              <a href="https://www.goodwillcfl.org/services/job-connection/" target="_blank" rel="noopener noreferrer" class="mt-3 inline-flex items-center gap-1 text-sm text-accent hover:underline">Learn more →</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 211 Brevard Employment - MEDIUM FIT (directory) -->
+        <article class="lp-card p-6 hover:border-fill transition-colors partner-card" data-fit="medium-fit" data-tags="directory,placement,crisis">
+          <div class="flex items-start gap-4">
+            <div class="rounded-xl bg-cyan-500/10 p-3 shrink-0" aria-hidden="true">
+              <svg class="size-6 text-cyan-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="2" y1="12" x2="22" y2="12" />
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="font-bold text-lg" style="color: var(--color-body);">211 Brevard: Job Help</h3>
+                <span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-cyan-500/20 text-cyan-400">Search Directory</span>
+              </div>
+              <p class="text-sm text-muted mt-1">Search the 211 network for job prep, resume workshops, career counseling, and placement programs. <strong>Best for finding niche/local programs.</strong></p>
+              <div class="flex flex-wrap gap-1 mt-2">
+                <span class="px-2 py-0.5 text-xs rounded bg-fill text-muted">Directory Search</span>
+                <span class="px-2 py-0.5 text-xs rounded bg-fill text-muted">Workshops</span>
+                <span class="px-2 py-0.5 text-xs rounded bg-fill text-muted">Counseling</span>
+              </div>
+              <p class="text-xs text-accent mt-2 font-medium">Free · County-wide · Search tool</p>
+              <a href="https://search.211brevard.org/search?query=ND-3500.3600%2CND-2000%2CND-6500.9200&query_label=Job%20Preparation%2FSearch&query_type=taxonomy" target="_blank" rel="noopener noreferrer" class="mt-3 inline-flex items-center gap-1 text-sm text-accent hover:underline">Search 211 →</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Brevard County Libraries - MEDIUM FIT (access) -->
+        <article class="lp-card p-6 hover:border-fill transition-colors partner-card" data-fit="medium-fit" data-tags="access,computer,wifi,training">
+          <div class="flex items-start gap-4">
+            <div class="rounded-xl bg-indigo-500/10 p-3 shrink-0" aria-hidden="true">
+              <svg class="size-6 text-indigo-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="font-bold text-lg" style="color: var(--color-body);">Brevard County Libraries</h3>
+                <span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-indigo-500/20 text-indigo-400">Access Point</span>
+              </div>
+              <p class="text-sm text-muted mt-1">Free computer access, Wi-Fi, resume templates, job databases, and career workshops at all branches. <strong>No appointment needed for computers.</strong></p>
+              <div class="flex flex-wrap gap-1 mt-2">
+                <span class="px-2 py-0.5 text-xs rounded bg-fill text-muted">Free Computers</span>
+                <span class="px-2 py-0.5 text-xs rounded bg-fill text-muted">Wi-Fi</span>
+                <span class="px-2 py-0.5 text-xs rounded bg-fill text-muted">Resume Templates</span>
+                <span class="px-2 py-0.5 text-xs rounded bg-fill text-muted">Workshops</span>
+              </div>
+              <p class="text-xs text-accent mt-2 font-medium">Free · 17 locations · Walk-in</p>
+              <a href="https://www.brevardfl.gov/PublicLibraries" target="_blank" rel="noopener noreferrer" class="mt-3 inline-flex items-center gap-1 text-sm text-accent hover:underline">Find a branch →</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Employer Partners (Second-Chance Friendly) -->
+        <article class="lp-card p-6 hover:border-fill transition-colors partner-card" data-fit="employer" data-tags="employer,second-chance,placement">
+          <div class="flex items-start gap-4">
+            <div class="rounded-xl bg-fill/10 p-3 shrink-0" aria-hidden="true">
+              <svg class="size-6 text-fill" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="font-bold text-lg" style="color: var(--color-body);">Second-Chance Employer Network</h3>
+                <span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-fill/20 text-fill">Direct Hire</span>
+              </div>
+              <p class="text-sm text-muted mt-1">Local employers who actively hire people with backgrounds, gaps, or barriers. We maintain a vetted list and can make warm introductions.</p>
+              <div class="flex flex-wrap gap-1 mt-2">
+                <span class="px-2 py-0.5 text-xs rounded bg-fill text-muted">Background-Friendly</span>
+                <span class="px-2 py-0.5 text-xs rounded bg-fill text-muted">Gap-Tolerant</span>
+                <span class="px-2 py-0.5 text-xs rounded bg-fill text-muted">Warm Intros</span>
+                <span class="px-2 py-0.5 text-xs rounded bg-fill text-muted">Immediate Start</span>
+              </div>
+              <p class="text-xs text-accent mt-2 font-medium">Free · By referral · Contact us</p>
+              <a href="/contact" class="mt-3 inline-flex items-center gap-1 text-sm text-accent hover:underline">Ask for a referral →</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Rapid Re-employment (Fast Track) -->
+        <article class="lp-card p-6 hover:border-fill transition-colors partner-card" data-fit="high-fit" data-tags="fast-track,placement,certifications">
+          <div class="flex items-start gap-4">
+            <div class="rounded-xl bg-rose-500/10 p-3 shrink-0" aria-hidden="true">
+              <svg class="size-6 text-rose-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="font-bold text-lg" style="color: var(--color-body);">Rapid Re-employment Certifications</h3>
+                <span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-rose-500/20 text-rose-400">Fast Track</span>
+              </div>
+              <p class="text-sm text-muted mt-1">Short-term certs (OSHA 10, ServSafe, Forklift, CPR, Flagging) that unlock immediate job offers. We connect you to free/low-cost local providers.</p>
+              <div class="flex flex-wrap gap-1 mt-2">
+                <span class="px-2 py-0.5 text-xs rounded bg-fill text-muted">OSHA 10</span>
+                <span class="px-2 py-0.5 text-xs rounded bg-fill text-muted">ServSafe</span>
+                <span class="px-2 py-0.5 text-xs rounded bg-fill text-muted">Forklift</span>
+                <span class="px-2 py-0.5 text-xs rounded bg-fill text-muted">Flagging</span>
+              </div>
+              <p class="text-xs text-accent mt-2 font-medium">Low-cost/Free · 1-5 days · Immediate ROI</p>
+              <a href="/contact" class="mt-3 inline-flex items-center gap-1 text-sm text-accent hover:underline">Get the list →</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Legal/Expungement Help -->
+        <article class="lp-card p-6 hover:border-fill transition-colors partner-card" data-fit="support" data-tags="legal,expungement,barrier-removal">
+          <div class="flex items-start gap-4">
+            <div class="rounded-xl bg-amber-500/10 p-3 shrink-0" aria-hidden="true">
+              <svg class="size-6 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="font-bold text-lg" style="color: var(--color-body);">Legal Aid & Expungement Help</h3>
+                <span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-amber-500/20 text-amber-400">Barrier Removal</span>
+              </div>
+              <p class="text-sm text-muted mt-1">Brevard Legal Aid and community partners help with record sealing/expungement, driver's license reinstatement, and court obligations that block employment.</p>
+              <div class="flex flex-wrap gap-1 mt-2">
+                <span class="px-2 py-0.5 text-xs rounded bg-fill text-muted">Expungement</span>
+                <span class="px-2 py-0.5 text-xs rounded bg-fill text-muted">License Reinstatement</span>
+                <span class="px-2 py-0.5 text-xs rounded bg-fill text-muted">Court Obligations</span>
+              </div>
+              <p class="text-xs text-accent mt-2 font-medium">Free · By appointment · Brevard Legal Aid</p>
+              <a href="https://www.brevardlegalaid.org/" target="_blank" rel="noopener noreferrer" class="mt-3 inline-flex items-center gap-1 text-sm text-accent hover:underline">Contact Legal Aid →</a>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <p id="filter-message" class="text-center text-sm text-muted mt-6 hidden">Showing all 9 partners</p>
+    </div>
+  </section>
+
+  <!-- Action Section -->
   <section class="py-vh-2">
     <div class="mx-auto max-w-3xl text-center">
       <h2 class="text-2xl font-bold" style="color: var(--color-body);">Need help applying?</h2>
       <p class="text-muted mt-3">We'll sit with you and walk through online applications, upload documents, and practice interviews — at your pace.</p>
-      <a href="/programs/digital-skills" class="btn btn-primary mt-6 inline-flex">Get Free Coaching</a>
+      <div class="flex flex-col sm:flex-row gap-3 justify-center mt-6">
+        <a href="/programs/digital-skills" class="btn btn-primary">Get Free Coaching</a>
+        <a href="/contact" class="btn btn-outline">Ask for Employer Referral</a>
+      </div>
     </div>
   </section>
 
+  <!-- Crisis Banner -->
   <section class="py-vh-2" aria-labelledby="emergency-heading">
     <div class="py-6 bg-fill-caution text-on-fill rounded-2xl" style="color:#111;">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-center gap-3 text-center">
@@ -139,4 +343,65 @@ import Base from '../layouts/Base.astro';
       </div>
     </div>
   </section>
+
+  <script>
+    // Partner filter logic
+    const filterSelect = document.getElementById('partner-filter');
+    const cards = document.querySelectorAll('.partner-card');
+    const message = document.getElementById('filter-message');
+
+    const fitLabels = {
+      'high-fit': 'Best Fit for Barriers',
+      'training': 'Training & Certifications',
+      'placement': 'Direct Job Placement',
+      'disability': 'Disability-Focused',
+      'medium-fit': 'Access & Directory',
+      'employer': 'Direct Hire Employers',
+      'support': 'Barrier Removal',
+      'all': 'All Partners'
+    };
+
+    const tagMap = {
+      'training': 'training',
+      'placement': 'placement',
+      'disability': 'disability',
+      'high-fit': ['high-fit', 'employer', 'support'],
+      'medium-fit': ['medium-fit'],
+      'employer': 'employer',
+      'support': 'support',
+      'fast-track': 'training',
+      'all': null
+    };
+
+    filterSelect.addEventListener('change', () => {
+      const value = filterSelect.value;
+      let visible = 0;
+
+      cards.forEach(card => {
+        const fit = card.dataset.fit;
+        const tags = card.dataset.tags.split(',');
+        let show = false;
+
+        if (value === 'all') {
+          show = true;
+        } else if (value === 'high-fit') {
+          show = fit === 'high-fit' || fit === 'employer' || fit === 'support';
+        } else if (value === 'training') {
+          show = tags.includes('training') || fit === 'fast-track';
+        } else if (value === 'placement') {
+          show = tags.includes('placement') || fit === 'employer';
+        } else if (value === 'disability') {
+          show = fit === 'high-fit' && tags.includes('disability') || fit === 'support';
+        } else {
+          show = fit === value;
+        }
+
+        card.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+
+      message.textContent = `Showing ${visible} partner${visible !== 1 ? 's' : ''}`;
+      message.classList.remove('hidden');
+    });
+  </script>
 </Base>
