@@ -29,9 +29,11 @@ import Base from '../layouts/Base.astro';
     <h2 class="font-display text-2xl font-semibold text-body mb-3">Our mission</h2>
     <p class="text-muted leading-relaxed max-w-3xl">
       To help neighbors get connected — devices, internet, and the skills to use them — and to help
-      small nonprofits keep their technology working. We focus on practical, hands-on support:
-      refurbished devices, service applications, one-on-one training, and community resource
-      navigation. We work alongside — not in competition with — the local organizations we serve.
+      small nonprofits keep their technology working. We are also building a workforce hub for day
+      work, temp labor, and job search, and a six-week AI business incubator for people who want to
+      start or sharpen a small business. We focus on practical, hands-on support: refurbished
+      devices, service applications, one-on-one training, and community resource navigation. We
+      work alongside — not in competition with — the local organizations we serve.
     </p>
   </section>
 
@@ -74,15 +76,15 @@ import Base from '../layouts/Base.astro';
     </div>
   </section>
 
-  <!-- Three pillars -->
+  <!-- Program pillars -->
   <section class="mb-10">
-    <h2 class="font-display text-2xl font-semibold text-body mb-3">Three pillars</h2>
-    <div class="grid gap-4 sm:grid-cols-3">
+    <h2 class="font-display text-2xl font-semibold text-body mb-3">Four pillars</h2>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <article class="rounded-2xl bg-card p-5 shadow-[var(--shadow-border)]">
         <h3 class="font-display text-lg font-semibold text-body mb-1">Crisis Resource Directory</h3>
         <p class="text-sm text-muted leading-relaxed">
-          Verified, GPS-sorted, offline-capable, and multilingual listings across Brevard, Volusia,
-          Orange, and statewide Florida.
+          Curated, GPS-sorted, offline-capable listings with browser translation available across
+          Brevard, Volusia, Orange, and statewide Florida.
         </p>
       </article>
       <article class="rounded-2xl bg-card p-5 shadow-[var(--shadow-border)]">
@@ -101,10 +103,169 @@ import Base from '../layouts/Base.astro';
           working beyond our county.
         </p>
       </article>
+      <article class="rounded-2xl bg-card p-5 shadow-[var(--shadow-border)]">
+        <h3 class="font-display text-lg font-semibold text-body mb-1">
+          Workforce &amp; Small Business
+        </h3>
+        <p class="text-sm text-muted leading-relaxed">
+          Day work, temp labor, temp agencies, job-search help, and a six-week AI business
+          incubator pilot.
+        </p>
+      </article>
     </div>
   </section>
 
-  <!-- Impact metrics -->
+  <!-- Grant search starters -->
+  <section class="mb-10">
+    <h2 class="font-display text-2xl font-semibold text-body mb-3">Grant search starters</h2>
+    <p class="text-muted leading-relaxed max-w-3xl mb-4">
+      These are places to search — not a live grant database and not a promise of funding. Verify
+      deadlines, eligibility, and application requirements on the funder's official page before
+      you spend time on a proposal.
+    </p>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <article class="rounded-2xl bg-card p-5 shadow-[var(--shadow-border)]">
+        <h3 class="font-display text-lg font-semibold text-body mb-1">Federal grants</h3>
+        <p class="text-sm text-muted leading-relaxed">
+          Search federal grant opportunities across government agencies. A free account can save
+          searches and set alerts.
+        </p>
+        <a
+          href="https://www.grants.gov"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="mt-3 inline-block text-sm font-semibold text-accent underline decoration-[var(--color-line)] underline-offset-2"
+        >
+          Search Grants.gov <span aria-hidden="true">→</span>
+        </a>
+      </article>
+      <article class="rounded-2xl bg-card p-5 shadow-[var(--shadow-border)]">
+        <h3 class="font-display text-lg font-semibold text-body mb-1">Foundation &amp; corporate grants</h3>
+        <p class="text-sm text-muted leading-relaxed">
+          Browse foundation and corporate grant listings. Some directories require a free account,
+          and many funders post only on their own sites.
+        </p>
+        <a
+          href="https://candid.org/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="mt-3 inline-block text-sm font-semibold text-accent underline decoration-[var(--color-line)] underline-offset-2"
+        >
+          Explore Candid <span aria-hidden="true">→</span>
+        </a>
+      </article>
+      <article class="rounded-2xl bg-card p-5 shadow-[var(--shadow-border)]">
+        <h3 class="font-display text-lg font-semibold text-body mb-1">Local community funders</h3>
+        <p class="text-sm text-muted leading-relaxed">
+          Community foundations and United Way partners that may support workforce, small-business,
+          housing, and community programs. Check each for eligibility and cycles.
+        </p>
+        <div class="mt-3 space-y-1">
+          <a
+            href="https://cfbrevard.org/grants/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="block text-sm font-semibold text-accent underline decoration-[var(--color-line)] underline-offset-2"
+          >
+            Community Foundation for Brevard <span aria-hidden="true">→</span>
+          </a>
+          <a
+            href="https://www.uwspacecoast.org/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="block text-sm font-semibold text-accent underline decoration-[var(--color-line)] underline-offset-2"
+          >
+            United Way Space Coast <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </article>
+    </div>
+
+    <div class="mt-4 rounded-2xl bg-band p-5 text-on-fill">
+      <h3 class="font-display text-lg font-semibold mb-2">Before you apply: a short readiness check</h3>
+      <ul class="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <li>501(c)(3) status or a fiscal-sponsor agreement; we are a Florida nonprofit corporation.</li>
+        <li>EIN, board information, and recent financials or a simple budget.</li>
+        <li>A program budget, expected outcomes, and a reporting schedule.</li>
+        <li>Partner letters of support, insurance, and safeguarding plan where required.</li>
+        <li>Start with one or two strong fits — not every listing you can find.</li>
+        <li>
+          Never pay a fee to apply for a federal grant, and confirm every link and deadline on the
+          official funder site.
+        </li>
+      </ul>
+    </div>
+  </section>
+  <section class="mb-10">
+    <h2 class="font-display text-2xl font-semibold text-body mb-3">Grant-readiness checklist</h2>
+    <p class="text-sm text-muted max-w-3xl leading-relaxed">
+      Use this before submitting a proposal. A complete package makes it easier for a grant
+      reviewer to say yes — and easier for your board to keep promises afterward.
+    </p>
+    <ul class="grid gap-3 sm:grid-cols-2 mt-4">
+      <li class="flex gap-3 rounded-xl border border-line bg-card p-4 text-sm text-muted">
+        <span class="mt-0.5 text-accent font-bold" aria-hidden="true">✓</span>
+        <span>
+          <strong class="text-body">Legal status.</strong> Confirm your EIN, state nonprofit
+          registration, and 501(c)(3) determination letter (or official status letter) match the
+          funder's eligibility requirements.
+        </span>
+      </li>
+      <li class="flex gap-3 rounded-xl border border-line bg-card p-4 text-sm text-muted">
+        <span class="mt-0.5 text-accent font-bold" aria-hidden="true">✓</span>
+        <span>
+          <strong class="text-body">Governance.</strong> Keep bylaws, board roster, and
+          conflict-of-interest policy current; add required insurance and registration numbers.
+        </span>
+      </li>
+      <li class="flex gap-3 rounded-xl border border-line bg-card p-4 text-sm text-muted">
+        <span class="mt-0.5 text-accent font-bold" aria-hidden="true">✓</span>
+        <span>
+          <strong class="text-body">Financials.</strong> Have recent audited or reviewed statements
+          and a current budget that shows revenue, expenses, and restricted funds.
+        </span>
+      </li>
+      <li class="flex gap-3 rounded-xl border border-line bg-card p-4 text-sm text-muted">
+        <span class="mt-0.5 text-accent font-bold" aria-hidden="true">✓</span>
+        <span>
+          <strong class="text-body">Program summary.</strong> Write one page: who you serve, what
+          you do, outcomes, how you measure them, and the specific ask.
+        </span>
+      </li>
+      <li class="flex gap-3 rounded-xl border border-line bg-card p-4 text-sm text-muted">
+        <span class="mt-0.5 text-accent font-bold" aria-hidden="true">✓</span>
+        <span>
+          <strong class="text-body">Proposal budget.</strong> Match the funder's categories and
+          deadline; include indirect costs only if allowed.
+        </span>
+      </li>
+      <li class="flex gap-3 rounded-xl border border-line bg-card p-4 text-sm text-muted">
+        <span class="mt-0.5 text-accent font-bold" aria-hidden="true">✓</span>
+        <span>
+          <strong class="text-body">Partners and safeguards.</strong> Collect partner letters,
+          insurance, safeguarding plans, and registration numbers the funder requires.
+        </span>
+      </li>
+      <li class="flex gap-3 rounded-xl border border-line bg-card p-4 text-sm text-muted">
+        <span class="mt-0.5 text-accent font-bold" aria-hidden="true">✓</span>
+        <span>
+          <strong class="text-body">Reporting plan.</strong> Name who will write reports, when,
+          and how data will be stored before the grant starts.
+        </span>
+      </li>
+      <li class="flex gap-3 rounded-xl border border-line bg-card p-4 text-sm text-muted">
+        <span class="mt-0.5 text-accent font-bold" aria-hidden="true">✓</span>
+        <span>
+          <strong class="text-body">Deadline calendar.</strong> List every application, postmark,
+          and report date with a named owner for each.
+        </span>
+      </li>
+    </ul>
+    <p class="text-xs text-faint mt-3">
+      This is a preparation checklist, not legal or tax advice. Confirm every requirement with the
+      funder and a qualified advisor.
+    </p>
+  </section>
   <section class="mb-10">
     <h2 class="font-display text-2xl font-semibold text-body mb-3">Impact to date</h2>
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -113,7 +274,7 @@ import Base from '../layouts/Base.astro';
         <p class="text-sm text-muted mt-1">Local resources listed</p>
       </div>
       <div class="rounded-2xl bg-card p-5 shadow-[var(--shadow-border)] text-center">
-        <p class="font-display text-3xl font-bold text-body">7</p>
+        <p class="font-display text-3xl font-bold text-body">9</p>
         <p class="text-sm text-muted mt-1">Core programs</p>
       </div>
       <div class="rounded-2xl bg-card p-5 shadow-[var(--shadow-border)] text-center">
@@ -121,7 +282,7 @@ import Base from '../layouts/Base.astro';
         <p class="text-sm text-muted mt-1">Counties with resource data</p>
       </div>
       <div class="rounded-2xl bg-card p-5 shadow-[var(--shadow-border)] text-center">
-        <p class="font-display text-3xl font-bold text-body">2</p>
+        <p class="font-display text-3xl font-bold text-body">1</p>
         <p class="text-sm text-muted mt-1">Language: English</p>
       </div>
     </div>

@@ -155,19 +155,37 @@ export const ROUTE_META: RouteMeta[] = [
     path: '/grants',
     title: 'Grants & Funding',
     description:
-      'Funding opportunities, impact metrics, and budget transparency for Base Impact Inc. — a Florida nonprofit corporation serving communities.',
+      'Funding opportunities, grant-readiness checklist, impact metrics, and budget transparency for Base Impact Inc. — a Florida nonprofit corporation serving communities.',
   },
   {
     path: '/financials',
     title: 'Financials',
     description:
-      'Budget, financial statements, and IRS Form 990 for Base Impact Inc. — a Florida nonprofit corporation serving communities.',
+      'Budget, financial status, and 501(c)(3) application progress for Base Impact Inc. — a Florida nonprofit corporation.',
+  },
+  {
+    path: '/workforce',
+    title: 'Workforce Hub',
+    description:
+      'Day work, temp labor, temp agencies, job-search help, and a directory of job sources for Brevard and Central Florida.',
+  },
+  {
+    path: '/work-sources',
+    title: 'Job Sources',
+    description:
+      '39 job sources for day work, temp labor, temp agencies, and career help, with filters and local Brevard guidance.',
+  },
+  {
+    path: '/programs/ai-business-incubator',
+    title: 'AI Business Incubator',
+    description:
+      'A six-week small-business pilot teaching practical AI use for marketing, operations, and customer service, with a nonprofit participation path.',
   },
   {
     path: '/programs',
     title: 'Programs',
     description:
-      "Base Impact's programs: technology access, digital skills, laptop training, AI infrastructure, cell phone partnerships, and a local resource guide.",
+      "Base Impact's programs: technology access, digital skills, laptop training, AI infrastructure, cell phone partnerships, an AI business incubator, and a local resource guide.",
   },
   {
     path: '/technology-access',

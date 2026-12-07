@@ -15,6 +15,31 @@ import Base from '../layouts/Base.astro';
     </div>
   </section>
 
+  <!-- Job Sources -->
+  <section class="py-vh-1" aria-labelledby="job-sources-heading">
+    <div class="mx-auto max-w-4xl">
+      <div class="rounded-2xl bg-card p-5 shadow-[var(--shadow-border)] sm:p-6">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 id="job-sources-heading" class="font-display text-xl font-semibold text-body mb-1">
+              Day work, temp agencies &amp; job boards
+            </h2>
+            <p class="text-sm text-muted leading-relaxed">
+              Compare same-day shifts, staffing agencies, job search sites, and career help — with
+              plain-language guidance on getting hired and staying safe.
+            </p>
+          </div>
+          <a
+            href="/work-sources"
+            class="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg bg-fill px-5 py-2 text-sm font-semibold text-on-fill hover:bg-fill-hover"
+          >
+            Browse job sources
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- Job Readiness Quick Check -->
   <section class="py-vh-2" aria-labelledby="readiness-heading">
     <div class="mx-auto max-w-4xl">
@@ -61,7 +86,7 @@ import Base from '../layouts/Base.astro';
       <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
         <div>
           <h2 id="partners-heading" class="text-2xl font-bold" style="color: var(--color-body);">Trusted Local Partners</h2>
-          <p class="text-muted mt-1">These organizations specialize in helping people with barriers to employment. All services are free.</p>
+          <p class="text-muted mt-1">These organizations specialize in helping people with barriers to employment. Eligibility and costs vary by program; confirm details with the organization before you rely on them.</p>
         </div>
         <select id="partner-filter" class="w-full sm:w-auto min-h-11 px-4 py-2 rounded-lg border border-line bg-card text-sm" style="color: var(--color-body);" aria-label="Filter partners">
           <option value="all">All Partners</option>

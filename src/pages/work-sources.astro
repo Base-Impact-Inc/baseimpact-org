@@ -1,0 +1,341 @@
+---
+import Base from '../layouts/Base.astro';
+import { jobCategories, jobSources, type JobCategoryId } from '../data/jobSources';
+
+const categories: (JobCategoryId | "all")[] = ["all", ...jobCategories.map((c) => c.id)];
+const sourcesByCategory = jobCategories.map((category) => ({
+  ...category,
+  sources: jobSources.filter((s) => s.category === category.id),
+}));
+---
+
+<Base
+  title="Job Sources — Day Work, Temp Agencies & Career Help"
+  description="Practical job sources for Brevard County and Florida: day labor, temp agencies, job boards, career help, and local offices — with plain-language guidance on getting hired."
+>
+  <div class="picture-band">
+    <img
+      src="/assets/dorothy-day-shelter-homeless-shelter-campus-st.jpg"
+      alt="Community shelter providing a safe place for those in need"
+      width="1920"
+      height="1280"
+      loading="lazy"
+      decoding="async"
+    />
+  </div>
+
+  <h1 class="font-display text-3xl font-semibold text-body mb-4">Job Sources</h1>
+  <p class="max-w-2xl text-muted leading-relaxed mb-6">
+    A practical starting point for day work, temp agencies, job boards, and career help. These are
+    resources to check — not jobs we place, and not a guarantee of work. Verify details on each
+    official site before you apply or travel to a shift.
+  </p>
+
+  <!-- Start here -->
+  <section class="mb-10" aria-labelledby="start-here-heading">
+    <h2 id="start-here-heading" class="font-display text-xl font-semibold text-body mb-3">Start here</h2>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <article class="rounded-2xl bg-card p-5 shadow-[var(--shadow-border)]">
+        <h3 class="font-display text-lg font-semibold text-body mb-1">Need work today?</h3>
+        <p class="text-sm text-muted leading-relaxed">
+          Start with day labor and same-day shift sites. Check the shift details, pay, and what to
+          bring before you accept.
+        </p>
+      </article>
+      <article class="rounded-2xl bg-card p-5 shadow-[var(--shadow-border)]">
+        <h3 class="font-display text-lg font-semibold text-body mb-1">Want temp or temp-to-hire?</h3>
+        <p class="text-sm text-muted leading-relaxed">
+          Use a staffing agency and ask about the assignment length, pay, and whether the role can
+          become permanent. Most agencies are paid by the employer.
+        </p>
+      </article>
+      <article class="rounded-2xl bg-card p-5 shadow-[var(--shadow-border)]">
+        <h3 class="font-display text-lg font-semibold text-body mb-1">Need a job board?</h3>
+        <p class="text-sm text-muted leading-relaxed">
+          Search boards can help, but read the full posting and apply through the official company
+          page when possible. Watch for duplicates and scam listings.
+        </p>
+      </article>
+      <article class="rounded-2xl bg-card p-5 shadow-[var(--shadow-border)]">
+        <h3 class="font-display text-lg font-semibold text-body mb-1">Need a person or a plan?</h3>
+        <p class="text-sm text-muted leading-relaxed">
+          Career centers and local service programs can help with resumes, applications, training,
+          and documents. Start with the career-help section.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Filter and search -->
+  <section class="mb-8" aria-label="Filter job sources">
+    <div class="rounded-2xl bg-card p-4 sm:p-6 shadow-[var(--shadow-border)]">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div class="flex flex-wrap gap-2" id="job-filters" role="group" aria-label="Filter by job type">
+          <button
+            type="button"
+            class="job-filter min-h-11 rounded-full border border-line bg-card px-4 text-sm font-semibold text-body hover:bg-inset"
+            data-job-filter="all"
+            aria-pressed="true"
+          >
+            All sources
+          </button>
+          {jobCategories.map((category) => (
+            <button
+              type="button"
+              class="job-filter min-h-11 rounded-full border border-line bg-card px-4 text-sm font-semibold text-muted hover:bg-inset"
+              data-job-filter={category.id}
+              aria-pressed="false"
+            >
+              {category.shortLabel}
+            </button>
+          ))}
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2 sm:items-center">
+          <label for="job-search" class="sr-only">Search job sources</label>
+          <input
+            id="job-search"
+            type="search"
+            class="min-h-11 w-full rounded-lg border border-line bg-inset px-3 text-sm text-body placeholder:text-faint focus:border-accent focus:outline-none"
+            placeholder="Search sources, needs, or cities..."
+            autocomplete="off"
+          />
+          <button
+            type="button"
+            id="job-reset"
+            class="min-h-11 rounded-lg border border-line px-4 text-sm font-semibold text-muted hover:bg-inset"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+      <div class="mt-3 flex flex-col gap-2 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
+        <p id="job-result-count" aria-live="polite">Showing all sources</p>
+        <p class="text-xs text-faint">Filters work best with JavaScript enabled.</p>
+      </div>
+    </div>
+  </section>
+
+  <p id="job-empty" hidden class="mb-6 rounded-2xl bg-card p-4 text-sm text-muted shadow-[var(--shadow-border)]">
+    No job sources match that search. Try a different word, or clear the filters.
+  </p>
+
+  <noscript>
+    <p class="mb-6 rounded-2xl bg-card p-4 text-sm text-muted shadow-[var(--shadow-border)]">
+      The filters below need JavaScript. The full list is still available in the sections that follow.
+    </p>
+  </noscript>
+
+  <!-- Job source sections -->
+  <div class="space-y-12">
+    {
+      sourcesByCategory.map((category) => (
+        <section id={category.id} class="scroll-mt-24" data-job-category-section>
+          <div class="mb-4">
+            <h2 class="font-display text-2xl font-semibold text-body mb-1">{category.label}</h2>
+            <p class="max-w-3xl text-sm text-muted leading-relaxed">{category.blurb}</p>
+          </div>
+          <div class="grid gap-4 md:grid-cols-2">
+            {
+              category.sources.map((source) => (
+                <article
+                  class="job-source-card flex flex-col rounded-2xl bg-card p-5 shadow-[var(--shadow-border)]"
+                  data-job-source={source.category}
+                >
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h3 class="font-display text-lg font-semibold text-body">{source.name}</h3>
+                    {source.local && (
+                      <span class="rounded-full bg-inset px-2 py-0.5 text-xs font-semibold text-muted">
+                        Brevard
+                      </span>
+                    )}
+                    {source.badge && (
+                      <span class="rounded-full border border-line px-2 py-0.5 text-xs font-semibold text-muted">
+                        {source.badge}
+                      </span>
+                    )}
+                  </div>
+                  <p class="mt-2 text-sm font-medium text-muted">{source.bestFor}</p>
+                  <p class="mt-2 flex-1 text-sm text-muted leading-relaxed">{source.notes}</p>
+                  <a
+                    href={source.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-accent hover:underline"
+                    aria-label={`${source.name} — open official site in a new tab`}
+                  >
+                    Visit official site
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M7 17 17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </a>
+                </article>
+              ))
+            }
+          </div>
+        </section>
+      ))
+    }
+  </div>
+
+  <!-- Before you apply -->
+  <section class="mt-12 mb-10" aria-labelledby="before-you-apply">
+    <h2 id="before-you-apply" class="font-display text-2xl font-semibold text-body mb-3">Before you apply</h2>
+    <div class="grid gap-4 lg:grid-cols-2">
+      <article class="rounded-2xl bg-card p-5 shadow-[var(--shadow-border)]">
+        <h3 class="font-display text-lg font-semibold text-body mb-2">Scam and safety checks</h3>
+        <ul class="list-disc pl-5 space-y-2 text-sm text-muted">
+          <li>A legitimate employer or agency should not ask you to pay for a job offer, a "training" fee, or a background check through a random site. Ask for written details.</li>
+          <li>Do not buy gift cards, wire money, or share bank passwords, one-time codes, or account logins to "start work."</li>
+          <li>Verify the company name, phone number, and address independently. Search for the company plus "scam" or "complaint," but do not rely on one review.</li>
+          <li>Keep copies of applications, offers, pay stubs, and texts or emails. Know who the employer and who the agency are.</li>
+          <li>If something feels rushed or secretive, stop and ask someone you trust.</li>
+        </ul>
+      </article>
+      <article class="rounded-2xl bg-card p-5 shadow-[var(--shadow-border)]">
+        <h3 class="font-display text-lg font-semibold text-body mb-2">Documents to have ready</h3>
+        <ul class="list-disc pl-5 space-y-2 text-sm text-muted">
+          <li>Photo ID.</li>
+          <li>Social Security card or other work-authorization document, if you have it.</li>
+          <li>A basic resume, even if it is incomplete.</li>
+          <li>A phone number that can receive calls and texts.</li>
+          <li>A reliable way to get to work, or a plan for transportation.</li>
+          <li>Any license, certification, or training the job requires.</li>
+          <li>Bank account information only after you accept a job, and only if the employer or agency asks for direct deposit.</li>
+        </ul>
+      </article>
+    </div>
+    <p class="mt-4 text-sm text-muted leading-relaxed">
+      If you need help completing an application, use a local career center, library, or service
+      program. Ask for help in the way that works for you — in person, by phone, or by someone you
+      trust.
+    </p>
+  </section>
+
+  <!-- Job search vs temp agency -->
+  <section class="mb-10" aria-labelledby="day-vs-temp">
+    <h2 id="day-vs-temp" class="font-display text-2xl font-semibold text-body mb-3">Day work vs. temp agency</h2>
+    <div class="grid gap-4 lg:grid-cols-2">
+      <article class="rounded-2xl bg-card p-5 shadow-[var(--shadow-border)]">
+        <h3 class="font-display text-lg font-semibold text-body mb-2">Day work</h3>
+        <p class="text-sm text-muted leading-relaxed">
+          Usually same-day or short-notice work. It can be useful for quick income, but it may be
+          inconsistent and may not include benefits. Confirm the pay, hours, and whether the work
+          is guaranteed before you go.
+        </p>
+      </article>
+      <article class="rounded-2xl bg-card p-5 shadow-[var(--shadow-border)]">
+        <h3 class="font-display text-lg font-semibold text-body mb-2">Temp agency</h3>
+        <p class="text-sm text-muted leading-relaxed">
+          An agency places you with an employer, often for a set length or as a trial for a permanent
+          role. Ask about the assignment length, pay schedule, who to contact, and whether the role
+          can become permanent. Most agencies are paid by the employer, but not all services are the
+          same.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Help -->
+  <section class="rounded-2xl bg-band p-6 text-on-fill" aria-labelledby="help-heading">
+    <h2 id="help-heading" class="font-display text-xl font-semibold mb-2">Need help using these sites?</h2>
+    <p class="text-sm opacity-90 max-w-3xl mb-4">
+      Ask a librarian, a local career center, or Base Impact where available. Bring your documents
+      and tell us what kind of work you are looking for. We can help you make a plan and practice
+      the next step.
+    </p>
+    <div class="flex flex-wrap gap-3">
+      <a
+        href="/workforce"
+        class="inline-flex min-h-11 items-center rounded-lg bg-fill px-5 py-2 text-sm font-semibold text-on-fill hover:bg-fill-hover"
+      >
+        Workforce Hub
+      </a>
+      <a
+        href="/get-help"
+        class="inline-flex min-h-11 items-center rounded-lg border border-line bg-card/20 px-5 py-2 text-sm font-semibold text-on-fill hover:bg-card/40"
+      >
+        Get Help Now (211)
+      </a>
+      <a
+        href="/contact"
+        class="inline-flex min-h-11 items-center rounded-lg border border-line bg-card/20 px-5 py-2 text-sm font-semibold text-on-fill hover:bg-card/40"
+      >
+        Contact us
+      </a>
+    </div>
+  </section>
+
+  <p class="mt-8 text-xs text-faint leading-relaxed">
+    Last updated December 2026. We list resources, not jobs. Availability, fees, hours, and links
+    change. Always verify on the official site before applying. If a link is broken, tell us through
+    <a href="/feedback" class="text-accent underline">feedback</a> so we can fix it.
+  </p>
+</Base>
+
+<style>
+  .job-source-card[hidden],
+  section[data-job-category-section][hidden] {
+    display: none;
+  }
+</style>
+
+<script>
+  const filterButtons = Array.from(document.querySelectorAll("[data-job-filter]"));
+  const cards = Array.from(document.querySelectorAll("[data-job-source]"));
+  const sections = Array.from(document.querySelectorAll("[data-job-category-section]"));
+  const searchInput = document.getElementById("job-search") as HTMLInputElement | null;
+  const resetButton = document.getElementById("job-reset") as HTMLButtonElement | null;
+  const count = document.getElementById("job-result-count");
+  const empty = document.getElementById("job-empty");
+
+  function applyFilters() {
+    const active = filterButtons.find((b) => b.getAttribute("aria-pressed") === "true");
+    const category = active?.getAttribute("data-job-filter") ?? "all";
+    const query = (searchInput?.value ?? "").trim().toLowerCase();
+    let visibleCount = 0;
+
+    for (const card of cards) {
+      const cardCategory = card.getAttribute("data-job-source") ?? "";
+      const matchesCategory = category === "all" || cardCategory === category;
+      const text = (card.textContent ?? "").toLowerCase();
+      const matchesQuery = query.length === 0 || text.includes(query);
+      const show = matchesCategory && matchesQuery;
+      card.hidden = !show;
+      if (show) visibleCount += 1;
+    }
+
+    for (const section of sections) {
+      const sectionCards = section.querySelectorAll("[data-job-source]");
+      const anyVisible = Array.from(sectionCards).some((card) => !(card as HTMLElement).hidden);
+      section.hidden = !anyVisible;
+    }
+
+    if (count) {
+      count.textContent = visibleCount === 0
+        ? "No sources shown"
+        : `Showing ${visibleCount} source${visibleCount === 1 ? "" : "s"}`;
+    }
+    if (empty) empty.hidden = visibleCount !== 0;
+  }
+
+  filterButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      filterButtons.forEach((b) => b.setAttribute("aria-pressed", "false"));
+      button.setAttribute("aria-pressed", "true");
+      applyFilters();
+    });
+  });
+
+  searchInput?.addEventListener("input", applyFilters);
+
+  resetButton?.addEventListener("click", () => {
+    filterButtons.forEach((b) => b.setAttribute("aria-pressed", "false"));
+    const all = filterButtons.find((b) => b.getAttribute("data-job-filter") === "all");
+    all?.setAttribute("aria-pressed", "true");
+    if (searchInput) searchInput.value = "";
+    applyFilters();
+    searchInput?.focus();
+  });
+
+  applyFilters();
+</script>

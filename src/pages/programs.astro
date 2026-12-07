@@ -51,6 +51,15 @@ const programs = [
     outcomes: 'AI hardware acquired, local models deployed, AI-assisted services offered',
   },
   {
+    title: 'AI Business Incubator (pilot)',
+    description:
+      'A six-week pilot to start or sharpen a small business using AI — no experience required.',
+    href: '/programs/ai-business-incubator',
+    details:
+      'We combine practical AI skills with basic business planning: prompts, organizing work, checking answers, privacy, customer, offer, price, costs, and a simple one-page plan. Participants build a real artifact — a website, flyer, price sheet, intake form, or workflow — and leave with mentor check-ins and a next three actions. We plan a free first cohort and will confirm dates and costs in writing before anyone commits. This is a learning and planning pilot, not a lender, grant-maker, investor, job-placement service, or guarantee of success.',
+    outcomes: 'Plans completed, practical projects built, participants connected to mentors and partners',
+  },
+  {
     title: 'Cell Phone & Tablet Partnership Outreach',
     description:
       'Seeking partnerships with cell providers to get phones and tablets to homeless and people in need.',
@@ -86,7 +95,7 @@ const programs = [
   <h1 class="font-display text-3xl font-semibold text-body mb-4">Programs</h1>
   <div class="space-y-8">
     <p class="max-w-2xl text-muted leading-relaxed">
-      Base Impact runs seven core programs serving Brevard County. Each program addresses a specific
+      Base Impact runs nine core programs serving Brevard County. Each program addresses a specific
       need in our community. We are actively seeking grants and partnerships to expand these
       programs.
     </p>
@@ -98,6 +107,16 @@ const programs = [
         <p class="text-xs text-faint">
           <strong>Impact metrics:</strong> {prog.outcomes}
         </p>
+        {prog.href && (
+          <p class="text-sm">
+            <a
+              href={prog.href}
+              class="font-semibold text-accent underline decoration-[var(--color-line)] underline-offset-2"
+            >
+              Read the incubator plan <span aria-hidden="true">→</span>
+            </a>
+          </p>
+        )}
       </article>
     ))}
     <div class="rounded-2xl bg-band p-6 text-on-fill">
