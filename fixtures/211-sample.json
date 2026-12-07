@@ -1,0 +1,45 @@
+{
+  "Organization": [
+    {
+      "id": "org-1",
+      "name": "Example Community Pantry",
+      "description": "A food pantry in Melbourne.",
+      "website": "https://example.org",
+      "phone": "(321) 555-0100",
+      "address": "100 Main St, Melbourne, FL 32935",
+      "latitude": 28.08,
+      "longitude": -80.61,
+      "primaryTopic": "Food"
+    }
+  ],
+  "Location": [
+    {
+      "id": "loc-1",
+      "organizationId": "org-1",
+      "name": "Example Community Pantry",
+      "addressLine1": "100 Main St",
+      "city": "Melbourne",
+      "state": "FL",
+      "postalCode": "32935",
+      "county": "Brevard",
+      "latitude": 28.08,
+      "longitude": -80.61,
+      "phone": "(321) 555-0100"
+    }
+  ],
+  "Service": [
+    {
+      "id": "svc-1",
+      "organizationId": "org-1",
+      "locationId": "loc-1",
+      "name": "Weekly Food Pantry",
+      "description": "Free groceries for families in need.",
+      "primaryTopic": "Food Pantry",
+      "hours": "Tuesday 9:00 AM - 12:00 PM",
+      "eligibility": "Open to individuals and families",
+      "languages": ["English"],
+      "url": "https://example.org/pantry",
+      "lastVerified": "2026-12-04"
+    }
+  ]
+}

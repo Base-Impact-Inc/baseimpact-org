@@ -1,0 +1,158 @@
+import type { Resource } from '../types';
+
+/**
+ * 211 Brevard food-pantry records.
+ *
+ * These four listings came from the 211 Brevard Community Resource Database
+ * (Pantries topic) and are kept in their own file so the source is obvious and
+ * the records can be reviewed or removed together. The full database is now
+ * published through Connect211 for programmatic replication; see
+ * docs/resource-sync.md for the sync pipeline and the access requirements.
+ */
+
+export const IMPORT_211_BREVARD: Resource[] = [
+  {
+    id: 'import-211brevard-001',
+    name: 'Cor Jesu at Saint Teresa of Avila Catholic Church - Food Pantry',
+    category: 'Food Banks',
+    address: '2306 South Hopkins Street, Titusville, FL 32780',
+    lat: 28.617334,
+    lng: -80.644371,
+    phone: '(321) 607-6816',
+    website: 'https://www.saintteresatitusville.org/content/cor-jesu-food-pantry',
+    serviceUrl:
+      'https://search.211brevard.org/search/016d306a-0bdc-5cad-a191-6be9d4e8b2af',
+    sourceUrl:
+      'https://search.211brevard.org/search?query=BD-1800.2000&query_label=Pantries&query_type=taxonomy',
+    description:
+      'Provides a food pantry to individuals and families in need. The listing is maintained by 211 Brevard; call the church office for current distribution days and eligibility.',
+    hoursText: 'Call for hours',
+    schedule: {},
+    tags: ['food', 'pantry', 'emergency', 'titusville', 'church'],
+    partnerType: 'Church',
+    capacityStatus: 'Open & Ready',
+    group: 'food',
+    services: ['Food'],
+    county: 'Brevard',
+    city: 'Titusville',
+    state: 'FL',
+    lastVerified: '2026-11-20',
+    eligibility: 'Open to individuals and families',
+    documents: 'None specified',
+    languages: ['English'],
+    accessibility: 'Call for accessibility info',
+    mobileOnly: false,
+    sourceType: 'third-party',
+    contactMethod: 'Visit',
+    importedSource: '211brevard.org',
+    importDate: '2026-11-26',
+  },
+  {
+    id: 'import-211brevard-002',
+    name: 'Project Response - Food Pantry',
+    category: 'Food Banks',
+    address: '378 Babcock Street, Melbourne, FL 32935',
+    lat: 28.079089,
+    lng: -80.633108,
+    phone: '(321) 724-1177',
+    website: 'https://www.projectresponse.org',
+    serviceUrl:
+      'https://search.211brevard.org/search/09c39428-9895-5270-8d4a-3e077c5eff7a',
+    sourceUrl:
+      'https://search.211brevard.org/search?query=BD-1800.2000&query_label=Pantries&query_type=taxonomy',
+    description:
+      'Food pantry providing food assistance to those in need. The listing is maintained by 211 Brevard; call Project Response for current distribution hours and eligibility.',
+    hoursText: 'Call for hours',
+    schedule: {},
+    tags: ['food', 'pantry', 'emergency', 'melbourne'],
+    partnerType: 'Nonprofit',
+    capacityStatus: 'Open & Ready',
+    group: 'food',
+    services: ['Food'],
+    county: 'Brevard',
+    city: 'Melbourne',
+    state: 'FL',
+    lastVerified: '2026-11-20',
+    eligibility: 'Open to individuals in need',
+    documents: 'None specified',
+    languages: ['English'],
+    accessibility: 'Call for info',
+    mobileOnly: false,
+    sourceType: 'third-party',
+    contactMethod: 'Visit',
+    importedSource: '211brevard.org',
+    importDate: '2026-11-26',
+  },
+  {
+    id: 'import-211brevard-003',
+    name: 'Saint Vincent de Paul Our Lady of Grace Parish - Food Pantry',
+    category: 'Food Banks',
+    address: '300 Malabar Road Southeast, Palm Bay, FL 32907',
+    lat: 28.036063,
+    lng: -80.644329,
+    phone: '(321) 725-6866',
+    website: 'https://ourladyofgracechurch.com/st-vincent-de-paul/',
+    serviceUrl:
+      'https://search.211brevard.org/search/0ba60183-18c4-5189-82c9-9a9f7a52ce36',
+    sourceUrl:
+      'https://search.211brevard.org/search?query=BD-1800.2000&query_label=Pantries&query_type=taxonomy',
+    description:
+      'St. Vincent de Paul Society provides food and, when funds are available, financial aid. This listing is for food assistance only. Call the parish for current pantry hours and requirements.',
+    hoursText: 'Call for hours',
+    schedule: {},
+    tags: ['food', 'pantry', 'emergency', 'palm-bay', 'church'],
+    partnerType: 'Church',
+    capacityStatus: 'Open & Ready',
+    group: 'food',
+    services: ['Food'],
+    county: 'Brevard',
+    city: 'Palm Bay',
+    state: 'FL',
+    lastVerified: '2026-11-20',
+    eligibility: 'Open to individuals and families',
+    documents: 'None specified',
+    languages: ['English'],
+    accessibility: 'Call for accessibility info',
+    mobileOnly: false,
+    sourceType: 'third-party',
+    contactMethod: 'Visit',
+    importedSource: '211brevard.org',
+    importDate: '2026-11-26',
+  },
+  {
+    id: 'import-211brevard-004',
+    name: 'East Coast Christian Center - Food Pantry',
+    category: 'Food Banks',
+    address: '670 North Courtenay Parkway, Merritt Island, FL 32953',
+    lat: 28.268406,
+    lng: -80.653022,
+    phone: '(321) 452-1060 ext. 137',
+    website: 'https://www.myeastcoast.church/ministries/food-pantry',
+    serviceUrl:
+      'https://search.211brevard.org/search/0bfabaca-b6a6-59bd-ae98-5e17b8ba7f18',
+    sourceUrl:
+      'https://search.211brevard.org/search?query=BD-1800.2000&query_label=Pantries&query_type=taxonomy',
+    description:
+      'Food pantry. The listing is maintained by 211 Brevard; call the church office for current distribution days, times, and what to bring.',
+    hoursText: 'Call for hours',
+    schedule: {},
+    tags: ['food', 'pantry', 'emergency', 'merritt-island', 'church'],
+    partnerType: 'Church',
+    capacityStatus: 'Open & Ready',
+    group: 'food',
+    services: ['Food'],
+    county: 'Brevard',
+    city: 'Merritt Island',
+    state: 'FL',
+    lastVerified: '2026-11-20',
+    eligibility: 'Open to all',
+    documents: 'None specified',
+    languages: ['English'],
+    accessibility: 'Call for accessibility info',
+    mobileOnly: false,
+    sourceType: 'third-party',
+    contactMethod: 'Visit',
+    importedSource: '211brevard.org',
+    importDate: '2026-11-26',
+  },
+];

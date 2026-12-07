@@ -15,7 +15,11 @@
     "db:seed": "node scripts/seed-resources.mjs",
     "db:seed:local": "LOCAL=1 node scripts/seed-resources.mjs",
     "db:import-third-party": "node scripts/import-third-party.mjs",
-    "db:import-findhelp": "node scripts/import-third-party.mjs"
+    "db:import-findhelp": "node scripts/import-third-party.mjs",
+		"feed:generate": "node scripts/generate-resource-feed.mjs",
+		"feed:check": "node scripts/check-feed.mjs",
+		"test:resources": "node --test scripts/sync scripts/sources/adapters.test.mjs",
+		"sync:resources": "node scripts/sync-resources.mjs --source baseimpact --out build/resource-sync.json --report build/resource-sync-report.json"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.9",
