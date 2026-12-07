@@ -1,15 +1,17 @@
 # Multi-editor workflow (agents + humans)
 
 This repo is edited by more than one party at a time — Douglas, and automated agents
-(e.g. Lexi). All commits currently land on `main` and carry the same author identity,
-so history alone cannot tell you who changed what. Follow the rules below so edits
+(e.g. Lexi). Most commits land on `main` through feature branches and PRs, but
+history alone cannot tell you who changed what. Follow the rules below so edits
 do not collide and a push never ships a half-finished change.
 
 ## Why this matters here
 
 - `.github/workflows/ci.yml` runs build + axe accessibility + npm audit on every push
   to `main` and on PRs.
-- Cloudflare Pages builds from `main`, so **every push to `main` is a production deploy**.
+- Production is a Cloudflare Worker (`baseimpact-org`) deployed with `npx wrangler deploy`.
+  Pushing to `main` does **not** deploy automatically. Deploy after `npm run build`
+  and the final verification, and record the Worker version in `docs/CHANGE-LOG.md`.
 - Conflict-prone areas: `src/content/**` (posts, events, photos), `src/pages/**`,
   `src/lib/resources/data/*`, `public/_redirects`.
 
@@ -35,9 +37,9 @@ do not collide and a push never ships a half-finished change.
    editors most often clobber each other.
 8. **Label the author in the commit message** so the log stays readable, e.g.
    subject prefix `[lexi]` / `[hermes]`, or a `Co-Authored-By:` trailer.
-9. **One deploy at a time.** Whoever pushes to `main` triggers the Cloudflare build;
-   coordinate timing if a big change is going out, and check the Pages deployment
-   result before handing off.
+9. **One deploy at a time.** Whoever deploys runs `npx wrangler deploy`, records the
+   resulting Worker version, and verifies the live new/updated pages before handing
+   off. Coordinate timing if a big change is going out.
 
 ## Quick checklist (per task)
 
@@ -50,6 +52,8 @@ git commit -m "[editor] <what and why>"
 git fetch origin && git rebase origin/main --autostash
 git push -u origin <editor>/<topic>
 # open PR, squash-merge, delete branch
+# deploy production: npm run build && npx wrangler deploy
+# verify live pages, then update docs/CHANGE-LOG.md with the Worker version
 ```
 
 ## Merge conflicts
