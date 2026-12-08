@@ -653,3 +653,263 @@ export const ITEMS: WishlistItem[] = [
     ctaKind: 'amazon',
   },
 ];
+
+// Additional needs that need sourcing confirmation. These are intentionally not
+// assigned a product URL or price: we do not have a verified model or observed
+// price, and the site does not invent either one. Donors can give funds, or we
+// confirm the exact item before anything is purchased.
+export interface SourcingItem {
+  id: string;
+  category: string;
+  item: string;
+  why: string;
+  qty: number;
+}
+
+export const SOURCING_ITEMS: SourcingItem[] = [
+  {
+    id: 'solar-panels',
+    category: 'Power & light',
+    item: 'Solar panels',
+    why: 'A folding panel can charge a phone, a light, or a small battery bank when a neighbor has no outlet and the grid is down.',
+    qty: 2,
+  },
+  {
+    id: 'battery-banks',
+    category: 'Power & light',
+    item: 'Battery banks',
+    why: 'A charged battery bank keeps a phone alive for benefits appointments, job searches, and emergency contact when power is out.',
+    qty: 6,
+  },
+  {
+    id: 'portable-showers',
+    category: 'Hygiene',
+    item: 'Portable showers',
+    why: 'A portable shower lets a neighbor wash without a fixed shower, and helps them arrive clean for a job interview or clinic visit.',
+    qty: 4,
+  },
+  {
+    id: 'propane-tanks',
+    category: 'Fuel & safety',
+    item: 'Propane tanks',
+    why: 'A 20 lb tank powers a safe portable stove for hot food and hot water; we use it only outdoors or in a ventilated space, never as indoor heating.',
+    qty: 6,
+  },
+  {
+    id: 'propane-showers',
+    category: 'Hygiene',
+    item: 'Propane showers',
+    why: 'A portable propane shower brings hot water to a neighbor who has no shower. We use it only outdoors or in a ventilated space and follow the manufacturer's CO guidance.',
+    qty: 4,
+  },
+  {
+    id: 'regular-bikes',
+    category: 'Bicycles + bike locks (transport)',
+    item: 'Regular adult bikes (plain, 7-speed or similar)',
+    qty: 4,
+  },
+  {
+    id: 'free-phones',
+    category: 'Communications',
+    item: 'Free phones (refurbished smartphone + data plan)',
+    why: 'A free phone with a data plan keeps a neighbor connected for benefits appointments, job searches, and emergency contact; a handset alone is not enough, so we fund a carrier-compatible device plus SIM and service.',
+    qty: 6,
+  },
+  {
+    id: 'tricycles',
+    category: 'Bicycles + bike locks (transport)',
+    item: 'Tricycles (extra units, low step-through)',
+    qty: 3,
+  },
+  {
+    id: 'bike-trailers',
+    category: 'Bicycles + bike locks (transport)',
+    item: 'Bike trailers (child or cargo)',
+    why: 'A bike trailer carries a child or heavy gear behind a bike when a car or cart isn't available, so a neighbor can run errands and carry supplies without a second vehicle.',
+    qty: 2,
+  },
+  {
+    id: 'loppers',
+    category: 'Tools & land care',
+    item: 'Loppers (bypass, 18-in handles)',
+    why: 'Loppers let a volunteer or neighbor clear brush, small limbs, and overgrown edges without a ladder; a bypass blade is gentler on stems than an anvil.',
+    qty: 2,
+  },
+  {
+    id: 'shovels',
+    category: 'Tools & land care',
+    item: 'Round-point shovels (12-in blade)',
+    why: 'A round-point shovel is the basic tool for digging, lifting debris, and small clearing jobs; a flat spade is a better edging tool if a straight edge is needed.',
+    qty: 2,
+  },
+];
+    id: 'solar-panels',
+    category: 'Power & light',
+    item: 'Solar panels',
+    why: 'A folding panel can charge a phone, a light, or a small battery bank when a neighbor has no outlet and the grid is down.',
+    qty: 2,
+  },
+  {
+    id: 'battery-banks',
+    category: 'Power & light',
+    item: 'Battery banks',
+    why: 'A charged battery bank keeps a phone alive for benefits appointments, job searches, and emergency contact when power is out.',
+    qty: 6,
+  },
+  {
+    id: 'portable-showers',
+    category: 'Hygiene',
+    item: 'Portable showers',
+    why: 'A portable shower lets a neighbor wash without a fixed shower, and helps them arrive clean for a job interview or clinic visit.',
+    qty: 4,
+  },
+  {
+    id: 'propane-tanks',
+    category: 'Fuel & safety',
+    item: 'Propane tanks',
+    why: 'A 20 lb tank powers a safe portable stove for hot food and hot water; we use it only outdoors or in a ventilated space, never as indoor heating.',
+    qty: 6,
+  },
+  {
+    id: 'propane-showers',
+    category: 'Hygiene',
+    item: 'Propane showers',
+    why: 'A portable propane shower brings hot water to a neighbor who has no shower. We use it only outdoors or in a ventilated space and follow the manufacturer’s CO guidance.',
+    qty: 4,
+  },
+  {
+    id: 'regular-bikes',
+    category: 'Bicycles + bike locks (transport)',
+    item: 'Regular adult bikes (plain, 7-speed or similar)',
+    qty: 4,
+    why: 'A plain, common-parts adult bike is the budget regular-ride option for someone who needs to get to work, appointments, or errands. It is not a folding bike or tricycle; we will match frame size to the rider.',
+  },
+  {
+    id: 'free-phones',
+    category: 'Communications',
+    item: 'Free phones (refurbished smartphone + data plan)',
+    qty: 6,
+    why: 'A free phone with a data plan keeps a neighbor connected for benefits appointments, job searches, and emergency contact; a handset alone is not enough, so we fund a carrier-compatible device plus SIM and service.',
+  },
+  {
+    id: 'tricycles',
+    category: 'Bicycles + bike locks (transport)',
+    item: 'Tricycles (extra units, low step-through)',
+    qty: 3,
+    why: 'Extra tricycles give riders with balance or mobility limits a stable, low-step-through way to reach work, appointments, or errands; sizes and fit are confirmed before purchase.',
+  },
+  {
+    id: 'bike-trailers',
+    category: 'Bicycles + bike locks (transport)',
+    item: 'Bike trailers (child or cargo)',
+    qty: 2,
+    why: 'A bike trailer carries a child or heavy gear behind a bike when a car or cart isn’t available, so a neighbor can run errands and carry supplies without a second vehicle.',
+  },
+  {
+    id: 'loppers',
+    category: 'Tools & land care',
+    item: 'Loppers (bypass, 18-in handles)',
+    why: 'Loppers let a volunteer or neighbor clear brush, small limbs, and overgrown edges without a ladder; a bypass blade is gentler on stems than an anvil.',
+    qty: 2,
+  },
+  {
+    id: 'shovels',
+    category: 'Tools & land care',
+    item: 'Round-point shovels (12-in blade)',
+    why: 'A round-point shovel is the basic tool for digging, lifting debris, and small clearing jobs; a flat spade is a better edging tool if a straight edge is needed.',
+    qty: 2,
+  },
+];
+
+// Additional needs that need sourcing confirmation. These are intentionally not
+// assigned a product URL or price: we do not have a verified model or observed
+// price, and the site does not invent either one. Donors can give funds, or we
+// confirm the exact item before anything is purchased.
+export interface SourcingItem {
+  id: string;
+  category: string;
+  item: string;
+  why: string;
+  qty: number;
+}
+
+export const SOURCING_ITEMS: SourcingItem[] = [
+  {
+    id: 'solar-panels',
+    category: 'Power & light',
+    item: 'Solar panels',
+    why: 'A folding panel can charge a phone, a light, or a small battery bank when a neighbor has no outlet and the grid is down.',
+    qty: 2,
+  },
+  {
+    id: 'battery-banks',
+    category: 'Power & light',
+    item: 'Battery banks',
+    why: 'A charged battery bank keeps a phone alive for benefits appointments, job searches, and emergency contact when power is out.',
+    qty: 6,
+  },
+  {
+    id: 'portable-showers',
+    category: 'Hygiene',
+    item: 'Portable showers',
+    why: 'A portable shower lets a neighbor wash without a fixed shower, and helps them arrive clean for a job interview or clinic visit.',
+    qty: 4,
+  },
+  {
+    id: 'propane-tanks',
+    category: 'Fuel & safety',
+    item: 'Propane tanks',
+    why: 'A 20 lb tank powers a safe portable stove for hot food and hot water; we use it only outdoors or in a ventilated space, never as indoor heating.',
+    qty: 6,
+  },
+  {
+    id: 'propane-showers',
+    category: 'Hygiene',
+    item: 'Propane showers',
+    why: 'A portable propane shower brings hot water to a neighbor who has no shower. We use it only outdoors or in a ventilated space and follow the manufacturer’s CO guidance.',
+    qty: 4,
+  },
+  {
+    id: 'regular-bikes',
+    category: 'Bicycles + bike locks (transport)',
+    item: 'Regular adult bikes (plain, 7-speed or similar)',
+    qty: 4,
+    why: 'A plain, common-parts adult bike is the budget regular-ride option for someone who needs to get to work, appointments, or errands. It is not a folding bike or tricycle; we will match frame size to the rider.',
+  },
+  {
+    id: 'free-phones',
+    category: 'Communications',
+    item: 'Free phones (refurbished smartphone + data plan)',
+    qty: 6,
+    why: 'A free phone with a data plan keeps a neighbor connected for benefits appointments, job searches, and emergency contact; a handset alone is not enough, so we fund a carrier-compatible device plus SIM and service.',
+  },
+  {
+    id: 'tricycles',
+    category: 'Bicycles + bike locks (transport)',
+    item: 'Tricycles (extra units, low step-through)',
+    qty: 3,
+    why: 'Extra tricycles give riders with balance or mobility limits a stable, low-step-through way to reach work, appointments, or errands; sizes and fit are confirmed before purchase.',
+  },
+  {
+    id: 'bike-trailers',
+    category: 'Bicycles + bike locks (transport)',
+    item: 'Bike trailers (child or cargo)',
+    qty: 2,
+    why: 'A bike trailer carries a child or heavy gear behind a bike when a car or cart isn’t available, so a neighbor can run errands and carry supplies without a second vehicle.',
+  },
+  {
+    id: 'loppers',
+    category: 'Tools & land care',
+    item: 'Loppers (bypass, 18-in handles)',
+    why: 'Loppers let a volunteer or neighbor clear brush, small limbs, and overgrown edges without a ladder; a bypass blade is gentler on stems than an anvil.',
+    qty: 2,
+  },
+  {
+    id: 'shovels',
+    category: 'Tools & land care',
+    item: 'Round-point shovels (12-in blade)',
+    why: 'A round-point shovel is the basic tool for digging, lifting debris, and small clearing jobs; a flat spade is a better edging tool if a straight edge is needed.',
+    qty: 2,
+  },
+];
+>>>>>>> 7b3ae0b (Add 211 Brevard resources and resource feed sync)
