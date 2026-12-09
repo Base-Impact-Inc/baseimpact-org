@@ -12,12 +12,16 @@
  * platform is being set up but is not live yet, it stays out of this array and goes in
  * PENDING below, which renders as plain text with no link.
  *
- * Handle standard: baseimpactorg. Verified 2026-10-01:
+ * Handle standard: baseimpactorg (no underscore). Verified 2026-10-01:
  *   - x.com/baseimpactorg        taken by us
  *   - x.com/baseimpact           TAKEN by ImpactBase, a pre-seed incubator
  *   - instagram.com/baseimpact   TAKEN by baseimpact (UK sports science)
- *   - instagram.com/baseimpactorg  free
- *   so the longer handle is the one that is ours on every platform.
+ *   - instagram.com/baseimpactorg  FREE (not claimed)
+ *   - instagram.com/base_impact_org  CLAIMED by us (with underscore)
+ *   - facebook.com/baseimpactorg  CLAIMED by us
+ *   - linkedin.com/company/base-impact  CLAIMED by us
+ * So the standard handle "baseimpactorg" is ours on X and Facebook; Instagram uses
+ * the underscore variant because the plain handle was free but not claimed.
  */
 
 export type Social = {
@@ -61,6 +65,13 @@ export const SOCIALS: Social[] = [
     url: 'https://www.instagram.com/base_impact_org/',
     blurb: 'Photos from the field, event coverage, and community highlights.',
     icon: 'instagram',
+  },
+  {
+    name: 'LinkedIn',
+    handle: '@base-impact',
+    url: 'https://www.linkedin.com/company/base-impact',
+    blurb: 'Organizational updates and partnership announcements.',
+    icon: 'linkedin',
   },
 ];
 
