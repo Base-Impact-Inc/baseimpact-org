@@ -31,21 +31,59 @@ if (!fs.existsSync(esbuild)) {
 
 execFileSync(
   esbuild,
-  [entry, '--bundle', '--platform=node', '--format=cjs', `--outfile=${bundle}`, '--log-level=error'],
-  { stdio: 'inherit' },
+  [
+    entry,
+    '--bundle',
+    '--platform=node',
+    '--format=cjs',
+    `--outfile=${bundle}`,
+    '--log-level=error',
+  ],
+  { stdio: 'inherit' }
 );
 
 const { ALL_RESOURCES } = require(bundle);
 
 const COLUMNS = [
-  'id', 'name', 'category', 'address', 'lat', 'lng', 'phone', 'website',
-  'service_url', 'source_url', 'description', 'hours_text', 'schedule', 'tags',
-  'partner_type', 'capacity_status', 'help_group', 'services', 'county',
-  'last_verified', 'mobile_only', 'eligibility', 'documents', 'languages',
-  'accessibility', 'cost', 'coverage_area', 'provider', 'source_type',
-  'contact_method', 'age_groups', 'disability_supported', 'income_eligibility',
-  'insurance_accepted', 'immigration_status', 'mental_health_support',
-  'notes', 'imported_source', 'import_date',
+  'id',
+  'name',
+  'category',
+  'address',
+  'lat',
+  'lng',
+  'phone',
+  'website',
+  'service_url',
+  'source_url',
+  'description',
+  'hours_text',
+  'schedule',
+  'tags',
+  'partner_type',
+  'capacity_status',
+  'help_group',
+  'services',
+  'county',
+  'last_verified',
+  'mobile_only',
+  'eligibility',
+  'documents',
+  'languages',
+  'accessibility',
+  'cost',
+  'coverage_area',
+  'provider',
+  'source_type',
+  'contact_method',
+  'age_groups',
+  'disability_supported',
+  'income_eligibility',
+  'insurance_accepted',
+  'immigration_status',
+  'mental_health_support',
+  'notes',
+  'imported_source',
+  'import_date',
 ];
 
 function sqlLiteral(value) {
@@ -105,9 +143,9 @@ for (let i = 0; i < ALL_RESOURCES.length; i += BATCH) {
   const batch = ALL_RESOURCES.slice(i, i + BATCH);
   const values = batch.map(rowToValues).map((cols) => `(${cols.map(sqlLiteral).join(', ')})`);
   lines.push(
-    `INSERT OR REPLACE INTO resources (${COLUMNS.join(', ')}) VALUES\n${values.join(',\n')};`,
+    `INSERT OR REPLACE INTO resources (${COLUMNS.join(', ')}) VALUES\n${values.join(',\n')};`
   );
-  }
+}
 
 const sqlPath = path.join(root, 'scripts', 'resources.seed.sql');
 fs.writeFileSync(sqlPath, lines.join('\n') + '\n');
@@ -121,9 +159,14 @@ if (process.env.LOCAL === '1') {
 }
 
 try {
-  const output = execFileSync(wrangler, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
+  const output = execFileSync(wrangler, args, {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'inherit'],
+  });
   const meta = output.match(/"rows_written":\s*(\d+)/);
-  console.log(`Seeded D1 (${process.env.LOCAL === '1' ? 'local' : 'remote'}). Rows written: ${meta ? meta[1] : 'unknown'}`);
+  console.log(
+    `Seeded D1 (${process.env.LOCAL === '1' ? 'local' : 'remote'}). Rows written: ${meta ? meta[1] : 'unknown'}`
+  );
 } catch (error) {
   console.error('Seed failed. Run `npx wrangler login` first, or try LOCAL=1.');
   process.exitCode = 1;

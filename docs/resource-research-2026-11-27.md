@@ -10,12 +10,12 @@
 
 ## The HFUW example
 
-| Question | Finding |
-|---|---|
-| Was the HFUW listing under gas? | Yes, but it was the **Ryan White HIV/AIDS** listing (`cand-expand-014`), mis-bucketed by the importer. It is now **Health**, with the blocked findhelp `serviceUrl` replaced by `https://centralfloridahivpc.com/get-help/`. |
-| Does HFUW offer gas help? | Only partially: the online application portal also lists **Lake Apopka Natural Gas District**. The published page is mainly emergency **electric utility** assistance. |
-| What does it include? | OUC Project CARE up to **$500** once per 12 months; Duke Energy up to **twice/year**; Winter Park **$650/12 months**; Winter Garden **$650/12 months**. Rent, mortgage and other utility help go through **211 referral**, not a guaranteed payment. |
-| Key caveat | Funds are limited and only a limited number of applications are accepted each week. |
+| Question                        | Finding                                                                                                                                                                                                                                              |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Was the HFUW listing under gas? | Yes, but it was the **Ryan White HIV/AIDS** listing (`cand-expand-014`), mis-bucketed by the importer. It is now **Health**, with the blocked findhelp `serviceUrl` replaced by `https://centralfloridahivpc.com/get-help/`.                         |
+| Does HFUW offer gas help?       | Only partially: the online application portal also lists **Lake Apopka Natural Gas District**. The published page is mainly emergency **electric utility** assistance.                                                                               |
+| What does it include?           | OUC Project CARE up to **$500** once per 12 months; Duke Energy up to **twice/year**; Winter Park **$650/12 months**; Winter Garden **$650/12 months**. Rent, mortgage and other utility help go through **211 referral**, not a guaranteed payment. |
+| Key caveat                      | Funds are limited and only a limited number of applications are accepted each week.                                                                                                                                                                  |
 
 The full note is on the card and in the database; primary source: https://www.hfuw.org/get-help/financial-assistance/
 

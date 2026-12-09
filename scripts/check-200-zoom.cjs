@@ -1,7 +1,17 @@
 const { chromium } = require('playwright');
 const BASE = process.env.BASE_URL || 'https://baseimpact.org';
-const DEFAULT_PAGES = ['/', '/directory', '/contact', '/donate', '/privacy', '/terms', '/accessibility'];
-const PAGES = process.env.ROUTES_FILE ? JSON.parse(require('fs').readFileSync(process.env.ROUTES_FILE, 'utf8')) : DEFAULT_PAGES;
+const DEFAULT_PAGES = [
+  '/',
+  '/directory',
+  '/contact',
+  '/donate',
+  '/privacy',
+  '/terms',
+  '/accessibility',
+];
+const PAGES = process.env.ROUTES_FILE
+  ? JSON.parse(require('fs').readFileSync(process.env.ROUTES_FILE, 'utf8'))
+  : DEFAULT_PAGES;
 
 (async () => {
   const browser = await chromium.launch({ headless: true });
@@ -16,10 +26,14 @@ const PAGES = process.env.ROUTES_FILE ? JSON.parse(require('fs').readFileSync(pr
       const overflow = sw > cw + 1;
       const offenders = [];
       if (overflow) {
-        document.querySelectorAll('*').forEach(el => {
+        document.querySelectorAll('*').forEach((el) => {
           const rect = el.getBoundingClientRect();
           if (rect.right > cw + 2 && rect.width > 0) {
-            offenders.push({ tag: el.tagName, cls: String(el.className).slice(0, 80), right: Math.round(rect.right) });
+            offenders.push({
+              tag: el.tagName,
+              cls: String(el.className).slice(0, 80),
+              right: Math.round(rect.right),
+            });
           }
         });
       }

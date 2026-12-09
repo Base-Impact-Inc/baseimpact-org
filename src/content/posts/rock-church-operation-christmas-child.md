@@ -1,10 +1,10 @@
 ---
-title: "Shoeboxes at Rock Church: Packing Hope for Children Overseas"
-description: "How Titusville volunteers packed Operation Christmas Child shoeboxes at Rock Church — and how a simple box becomes practical hope for children in more than 100 countries."
+title: 'Shoeboxes at Rock Church: Packing Hope for Children Overseas'
+description: 'How Titusville volunteers packed Operation Christmas Child shoeboxes at Rock Church — and how a simple box becomes practical hope for children in more than 100 countries.'
 date: 2026-11-16
 image: /assets/rock-church-operation-christmas-child-packing-2026-11-16.jpg
-categories: ["Impact Stories"]
-tags: ["Operation Christmas Child", "Rock Church", "Titusville", "shoebox", "volunteers"]
+categories: ['Impact Stories']
+tags: ['Operation Christmas Child', 'Rock Church', 'Titusville', 'shoebox', 'volunteers']
 featured: false
 draft: false
 ---

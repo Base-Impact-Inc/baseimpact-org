@@ -1,10 +1,10 @@
 ---
-title: "The Grove Church Food Drive: Neighbors Feeding Neighbors in Titusville"
-description: "A community food drive at The Grove Church in Titusville — part of a long tradition of local churches feeding neighbors in need."
+title: 'The Grove Church Food Drive: Neighbors Feeding Neighbors in Titusville'
+description: 'A community food drive at The Grove Church in Titusville — part of a long tradition of local churches feeding neighbors in need.'
 date: 2026-11-16
 image: /assets/grove-church-food-drive-titusville-2026-11-16.jpg
-categories: ["Community News"]
-tags: ["The Grove Church", "Titusville", "food drive", "hunger", "volunteers"]
+categories: ['Community News']
+tags: ['The Grove Church', 'Titusville', 'food drive', 'hunger', 'volunteers']
 featured: false
 draft: false
 ---

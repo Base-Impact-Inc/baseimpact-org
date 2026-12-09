@@ -1,10 +1,10 @@
 ---
-title: "Building Storage Racking for a Nonprofit Warehouse"
-description: "Base Impact volunteers helped build storage racking in a nonprofit warehouse — creating organized space for donated goods, supplies, and community resources."
+title: 'Building Storage Racking for a Nonprofit Warehouse'
+description: 'Base Impact volunteers helped build storage racking in a nonprofit warehouse — creating organized space for donated goods, supplies, and community resources.'
 date: 2026-09-17
 image: /assets/lifepointe-warehouse-shelves.jpg
-categories: ["Impact Stories"]
-tags: ["warehouse", "storage", "nonprofit", "volunteers", "infrastructure"]
+categories: ['Impact Stories']
+tags: ['warehouse', 'storage', 'nonprofit', 'volunteers', 'infrastructure']
 featured: false
 draft: false
 ---
@@ -25,6 +25,7 @@ A local nonprofit needed better storage organization. Donated items, supplies, a
 ## The impact
 
 With proper storage racking in place, the nonprofit can now:
+
 - **Store more** — Vertical storage dramatically increases capacity
 - **Find things faster** — Organized shelves mean less time searching
 - **Protect donations** — Items stay clean, dry, and accessible

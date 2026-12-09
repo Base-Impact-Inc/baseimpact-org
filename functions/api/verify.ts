@@ -52,7 +52,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
   const { request, env } = context;
 
   try {
-    const body = await request.json() as {
+    const body = (await request.json()) as {
       resource_id?: string;
       vote?: string;
       turnstile_token?: string;
@@ -84,7 +84,10 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
 
     // Turnstile verification — required when the secret is configured.
     if (env.TURNSTILE_SECRET) {
-      if (!turnstileToken || !(await verifyTurnstile(turnstileToken, env.TURNSTILE_SECRET, clientIp))) {
+      if (
+        !turnstileToken ||
+        !(await verifyTurnstile(turnstileToken, env.TURNSTILE_SECRET, clientIp))
+      ) {
         return new Response(JSON.stringify({ error: 'Verification failed' }), {
           status: 403,
           headers: { 'Content-Type': 'application/json' },
@@ -113,7 +116,9 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
 
     // Get counts
     const result = await env.baseimpact_verify
-      .prepare('SELECT vote, COUNT(*) as count FROM verifications WHERE resource_id = ? GROUP BY vote')
+      .prepare(
+        'SELECT vote, COUNT(*) as count FROM verifications WHERE resource_id = ? GROUP BY vote'
+      )
       .bind(resourceId)
       .all();
 
@@ -146,7 +151,9 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
   }
 
   const result = await env.baseimpact_verify
-    .prepare('SELECT vote, COUNT(*) as count FROM verifications WHERE resource_id = ? GROUP BY vote')
+    .prepare(
+      'SELECT vote, COUNT(*) as count FROM verifications WHERE resource_id = ? GROUP BY vote'
+    )
     .bind(resourceId)
     .all();
 

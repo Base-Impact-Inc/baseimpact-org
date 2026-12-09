@@ -4,8 +4,8 @@ description: "Matthew Willem of DeBary, FL was diagnosed with Crohn's disease af
 date: 2026-10-28
 image: /assets/crohns-family-beacon.jpg
 imageFit: contain
-categories: ["Impact Stories"]
-tags: ["Crohn's disease", "medical", "community support", "family", "DeBary", "GoFundMe"]
+categories: ['Impact Stories']
+tags: ["Crohn's disease", 'medical', 'community support', 'family', 'DeBary', 'GoFundMe']
 featured: true
 draft: false
 ---
@@ -14,7 +14,7 @@ Base Impact is proud to be part of the community response supporting the Willem 
 
 ![The Willem family, photographed for the West Volusia Beacon article about Matthew's Crohn's disease diagnosis](https://www.beacononlinenews.com/wp-content/uploads/2026/10/A01-crohns-disease-e1793125644318.jpg)
 
-*Photo: West Volusia Beacon. The full image is shown here so every family member remains visible.*
+_Photo: West Volusia Beacon. The full image is shown here so every family member remains visible._
 
 ## The story
 

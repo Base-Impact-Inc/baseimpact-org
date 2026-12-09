@@ -5,31 +5,37 @@ Thank you for your interest in contributing to Base Impact! We're building open-
 ## Ways to Contribute
 
 ### 🐛 Report Bugs
+
 - Use the [bug report template](.github/ISSUE_TEMPLATE/bug_report.md)
 - Include steps to reproduce, expected vs actual behavior, screenshots
 - Tag with `bug` label
 
 ### ✨ Suggest Features
+
 - Use the [feature request template](.github/ISSUE_TEMPLATE/feature_request.md)
 - Explain the problem it solves and who benefits
 - Tag with `enhancement` label
 
 ### 📍 Update Resource Data
+
 - Use the [resource update template](.github/ISSUE_TEMPLATE/resource_update.md)
 - Add new resources or fix incorrect info for Brevard/Volusia/Orange counties
 - Tag with `data-update` label
 
 ### 🤝 Partner Onboarding
+
 - Use the [partner onboarding template](.github/ISSUE_TEMPLATE/partner_onboarding.md)
 - For new nonprofit partners wanting to join the directory
 - Tag with `partner` label
 
 ### 🌐 Translations
+
 - Use the [translation request template](.github/ISSUE_TEMPLATE/translation_request.md)
 - Priority: Spanish (complete), Haitian Creole, Portuguese
 - Tag with `translation` label
 
 ### 💻 Code Contributions
+
 1. Fork the repository
 2. Create a feature branch (`git checkout -b feature/amazing-feature`)
 3. Make your changes
@@ -85,6 +91,7 @@ The directory covers Brevard, Volusia, and Orange counties in Florida. Resources
 Each resource has: name, address, lat/lng, tags, description, hours, phone, website, service URL, source URL, group/category.
 
 To add a resource:
+
 1. Add to appropriate county file
 2. Run `npm run build` to verify
 3. Submit PR with `data-update` label

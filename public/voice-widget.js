@@ -32,7 +32,7 @@
     '#bi-ai-opts{display:flex;gap:1rem;padding:0 .75rem .65rem;font-size:.78rem;color:#cbd8d0}',
     '#bi-ai-opts label{display:flex;align-items:center;gap:.3rem;cursor:pointer}',
     '.bi-toast{position:fixed;bottom:5.6rem;right:1.5rem;z-index:9999;padding:.75rem 1rem;background:#183326;color:#f5f5f0;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.35);font:13px/1.4 system-ui,sans-serif;animation:slideUp .3s ease}',
-    '@keyframes slideUp{from{transform:translateY(1rem);opacity:0}to{transform:translateY(0);opacity:1}}'
+    '@keyframes slideUp{from{transform:translateY(1rem);opacity:0}to{transform:translateY(0);opacity:1}}',
   ].join('');
   document.head.appendChild(css);
 
@@ -50,11 +50,13 @@
     '<div id="bi-ai-head"><span>Ask Base Impact AI</span><button type="button" aria-label="Close">×</button></div>' +
     '<div id="bi-ai-urgent">Need urgent help? <a href="tel:211">Call 211 — free, 24/7</a></div>' +
     '<div id="bi-ai-log"><div class="bi-msg bot">Hi! I can answer questions about food and shelter help, devices, internet, job and computer skills, our nonprofits support, and donating. Ask me anything, or use the 211 link for urgent needs.</div></div>' +
-    '<div id="bi-ai-opts"><label><input type="checkbox" id="bi-ai-voice"' + (TTS ? ' checked' : '') + '> Speak replies</label></div>' +
+    '<div id="bi-ai-opts"><label><input type="checkbox" id="bi-ai-voice"' +
+    (TTS ? ' checked' : '') +
+    '> Speak replies</label></div>' +
     '<form id="bi-ai-form">' +
-      (SR ? '<button type="button" id="bi-ai-mic" title="Speak your question">🎤</button>' : '') +
-      '<input id="bi-ai-input" autocomplete="off" placeholder="Type your question…" aria-label="Your question">' +
-      '<button type="submit">Send</button>' +
+    (SR ? '<button type="button" id="bi-ai-mic" title="Speak your question">🎤</button>' : '') +
+    '<input id="bi-ai-input" autocomplete="off" placeholder="Type your question…" aria-label="Your question">' +
+    '<button type="submit">Send</button>' +
     '</form>';
 
   document.body.appendChild(launch);
@@ -88,7 +90,9 @@
     t.className = 'bi-toast' + (type ? ' ' + type : '');
     t.textContent = msg;
     document.body.appendChild(t);
-    setTimeout(function () { t.remove(); }, 4000);
+    setTimeout(function () {
+      t.remove();
+    }, 4000);
   }
   function ask(text) {
     text = (text || '').trim();
@@ -99,14 +103,21 @@
     fetch(ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ question: text })
-    }).then(function (r) { return r.json(); }).then(function (d) {
-      pending.innerHTML = 'Sorry, I could not answer that. Please call <a href="tel:+1-321-323-0999">(321) 323-0999</a>.';
-      log.scrollTop = log.scrollHeight;
-      speak(pending.textContent);
-    }).catch(function () {
-      pending.innerHTML = 'I could not reach the helper just now. Please call <a href="tel:+1-321-323-0999">(321) 323-0999</a>, or dial <a href="tel:211">211</a> for urgent help.';
-    });
+      body: JSON.stringify({ question: text }),
+    })
+      .then(function (r) {
+        return r.json();
+      })
+      .then(function (d) {
+        pending.innerHTML =
+          'Sorry, I could not answer that. Please call <a href="tel:+1-321-323-0999">(321) 323-0999</a>.';
+        log.scrollTop = log.scrollHeight;
+        speak(pending.textContent);
+      })
+      .catch(function () {
+        pending.innerHTML =
+          'I could not reach the helper just now. Please call <a href="tel:+1-321-323-0999">(321) 323-0999</a>, or dial <a href="tel:211">211</a> for urgent help.';
+      });
   }
 
   launch.addEventListener('click', function () {
@@ -120,7 +131,10 @@
     launch.setAttribute('aria-expanded', 'false');
     if (TTS) window.speechSynthesis.cancel();
   });
-  form.addEventListener('submit', function (e) { e.preventDefault(); ask(input.value); });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    ask(input.value);
+  });
 
   if (SR) {
     var rec = new SR();
@@ -145,7 +159,9 @@
       }
       mic.classList.add('error');
       showToast(msg, 'error');
-      setTimeout(function () { mic.classList.remove('error'); }, 3000);
+      setTimeout(function () {
+        mic.classList.remove('error');
+      }, 3000);
     };
     rec.onend = function () {
       mic.textContent = '🎤';

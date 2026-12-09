@@ -1,14 +1,21 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 
-const BASE = process.env.BASE_URL || "https://baseimpact.org";
+const BASE = process.env.BASE_URL || 'https://baseimpact.org';
 const DEFAULT_ROUTES = [
-  "/", "/directory", "/programs/resource-guide",
-  "/blog/lifepointe-scam-awareness", "/blog/navy-build-parts-outreach",
-  "/contact", "/donate", "/privacy", "/terms", "/accessibility",
+  '/',
+  '/directory',
+  '/programs/resource-guide',
+  '/blog/lifepointe-scam-awareness',
+  '/blog/navy-build-parts-outreach',
+  '/contact',
+  '/donate',
+  '/privacy',
+  '/terms',
+  '/accessibility',
 ];
 const ROUTES = process.env.ROUTES_FILE
-  ? JSON.parse(fs.readFileSync(process.env.ROUTES_FILE, "utf8"))
+  ? JSON.parse(fs.readFileSync(process.env.ROUTES_FILE, 'utf8'))
   : DEFAULT_ROUTES;
 const PAGES = ROUTES.map((r) => BASE + r);
 
@@ -25,25 +32,44 @@ async function audit() {
     try {
       const resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
       await page.waitForTimeout(2500);
-      await page.addScriptTag({ url: 'https://cdnjs.cloudflare.com/ajax/libs/axe-core/4.8.4/axe.min.js' });
+      await page.addScriptTag({
+        url: 'https://cdnjs.cloudflare.com/ajax/libs/axe-core/4.8.4/axe.min.js',
+      });
 
       const results = await page.evaluate(() => {
         return new Promise((resolve) => {
-          axe.run(document, {
-            runOnly: { type: 'tag', values: ['wcag2aaa', 'wcag21aaa', 'best-practice'] },
-            resultTypes: ['violations', 'incomplete', 'passes']
-          }, (err, results) => resolve(results));
+          axe.run(
+            document,
+            {
+              runOnly: { type: 'tag', values: ['wcag2aaa', 'wcag21aaa', 'best-practice'] },
+              resultTypes: ['violations', 'incomplete', 'passes'],
+            },
+            (err, results) => resolve(results)
+          );
         });
       });
 
-      const docInfo = await page.evaluate(() => ({ title: document.title, h1: document.querySelectorAll('h1').length, main: document.querySelectorAll('main').length }));
-      allResults.push({ url, finalUrl: page.url(), httpStatus: resp && resp.status(), doc: docInfo, results, error: null });
-      
+      const docInfo = await page.evaluate(() => ({
+        title: document.title,
+        h1: document.querySelectorAll('h1').length,
+        main: document.querySelectorAll('main').length,
+      }));
+      allResults.push({
+        url,
+        finalUrl: page.url(),
+        httpStatus: resp && resp.status(),
+        doc: docInfo,
+        results,
+        error: null,
+      });
+
       const v = results.violations;
       const inc = results.incomplete;
       console.log(`  Violations: ${v.length}, Incomplete: ${inc.length}`);
       for (const viol of v) {
-        console.log(`    [${viol.impact.toUpperCase()}] ${viol.id}: ${viol.description.substring(0, 100)}...`);
+        console.log(
+          `    [${viol.impact.toUpperCase()}] ${viol.id}: ${viol.description.substring(0, 100)}...`
+        );
         for (const node of viol.nodes.slice(0, 2)) {
           console.log(`      Target: ${node.target}`);
         }

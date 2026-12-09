@@ -1,10 +1,10 @@
 ---
-title: "Welcome to Base Impact"
-description: "Introducing Base Impact Inc. — a nonprofit bringing technology help to communities."
+title: 'Welcome to Base Impact'
+description: 'Introducing Base Impact Inc. — a nonprofit bringing technology help to communities.'
 date: 2026-11-02
 image: /assets/brevard-homeless-coc-meeting.jpg
-categories: ["Community News"]
-tags: ["announcement", "nonprofit"]
+categories: ['Community News']
+tags: ['announcement', 'nonprofit']
 featured: true
 draft: false
 ---

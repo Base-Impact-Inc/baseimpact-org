@@ -24,7 +24,9 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     }
 
     await env.baseimpact_verify
-      .prepare('INSERT INTO device_requests (name, contact, need, situation, no_id) VALUES (?, ?, ?, ?, ?)')
+      .prepare(
+        'INSERT INTO device_requests (name, contact, need, situation, no_id) VALUES (?, ?, ?, ?, ?)'
+      )
       .bind(name, contact || null, need, situation || null, noId)
       .run();
 

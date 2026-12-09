@@ -1,7 +1,9 @@
 ## Description
+
 Brief summary of changes and why they're needed.
 
 ## Type
+
 - [ ] Bug fix
 - [ ] New feature
 - [ ] Documentation
@@ -12,6 +14,7 @@ Brief summary of changes and why they're needed.
 - [ ] Accessibility
 
 ## Testing
+
 - [ ] Manual testing (describe)
 - [ ] Unit tests
 - [ ] Integration tests
@@ -20,14 +23,17 @@ Brief summary of changes and why they're needed.
 - [ ] Spanish locale verified (if user-facing strings changed)
 
 ## Screenshots (if UI changes)
+
 | Before | After |
-|--------|-------|
+| ------ | ----- |
 |        |       |
 
 ## Related Issue
+
 Fixes #
 
 ## Checklist
+
 - [ ] `npm run astro check` passes
 - [ ] `npm run build` passes
 - [ ] No contrast regressions (WCAG AA: 4.5:1 normal, 3:1 large)

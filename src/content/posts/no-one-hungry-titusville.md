@@ -1,10 +1,10 @@
 ---
-title: "No One Hungry: Reducing Hunger, Giving Hope in Titusville"
-description: "The story of a Titusville food pantry ministry that has served thousands of families — and how neighbors in North Brevard can get involved."
+title: 'No One Hungry: Reducing Hunger, Giving Hope in Titusville'
+description: 'The story of a Titusville food pantry ministry that has served thousands of families — and how neighbors in North Brevard can get involved.'
 date: 2026-11-16
 image: /assets/no-one-hungry-food-pantry-titusville-2026-11-16.jpg
-categories: ["Community News"]
-tags: ["No One Hungry", "Titusville", "food pantry", "hunger", "North Brevard", "seniors"]
+categories: ['Community News']
+tags: ['No One Hungry', 'Titusville', 'food pantry', 'hunger', 'North Brevard', 'seniors']
 featured: false
 draft: false
 ---

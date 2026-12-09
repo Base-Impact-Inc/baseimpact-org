@@ -1,0 +1,14 @@
+# Ignore generated/external files that shouldn't be formatted
+.agents/
+.github/
+worker-configuration.d.ts
+wrangler.jsonc
+scroll-demo.html
+*.lock
+package-lock.json
+pnpm-lock.yaml
+dist/
+.wrangler/
+node_modules/
+.tmp-*.mjs
+.tmp-*.cjs

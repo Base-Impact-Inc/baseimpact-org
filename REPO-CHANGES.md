@@ -3,6 +3,7 @@
 ## 🎯 Priority 1: Fix Critical Bugs (Blocks Core Features)
 
 ### 1.1 Directory Page 500 Error in Dev (Astro v6 Runtime)
+
 **File:** `src/pages/directory.astro` (lines 22-28)
 **Issue:** `Astro.locals.runtime.env` removed in Astro v6
 **Fix:** Use Cloudflare Workers native `env` import
@@ -23,18 +24,25 @@ if (d1 && typeof d1.prepare === 'function') {
 ```
 
 ### 1.2 Contrast Bugs (WCAG AA Failures — 1.0:1)
+
 **Files:** `/donate`, `/programs`, `/technology-access` pages
 **Issue:** Text color `#133621` on background `#133621` = invisible
 **Fix:** Audit all text/background combinations in `src/styles/global.css`
 
 ```css
 /* In global.css — find and fix: */
-.text-body { color: var(--color-body); }  /* Ensure --color-body ≠ --color-page */
+.text-body {
+  color: var(--color-body);
+} /* Ensure --color-body ≠ --color-page */
 /* Add explicit contrast-safe utilities: */
-.contrast-safe { color: var(--color-body); background: var(--color-page); }
+.contrast-safe {
+  color: var(--color-body);
+  background: var(--color-page);
+}
 ```
 
 ### 1.3 Missing Pages
+
 - **Create:** `src/pages/search.astro` — Search results page for directory
 - **Create:** `src/pages/404.astro` — Custom not-found page
 
@@ -43,7 +51,9 @@ if (d1 && typeof d1.prepare === 'function') {
 ## 🎯 Priority 2: OSS Funding Readiness (Required for Applications)
 
 ### 2.1 License & Contribution Files (Root)
+
 **Create/Verify:**
+
 ```bash
 # MIT License (already in repo? verify)
 LICENSE.md
@@ -62,15 +72,18 @@ SECURITY.md
 ```
 
 **`.github/FUNDING.yml`:**
+
 ```yaml
 # GitHub Sponsors / Open Collective
 open_collective: baseimpact
 github: [YOUR-USERNAME]
-custom: ["https://opencollective.com/baseimpact", "https://baseimpact.org/donate"]
+custom: ['https://opencollective.com/baseimpact', 'https://baseimpact.org/donate']
 ```
 
 ### 2.2 Repository Metadata
+
 **Update `package.json`:**
+
 ```json
 {
   "name": "baseimpact-org",
@@ -99,6 +112,7 @@ custom: ["https://opencollective.com/baseimpact", "https://baseimpact.org/donate
 ```
 
 ### 2.3 GitHub Repository Settings (Manual)
+
 - [ ] **Description:** "Open-source crisis resource directory & nonprofit tech platform for Brevard/Volusia/Orange counties, FL"
 - [ ] **Website:** `https://baseimpact.org`
 - [ ] **Topics:** `nonprofit`, `crisis-resources`, `resource-directory`, `community-tech`, `digital-inclusion`, `astro`, `cloudflare-workers`, `florida`, `brevard-county`
@@ -108,6 +122,7 @@ custom: ["https://opencollective.com/baseimpact", "https://baseimpact.org/donate
 - [ ] **Social Preview Image:** Upload `public/og-image.png` (1200x630)
 
 ### 2.4 Issue Templates (`.github/ISSUE_TEMPLATE/`)
+
 ```
 bug_report.md
 feature_request.md
@@ -117,13 +132,20 @@ translation_request.md   # For multilingual needs
 ```
 
 ### 2.5 PR Template (`.github/PULL_REQUEST_TEMPLATE.md`)
+
 ```markdown
 ## Description
+
 ## Type: [ ] Bug [ ] Feature [ ] Docs [ ] Refactor [ ] Translation
+
 ## Testing: [ ] Manual [ ] Unit [ ] Integration [ ] Accessibility
+
 ## Screenshots (if UI):
-## Related Issue: #
+
+## Related Issue:
+
 ## Checklist:
+
 - [ ] Lint passes (`npm run astro check`)
 - [ ] Build passes (`npm run build`)
 - [ ] No contrast regressions
@@ -136,6 +158,7 @@ translation_request.md   # For multilingual needs
 ## 🎯 Priority 3: OSS Maintainer Signal (Boosts Eligibility)
 
 ### 3.1 Add External Contributors (This Week)
+
 ```bash
 # Ask 3 people to submit small PRs:
 1. Fix typo in Spanish translations
@@ -144,10 +167,13 @@ translation_request.md   # For multilingual needs
 4. Add 404.astro page
 5. Fix contrast bug on one page
 ```
+
 **Goal:** 3+ merged PRs from external contributors in last 90 days
 
 ### 3.2 Publish NPM Package (Dependent Repos Signal)
+
 **Create:** `packages/baseimpact-resources/` — reusable resource directory logic
+
 ```json
 {
   "name": "@baseimpact/resources",
@@ -161,11 +187,14 @@ translation_request.md   # For multilingual needs
   "publishConfig": { "access": "public" }
 }
 ```
+
 **Exports:** `types.ts`, `logic.ts`, `links.ts`, county data files
 **Use:** Other communities `npm i @baseimpact/resources` → configure counties → deploy
 
 ### 3.3 GitHub Actions (CI/CD Visibility)
+
 **Create:** `.github/workflows/ci.yml`
+
 ```yaml
 name: CI
 on: [push, pull_request]
@@ -193,8 +222,10 @@ jobs:
 ## 🎯 Priority 4: Website Improvements (From Design Audit)
 
 ### 4.1 Navigation Simplification (12+ items → 4 groups)
+
 **File:** `src/components/nav.tsx` / `src/layouts/Base.astro`
 **New Structure:**
+
 ```
 [Logo]  [Find Help]  [Programs]  [Volunteer]  [Donate]  [About]  [Support]  [211 Button]
          ↓              ↓           ↓           ↓         ↓        ↓        ↓
@@ -205,7 +236,9 @@ jobs:
 ```
 
 ### 4.2 Floating "Get Help Now" CTA
+
 **Create:** `src/components/CrisisCTA.astro`
+
 ```astro
 ---
 ---\<style>
@@ -234,12 +267,14 @@ jobs:
 ```
 
 ### 4.3 Search Page (`src/pages/search.astro`)
+
 - Receives query params from directory
 - Server-side filters resources
 - Returns paginated results
 - SEO-friendly URLs: `/search?q=food&zip=32904&radius=10`
 
 ### 4.4 Photo Integration (7 Identified Photos)
+
 **Copy from:** `/home/eric/Pictures/Photos for BaseImpact/`
 **To:** `public/assets/photos/`
 **Update:** Impact story frontmatter with `image: '/assets/photos/filename.jpg'`
@@ -249,17 +284,20 @@ jobs:
 ## 🎯 Priority 5: Multilingual & Accessibility
 
 ### 5.1 Spanish Locale Completeness
+
 - [ ] All directory strings translated
 - [ ] All impact stories have Spanish versions
 - [ ] All program pages have `/es/` equivalents
 - [ ] `src/data/spanish-translations.ts` covers 100% of UI strings
 
 ### 5.2 Haitian Creole / Portuguese (Post-Cohere Grant)
+
 - [ ] Add `ht/` and `pt/` locales (Astro i18n)
 - [ ] Translate top 20 resources + crisis CTAs first
 - [ ] Use Cohere grant to fund professional translation
 
 ### 5.3 WCAG AA Checklist
+
 - [ ] Contrast ≥ 4.5:1 all text (fix 1.0:1 bugs first)
 - [ ] Focus visible on all interactive elements
 - [ ] Skip link at top of page
@@ -273,20 +311,24 @@ jobs:
 ## 🎯 Priority 6: Analytics & Impact Measurement
 
 ### 6.1 Privacy-First Analytics
+
 **Replace/augment:** Cloudflare Web Analytics (already free, no cookies)
 **Add:** Custom events for:
+
 ```javascript
 // Directory interactions
-'resource_viewed', 'resource_called', 'resource_mapped', 'resource_saved', 'resource_reported'
-'filter_changed', 'radius_changed', 'view_toggled', 'search_submitted'
+('resource_viewed', 'resource_called', 'resource_mapped', 'resource_saved', 'resource_reported');
+('filter_changed', 'radius_changed', 'view_toggled', 'search_submitted');
 // Crisis CTA
-'crisis_cta_clicked', 'crisis_cta_shown'
+('crisis_cta_clicked', 'crisis_cta_shown');
 // Impact
-'story_read', 'story_shared', 'donate_clicked', 'volunteer_clicked'
+('story_read', 'story_shared', 'donate_clicked', 'volunteer_clicked');
 ```
 
 ### 6.2 Impact Dashboard (Internal)
+
 **Create:** `/admin/impact` (password-protected Cloudflare Worker)
+
 - Directory visits by ZIP code
 - Resources viewed/called/mapped
 - Crisis CTA clicks
@@ -297,19 +339,19 @@ jobs:
 
 ## 📋 IMPLEMENTATION ORDER (Next 2 Weeks)
 
-| Week | Day | Task | Files |
-|------|-----|------|-------|
-| 1 | Mon | Fix directory 500 error | `directory.astro` |
-| 1 | Mon | Fix contrast bugs | `global.css`, affected pages |
-| 1 | Tue | Create 404.astro, search.astro | New pages |
-| 1 | Wed | Add LICENSE, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, FUNDING.yml | Root + `.github/` |
-| 1 | Thu | Update package.json metadata, GitHub repo settings | `package.json`, GitHub UI |
-| 1 | Fri | Create issue/PR templates, CI workflow | `.github/` |
-| 2 | Mon | Floating Crisis CTA component | New component + Base layout |
-| 2 | Tue | Navigation restructuring | `nav.tsx`, `Base.astro` |
-| 2 | Wed | Photo integration + story updates | `public/assets/photos/`, story frontmatter |
-| 2 | Thu | Spanish locale audit + gaps | `spanish-translations.ts`, all pages |
-| 2 | Fri | External contributor PRs (3 people) | Coordinate with partners |
+| Week | Day | Task                                                              | Files                                      |
+| ---- | --- | ----------------------------------------------------------------- | ------------------------------------------ |
+| 1    | Mon | Fix directory 500 error                                           | `directory.astro`                          |
+| 1    | Mon | Fix contrast bugs                                                 | `global.css`, affected pages               |
+| 1    | Tue | Create 404.astro, search.astro                                    | New pages                                  |
+| 1    | Wed | Add LICENSE, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, FUNDING.yml | Root + `.github/`                          |
+| 1    | Thu | Update package.json metadata, GitHub repo settings                | `package.json`, GitHub UI                  |
+| 1    | Fri | Create issue/PR templates, CI workflow                            | `.github/`                                 |
+| 2    | Mon | Floating Crisis CTA component                                     | New component + Base layout                |
+| 2    | Tue | Navigation restructuring                                          | `nav.tsx`, `Base.astro`                    |
+| 2    | Wed | Photo integration + story updates                                 | `public/assets/photos/`, story frontmatter |
+| 2    | Thu | Spanish locale audit + gaps                                       | `spanish-translations.ts`, all pages       |
+| 2    | Fri | External contributor PRs (3 people)                               | Coordinate with partners                   |
 
 ---
 
@@ -339,19 +381,19 @@ wrangler pages deploy dist --project-name=baseimpact-staging
 
 ## ✅ FUNDING APPLICATION CHECKLIST (Repo Signals)
 
-| Signal | Required For | Status | Action |
-|--------|--------------|--------|--------|
-| MIT License | All OSS programs | ✅ | Verify `LICENSE.md` exists |
-| Public repo | All OSS programs | ✅ | GitHub public |
-| Recent commits (30 days) | Codex, [PERSON_NAME], Copilot | ✅ | Keep active |
-| External contributors (90 days) | [PERSON_NAME] (20+), Copilot | ❌ | Recruit 3 PRs this week |
-| Dependent repos/packages | [PERSON_NAME] (500+ deps) | ❌ | Publish `@baseimpact/resources` |
-| Stars/Forks | General visibility | Current: check | Ask partners to star |
-| CI/CD passing | Professional signal | ❌ | Add GitHub Actions |
-| Issue templates | Community health | ❌ | Add templates |
-| Code of Conduct | [PERSON_NAME], Mozilla, NLnet | ❌ | Add Contributor Covenant |
-| Security Policy | [PERSON_NAME], OpenSSF | ❌ | Add SECURITY.md |
-| Funding.yml | GitHub Sponsors | ❌ | Add to `.github/` |
+| Signal                          | Required For                  | Status         | Action                          |
+| ------------------------------- | ----------------------------- | -------------- | ------------------------------- |
+| MIT License                     | All OSS programs              | ✅             | Verify `LICENSE.md` exists      |
+| Public repo                     | All OSS programs              | ✅             | GitHub public                   |
+| Recent commits (30 days)        | Codex, [PERSON_NAME], Copilot | ✅             | Keep active                     |
+| External contributors (90 days) | [PERSON_NAME] (20+), Copilot  | ❌             | Recruit 3 PRs this week         |
+| Dependent repos/packages        | [PERSON_NAME] (500+ deps)     | ❌             | Publish `@baseimpact/resources` |
+| Stars/Forks                     | General visibility            | Current: check | Ask partners to star            |
+| CI/CD passing                   | Professional signal           | ❌             | Add GitHub Actions              |
+| Issue templates                 | Community health              | ❌             | Add templates                   |
+| Code of Conduct                 | [PERSON_NAME], Mozilla, NLnet | ❌             | Add Contributor Covenant        |
+| Security Policy                 | [PERSON_NAME], OpenSSF        | ❌             | Add SECURITY.md                 |
+| Funding.yml                     | GitHub Sponsors               | ❌             | Add to `.github/`               |
 
 ---
 

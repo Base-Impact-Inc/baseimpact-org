@@ -9,10 +9,31 @@ const lines = [];
 lines.push('DELETE FROM resources;');
 for (const r of ALL_RESOURCES) {
   const cols = [
-    'id','name','category','address','lat','lng','phone','website','service_url','source_url',
-    'description','hours_text','schedule','tags','partner_type','capacity_status','help_group',
-    'services','county','last_verified','mobile_only',
-    'eligibility','documents','languages','accessibility'
+    'id',
+    'name',
+    'category',
+    'address',
+    'lat',
+    'lng',
+    'phone',
+    'website',
+    'service_url',
+    'source_url',
+    'description',
+    'hours_text',
+    'schedule',
+    'tags',
+    'partner_type',
+    'capacity_status',
+    'help_group',
+    'services',
+    'county',
+    'last_verified',
+    'mobile_only',
+    'eligibility',
+    'documents',
+    'languages',
+    'accessibility',
   ];
   const vals = [
     sqlStr(r.id),

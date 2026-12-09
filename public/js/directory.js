@@ -92,7 +92,8 @@
     const shouldOpen = isDesktop;
     filterCollapse.dataset.open = shouldOpen ? 'true' : 'false';
     if (filterBar) filterBar.hidden = !shouldOpen;
-    if (filterToggleBtn) filterToggleBtn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+    if (filterToggleBtn)
+      filterToggleBtn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
     // Accordion groups: open by default on ALL sizes (users need to see category chips)
     document.querySelectorAll('.chip-group').forEach((group) => {
       setGroupOpen(group, true);
@@ -743,7 +744,9 @@
     filterToggleBtn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
     if (nextOpen && isMobile) {
       requestAnimationFrame(() => {
-        document.querySelector('.chip-groups')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        document
+          .querySelector('.chip-groups')
+          ?.scrollIntoView({ block: 'start', behavior: 'smooth' });
       });
     }
   });

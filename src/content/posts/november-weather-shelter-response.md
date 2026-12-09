@@ -1,10 +1,10 @@
 ---
-title: "Days at the Weather Shelter: Serving Neighbors Through Rain and Flooding"
-description: "A few days spent alongside LifePointe Ministries as its Titusville weather shelter opened for neighbors during heavy rain and flooding."
+title: 'Days at the Weather Shelter: Serving Neighbors Through Rain and Flooding'
+description: 'A few days spent alongside LifePointe Ministries as its Titusville weather shelter opened for neighbors during heavy rain and flooding.'
 date: 2026-11-18
 image: /assets/iws-shelter-1.jpg
-categories: ["Impact Stories"]
-tags: ["LifePointe Ministries", "weather shelter", "Titusville", "flooding", "volunteers"]
+categories: ['Impact Stories']
+tags: ['LifePointe Ministries', 'weather shelter', 'Titusville', 'flooding', 'volunteers']
 featured: false
 draft: false
 ---
@@ -83,7 +83,7 @@ Our role in moments like this is practical: help where hands are needed, and mak
 
 ## A note of gratitude
 
-We're deeply grateful for the opportunity to serve alongside LifePointe Ministries and the volunteers who showed up — night after night — to make sure no neighbor had to face this storm alone. In Brevard County, we've seen time and again that when the weather turns hard, the community turns *toward* each other. Churches open their doors. Neighbors bring blankets. Volunteers give up their sleep. Organizations share resources without being asked twice.
+We're deeply grateful for the opportunity to serve alongside LifePointe Ministries and the volunteers who showed up — night after night — to make sure no neighbor had to face this storm alone. In Brevard County, we've seen time and again that when the weather turns hard, the community turns _toward_ each other. Churches open their doors. Neighbors bring blankets. Volunteers give up their sleep. Organizations share resources without being asked twice.
 
 This is what it looks like to pull together. It's not grand gestures; it's cots unfolded at 5 p.m., hot coffee at midnight, a dry pair of socks handed to someone who walked through flooding. It's the quiet, steady work of people who believe that everyone deserves a safe place to land.
 

@@ -31,6 +31,7 @@ The directory (`/directory`) is the highest-traffic utility. It must work on **a
 ## 3. Design reference
 
 **Primary reference:** [findhelp.org/housing/all?postal=32775](https://findhelp.org/housing/all?postal=32775)
+
 - Clean, professional, information-dense program cards
 - Filter panel with collapsible sections (Program Filters, Demographics, Income Eligibility)
 - Results count + sort (Relevance / Distance)
@@ -38,6 +39,7 @@ The directory (`/directory`) is the highest-traffic utility. It must work on **a
 - Claimed-program badges, "Reviewed on" dates, expandable details (Eligibility, Documents Required, Next Steps)
 
 **Design goals carried over:**
+
 - Filter panel that **groups related options** and collapses when unused
 - **Sort by relevance or distance** as a first-class control
 - **Result count** always visible and updated live
@@ -45,6 +47,7 @@ The directory (`/directory`) is the highest-traffic utility. It must work on **a
 - **Program cards** with a consistent hierarchy: identity → what they do → where → how to apply → status
 
 **Design goals for Base Impact specifically:**
+
 - Nonprofit trust signals: 501(c)(3) pending disclosure is **always visible** on donation pages
 - Fundraising CTA that is **never the only path** — help comes first
 - Community warmth: photos of real people, real places, real neighbors
@@ -56,44 +59,51 @@ The directory (`/directory`) is the highest-traffic utility. It must work on **a
 Base Impact uses a **dark-first, electric-blue** palette derived from the Astro Launchpad reference. Every colour is a token with exactly one role.
 
 ### Surfaces
-| Token | Value | Use |
-|---|---|---|
-| `--color-page` | `#000000` | Page background |
-| `--color-card` | `#111111` | Cards, panels |
-| `--color-inset` | `#1c1c1c` | Inset rows, tag backgrounds |
-| `--color-band` | `#0a0a0a` | Alternate bands |
-| `--color-band-deep` | `#161616` | Deeper bands |
+
+| Token               | Value     | Use                         |
+| ------------------- | --------- | --------------------------- |
+| `--color-page`      | `#000000` | Page background             |
+| `--color-card`      | `#111111` | Cards, panels               |
+| `--color-inset`     | `#1c1c1c` | Inset rows, tag backgrounds |
+| `--color-band`      | `#0a0a0a` | Alternate bands             |
+| `--color-band-deep` | `#161616` | Deeper bands                |
 
 ### Text
-| Token | Value | Use |
-|---|---|---|
-| `--color-body` | `#ffffff` | Primary text |
-| `--color-muted` | `#b9b9bf` | Secondary text |
+
+| Token           | Value     | Use                |
+| --------------- | --------- | ------------------ |
+| `--color-body`  | `#ffffff` | Primary text       |
+| `--color-muted` | `#b9b9bf` | Secondary text     |
 | `--color-faint` | `#a8a8ac` | Tertiary, metadata |
 
 ### Accents
-| Token | Value | Use |
-|---|---|---|
-| `--color-accent` | `#1717e5` | Primary brand blue (fill) |
-| `--color-link` | `#a3a3f7` | Links on dark surfaces (WCAG-safe) |
-| `--color-fill` | `#1717e5` | Primary button fill |
-| `--color-fill-hover` | `#3333f0` | Button hover |
+
+| Token                | Value     | Use                                |
+| -------------------- | --------- | ---------------------------------- |
+| `--color-accent`     | `#1717e5` | Primary brand blue (fill)          |
+| `--color-link`       | `#a3a3f7` | Links on dark surfaces (WCAG-safe) |
+| `--color-fill`       | `#1717e5` | Primary button fill                |
+| `--color-fill-hover` | `#3333f0` | Button hover                       |
 
 ### Status
-| Token | Value | Use |
-|---|---|---|
-| `--color-positive` | `#198754` | Open, available |
-| `--color-caution` | `#ffc107` | Soon, reduced cost |
+
+| Token              | Value     | Use                   |
+| ------------------ | --------- | --------------------- |
+| `--color-positive` | `#198754` | Open, available       |
+| `--color-caution`  | `#ffc107` | Soon, reduced cost    |
 | `--color-critical` | `#dc3545` | Closed, critical need |
-| `--color-inactive` | `#a0a0a4` | Unknown, inactive |
+| `--color-inactive` | `#a0a0a4` | Unknown, inactive     |
 
 ### Tints (backgrounds for status)
+
 `--color-tint-positive`, `--color-tint-caution`, `--color-tint-critical`, `--color-tint-inactive` — 16% alpha of the status colour.
 
 ### Text on tints
+
 `--color-on-positive` (`#4ade80`), `--color-on-caution` (`#ffd34d`), `--color-on-inactive` (`#c7c7cc`), `--color-on-critical` (`#fca5a5`) — guaranteed ≥ 7:1 on tint backgrounds.
 
 ### Signage
+
 - `--color-signal` (`#4d4df0`) — focus rings, active states
 - `--color-signal-soft` (`rgba(23,23,229,0.25)`) — soft focus backgrounds
 
@@ -126,6 +136,7 @@ Base Impact uses a **dark-first, electric-blue** palette derived from the Astro 
 ## 7. Component library
 
 ### Buttons
+
 - **Primary fill:** `bg-fill text-on-fill` — `#1717e5` background, white text.
 - **Secondary outline:** `border-line bg-card text-body hover:bg-inset`.
 - **Destructive/urgent:** `bg-fill-critical text-on-fill` for emergency actions.
@@ -134,18 +145,21 @@ Base Impact uses a **dark-first, electric-blue** palette derived from the Astro 
 - **Touch targets:** minimum `44px` height on mobile.
 
 ### Inputs
+
 - Full-width, `rounded-xl border-line`, `px-4 py-3` (mobile: `min-h-11`).
 - Background: `var(--color-page)`, text: `var(--color-body)`.
 - Labels: `sr-only` or visible, never placeholder-only.
 - Search inputs have a clear button and optional datalist suggestions.
 
 ### Filter panel (directory)
+
 - **Desktop:** left sidebar (fixed/sticky), collapsible sections with headings.
 - **Mobile:** bottom sheet (slides up, max-height 75vh) with a fixed toggle button at viewport top.
 - Sections: **Program Filters** (contact method, hours, cost, language), **Demographics** (age, household, income, etc.), **Income Eligibility** (household size, monthly income).
 - Accordion groups open by default on mobile so category chips are visible without scrolling.
 
 ### Result card
+
 - Cover photo (optional, 16:9) with lightbox on click.
 - **Open-now badge** top-right (pulsing dot).
 - Header: category · partner type, name, tags (max 4 + "+N more"), save button.
@@ -155,23 +169,28 @@ Base Impact uses a **dark-first, electric-blue** palette derived from the Astro 
 - Footer: status badge, verified date, "Report an issue".
 
 ### Status badge
+
 - Pill with dot: open (pulsing), soon (static caution), closed (static critical), unknown (static inactive).
 - `aria-live="polite"` on open state.
 
 ### Empty state
+
 - Icon, headline, hint, and up to 4 suggested actions (widen radius, clear category, uncheck open now, search different keyword).
 - "Clear all filters" button.
 
 ### Pagination / load more
+
 - "Viewing 1–10 of 263 results" with results count.
 - "Load more" button or numbered pagination.
 
 ### Search
+
 - Search input with magnifier icon and clear button.
 - Datalist suggestions from resource names, tags, categories, groups.
 - Keyboard shortcut: `Ctrl/Cmd + K` opens search modal.
 
 ### Crisis banner
+
 - Sticky or prominent at top: "Need immediate help?" + **Call 211** + **Crisis 988** buttons.
 - Emergency help is always reachable in ≤ 2 clicks from the directory.
 

@@ -55,11 +55,13 @@ The two Pages projects (`baseimpact-org`, `baseimpact-org-git`) only serve
 `*.pages.dev` preview URLs and do **not** update the custom domain.
 
 **Release procedure (only correct path):**
+
 ```bash
 npm run build
 npx wrangler deploy            # deploys the baseimpact-org Worker -> baseimpact.org
 curl -s 'https://baseimpact.org/directory/?v=<ts>' | grep '<marker>'
 ```
+
 Git push to `main` is for version control and the Pages CI; it does **not** deploy the Worker.
 Do not rely on `wrangler pages deploy` for production.
 

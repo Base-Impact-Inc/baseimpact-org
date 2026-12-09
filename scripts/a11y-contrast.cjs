@@ -25,7 +25,9 @@ const PAGE_FN = () => {
   function parseColor(str) {
     if (!str) return null;
     str = String(str).trim();
-    let m = str.match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+%?))?\s*\)$/i);
+    let m = str.match(
+      /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+%?))?\s*\)$/i
+    );
     if (m) {
       let a = m[4] === undefined ? 1 : parseFloat(m[4]) / (String(m[4]).includes('%') ? 100 : 1);
       return { r: +m[1], g: +m[2], b: +m[3], a };
@@ -33,7 +35,11 @@ const PAGE_FN = () => {
     m = str.match(/^#([0-9a-f]{3,8})$/i);
     if (m) {
       let h = m[1];
-      if (h.length === 3 || h.length === 4) h = h.split('').map((c) => c + c).join('');
+      if (h.length === 3 || h.length === 4)
+        h = h
+          .split('')
+          .map((c) => c + c)
+          .join('');
       if (h.length === 8) {
         return {
           r: parseInt(h.slice(0, 2), 16),
@@ -42,7 +48,12 @@ const PAGE_FN = () => {
           a: parseInt(h.slice(6, 8), 16) / 255,
         };
       }
-      return { r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16), a: 1 };
+      return {
+        r: parseInt(h.slice(0, 2), 16),
+        g: parseInt(h.slice(2, 4), 16),
+        b: parseInt(h.slice(4, 6), 16),
+        a: 1,
+      };
     }
     return null;
   }
@@ -89,7 +100,8 @@ const PAGE_FN = () => {
       const bi = cs.backgroundImage;
       if (bi && bi !== 'none') {
         const stops = [];
-        const re = /rgba?\(\s*[\d.]+[,\s]+[\d.]+[,\s]+[\d.]+(?:[,\s/]+[\d.]+%?)?\s*\)|#[0-9a-f]{3,8}/gi;
+        const re =
+          /rgba?\(\s*[\d.]+[,\s]+[\d.]+[,\s]+[\d.]+(?:[,\s/]+[\d.]+%?)?\s*\)|#[0-9a-f]{3,8}/gi;
         for (const m of bi.matchAll(re)) {
           const c = parseColor(m[0]);
           if (c) stops.push(c);
@@ -110,16 +122,22 @@ const PAGE_FN = () => {
       const bg = parseColor(cs.backgroundColor);
       if (bg && bg.a > 0) {
         if (alternatives.length) {
-          for (let i = 0; i < alternatives.length; i++) alternatives[i] = blendOver(bg, alternatives[i]);
+          for (let i = 0; i < alternatives.length; i++)
+            alternatives[i] = blendOver(bg, alternatives[i]);
           current = alternatives[0];
         } else {
           current = blendOver(bg, current);
         }
       }
       const op = parseFloat(cs.opacity);
-      if (op < 1 && !uncertain) uncertain = `${node.tagName}.${String(node.className).slice(0, 30)} opacity:${op}`;
+      if (op < 1 && !uncertain)
+        uncertain = `${node.tagName}.${String(node.className).slice(0, 30)} opacity:${op}`;
     }
-    return { backgrounds: alternatives.length ? alternatives : [current], gradient: sawGradient, uncertain };
+    return {
+      backgrounds: alternatives.length ? alternatives : [current],
+      gradient: sawGradient,
+      uncertain,
+    };
   }
 
   function selectorFor(el) {
@@ -128,7 +146,12 @@ const PAGE_FN = () => {
     for (let i = 0; i < 5 && n && n.nodeType === 1; i++) {
       let s = n.tagName.toLowerCase();
       if (n.id) s += '#' + n.id;
-      const cls = String(n.className || '').trim().split(/\s+/).filter(Boolean).slice(0, 3).join('.');
+      const cls = String(n.className || '')
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 3)
+        .join('.');
       if (cls) s += '.' + cls;
       parts.unshift(s);
       n = n.parentElement;
@@ -145,7 +168,8 @@ const PAGE_FN = () => {
       if (p.closest('[aria-hidden="true"]')) return NodeFilter.FILTER_REJECT;
       if (p.closest('script,style,template,svg,noscript')) return NodeFilter.FILTER_REJECT;
       const cs = getComputedStyle(p);
-      if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) return NodeFilter.FILTER_REJECT;
+      if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0)
+        return NodeFilter.FILTER_REJECT;
       const r = p.getBoundingClientRect();
       if (r.width === 0 || r.height === 0) return NodeFilter.FILTER_REJECT;
       return NodeFilter.FILTER_ACCEPT;
@@ -213,7 +237,9 @@ const PAGE_FN = () => {
         aa_failures: aaFails.length,
         fails: fails.sort((a, b) => a.ratio_worst - b.ratio_worst),
       });
-      console.log(`${route}  checked=${rows.length} aaaFail=${fails.length} aaFail=${aaFails.length}`);
+      console.log(
+        `${route}  checked=${rows.length} aaaFail=${fails.length} aaFail=${aaFails.length}`
+      );
     } catch (e) {
       report.pages.push({ route, status: 'error', error: String(e).slice(0, 300) });
       console.log(`${route}  ERROR ${String(e).slice(0, 120)}`);

@@ -24,11 +24,13 @@ reads Cloudflare D1 at request time and falls back to a bundled snapshot. One pr
 The Pages projects (`baseimpact-org`, `baseimpact-org-git`) serve only `*.pages.dev` previews.
 
 Correct release:
+
 ```bash
 npm run build
 npx wrangler deploy                       # deploys the Worker -> baseimpact.org
 curl -s 'https://baseimpact.org/directory/?v=<ts>' | grep '<marker>'
 ```
+
 Git push to `main` is version control only — it does NOT deploy the Worker.
 Never use `wrangler pages deploy` for a production release. Full detail:
 `docs/ASTRO-CLOUDFLARE-SPEC.md`.
@@ -65,6 +67,7 @@ the JS silently no-ops if they are missing:
 `use-location-btn`, `radius-select`, `state-filter`, `search-input`, `open-now`.
 
 Rules learned the hard way:
+
 - **Full-width single-column list.** No `grid-cols-3` inside a `1fr_420px` split — that produced
   narrow cards and unreadable addresses. The map is a toggled view, not a side column.
 - Keep desktop and mobile grids in sync; both render the same cards/data attributes.

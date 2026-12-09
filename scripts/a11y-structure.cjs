@@ -41,11 +41,52 @@ const PAGES = ['/', '/directory', '/contact', '/donate', '/accessibility'];
     };
     for (const n of nodes) if (n.parentId == null) walk(n);
 
-    const landmarks = [...new Set(nodes.filter((n) => ['banner', 'main', 'contentinfo', 'navigation', 'complementary', 'search', 'form'].includes(r(n))).map(r))];
-    const unnamed = nodes.filter((n) => ['textbox', 'button', 'link', 'combobox', 'checkbox', 'radio', 'switch', 'menuitem'].includes(r(n)) && !nm(n)).map((n) => ({ role: r(n), ignored: !!n.ignored }));
+    const landmarks = [
+      ...new Set(
+        nodes
+          .filter((n) =>
+            [
+              'banner',
+              'main',
+              'contentinfo',
+              'navigation',
+              'complementary',
+              'search',
+              'form',
+            ].includes(r(n))
+          )
+          .map(r)
+      ),
+    ];
+    const unnamed = nodes
+      .filter(
+        (n) =>
+          [
+            'textbox',
+            'button',
+            'link',
+            'combobox',
+            'checkbox',
+            'radio',
+            'switch',
+            'menuitem',
+          ].includes(r(n)) && !nm(n)
+      )
+      .map((n) => ({ role: r(n), ignored: !!n.ignored }));
     const imgs = nodes.filter((n) => r(n) === 'image' || r(n) === 'img');
-    const live = nodes.filter((n) => n.properties && n.properties.some((p) => p.name === 'live')).map((n) => ({ role: r(n), live: n.properties.find((p) => p.name === 'live').value.value, atomic: n.properties.find((p) => p.name === 'atomic') && n.properties.find((p) => p.name === 'atomic').value.value, name: nm(n).slice(0, 40) }));
-    const ignoredInteractive = nodes.filter((n) => n.ignored && ['textbox', 'button', 'link', 'combobox'].includes(r(n))).length;
+    const live = nodes
+      .filter((n) => n.properties && n.properties.some((p) => p.name === 'live'))
+      .map((n) => ({
+        role: r(n),
+        live: n.properties.find((p) => p.name === 'live').value.value,
+        atomic:
+          n.properties.find((p) => p.name === 'atomic') &&
+          n.properties.find((p) => p.name === 'atomic').value.value,
+        name: nm(n).slice(0, 40),
+      }));
+    const ignoredInteractive = nodes.filter(
+      (n) => n.ignored && ['textbox', 'button', 'link', 'combobox'].includes(r(n))
+    ).length;
 
     // heading order: no skipped levels, exactly one h1
     const levels = headings.map((h) => h.level);
@@ -59,15 +100,31 @@ const PAGES = ['/', '/directory', '/contact', '/donate', '/accessibility'];
     if (!landmarks.includes('main')) violations.push('no main landmark');
     if (!landmarks.includes('banner')) violations.push('no banner landmark');
     if (!landmarks.includes('contentinfo')) violations.push('no contentinfo landmark');
-    if (unnamed.filter((u) => !u.ignored).length) violations.push(`${unnamed.filter((u) => !u.ignored).length} interactive elements have no accessible name`);
-    if (ignoredInteractive) violations.push(`${ignoredInteractive} interactive elements are ignored by the AX tree`);
+    if (unnamed.filter((u) => !u.ignored).length)
+      violations.push(
+        `${unnamed.filter((u) => !u.ignored).length} interactive elements have no accessible name`
+      );
+    if (ignoredInteractive)
+      violations.push(`${ignoredInteractive} interactive elements are ignored by the AX tree`);
 
-    out.push({ path, headings: levels.join(','), h1, landmarks, unnamedCount: unnamed.filter((u) => !u.ignored).length, images: imgs.length, imagesNamed: imgs.filter((i) => nm(i)).length, liveRegions: live, violations });
+    out.push({
+      path,
+      headings: levels.join(','),
+      h1,
+      landmarks,
+      unnamedCount: unnamed.filter((u) => !u.ignored).length,
+      images: imgs.length,
+      imagesNamed: imgs.filter((i) => nm(i)).length,
+      liveRegions: live,
+      violations,
+    });
     console.log(`\n${path}`);
     console.log(`  headings: ${levels.join(',')}  (h1=${h1})`);
     console.log(`  landmarks: ${landmarks.join(', ')}`);
     console.log(`  images: ${imgs.length} named: ${imgs.filter((i) => nm(i)).length}`);
-    console.log(`  unnamed interactive: ${unnamed.filter((u) => !u.ignored).length}  ignored interactive: ${ignoredInteractive}`);
+    console.log(
+      `  unnamed interactive: ${unnamed.filter((u) => !u.ignored).length}  ignored interactive: ${ignoredInteractive}`
+    );
     console.log(`  live regions: ${live.length ? JSON.stringify(live) : 'none'}`);
     console.log(`  violations=${violations.length}`);
     for (const v of violations) console.log('    - ' + v);
@@ -77,7 +134,9 @@ const PAGES = ['/', '/directory', '/contact', '/donate', '/accessibility'];
   const total = out.reduce((n, r) => n + r.violations.length, 0);
   console.log(`\n=== STRUCTURE CHECK: ${out.length} pages, ${total} violation(s) ===`);
   require('fs').writeFileSync(
-    '/home/ubuntu/.hermes/cache/scratch/a11y-structure-' + new Date().toISOString().replace(/[:.]/g, '-') + '.json',
+    '/home/ubuntu/.hermes/cache/scratch/a11y-structure-' +
+      new Date().toISOString().replace(/[:.]/g, '-') +
+      '.json',
     JSON.stringify({ base: BASE, pages: out }, null, 2)
   );
   process.exit(total ? 1 : 0);

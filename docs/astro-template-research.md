@@ -1,6 +1,7 @@
 # Base Impact: Free Astro Template Research & Comparison
 
 ## Requirements Filter
+
 - ✅ Free for NPO/commercial use (MIT or equivalent)
 - ✅ WCAG 2.1/2.2 AA / ADA compliant or strong accessibility baseline
 - ✅ Elderly-friendly: readable type scale, high contrast, clear navigation, fallbacks
@@ -13,6 +14,7 @@
 ## Top Candidates (Ranked)
 
 ### 1. AstroWind ⭐ Top Pick
+
 - **Repo:** https://github.com/arthelokyo/astrowind
 - **Stars:** 6k+
 - **License:** MIT
@@ -25,6 +27,7 @@
 - **Cloudflare:** Deploys easily to Cloudflare Pages.
 
 ### 2. Accessible Astro Starter ⭐ Accessibility-First
+
 - **Repo:** https://github.com/incluud/accessible-astro-starter
 - **Stars:** 1.2k
 - **License:** MIT
@@ -38,6 +41,7 @@
 - **Tradeoff:** Fewer pre-built marketing sections than AstroWind; more starter than finished site.
 
 ### 3. USWDS / Astro Gov Starter ⭐ Service-Oriented
+
 - **Repo:** https://github.com/ctrimm/astro-gov-starter
 - **Stars:** 10
 - **License:** MIT
@@ -51,6 +55,7 @@
 - **Tradeoff:** Smaller community, fewer pre-built pages. Design is more utilitarian than "sleek/modern."
 
 ### 4. ScrewFast ⭐ All-in-One
+
 - **Repo:** https://github.com/mearashadowfax/ScrewFast
 - **Stars:** 1.4k
 - **License:** MIT
@@ -64,6 +69,7 @@
 - **Tradeoff:** More complex setup; heavier bundle.
 
 ### 5. Astroplate ⭐ Multilingual
+
 - **Repo:** https://github.com/zeon-studio/astroplate
 - **Stars:** 1.2k
 - **License:** MIT
@@ -76,6 +82,7 @@
 - **Cloudflare:** Works well.
 
 ### 6. Elementary ⭐ Educational NPO
+
 - **Repo:** https://github.com/nicole-levin/elementary
 - **Stars:** N/A (newer)
 - **License:** MIT
@@ -90,15 +97,15 @@
 
 ## Also Considered (Excluded or Lower Priority)
 
-| Template | Reason |
-|----------|--------|
-| Kindora Astro | **PAID** — excluded despite perfect NPO fit |
-| AstroPaper | Blog-only; too limited for full NPO site |
-| Starlight | Docs-only; use as sub-site if needed |
-| Astro Cactus | Blog-only, minimal |
-| PowerAI Astro | Dark AI SaaS theme — mismatched brand |
-| Flowbite Admin | Dashboard reference, not a marketing site |
-| Church Starter | Could work but limited pages |
+| Template       | Reason                                      |
+| -------------- | ------------------------------------------- |
+| Kindora Astro  | **PAID** — excluded despite perfect NPO fit |
+| AstroPaper     | Blog-only; too limited for full NPO site    |
+| Starlight      | Docs-only; use as sub-site if needed        |
+| Astro Cactus   | Blog-only, minimal                          |
+| PowerAI Astro  | Dark AI SaaS theme — mismatched brand       |
+| Flowbite Admin | Dashboard reference, not a marketing site   |
+| Church Starter | Could work but limited pages                |
 
 ## Recommendations
 
@@ -109,6 +116,7 @@
 **Hybrid approach:** Use **ScrewFast** if you want marketing + docs + catalog in one site without stitching separate themes together.
 
 ## Next Steps
+
 1. Build proof-of-concept with top 2 templates (AstroWind + Accessible Astro Starter patterns)
 2. Test on mobile + with screen reader
 3. Evaluate customization effort vs. out-of-box design
@@ -116,6 +124,7 @@
 5. Deploy test builds to Cloudflare Pages
 
 ## Long-Term Strategic Notes
+
 - Removing "Brevard County" from tagline to enable worldwide reach
 - Future: partner organization directory, resource sharing platform, event/class registration, volunteer matching
 - Need flexible content model: blog, events, resources, partners, about, impact metrics

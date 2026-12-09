@@ -113,7 +113,12 @@ const stories = (await getCollection('posts', (p) => !p.data.draft))
 
         <!-- Emergency quick dial: never more than a tap away -->
         <div class="mt-10 flex flex-wrap gap-3">
-          <a href="/get-help/#phone-211" data-211="true" class="lp-card" style="padding: 1rem 1.25rem; min-width: 11rem;">
+          <a
+            href="/get-help/#phone-211"
+            data-211="true"
+            class="lp-card"
+            style="padding: 1rem 1.25rem; min-width: 11rem;"
+          >
             <span class="eyebrow">24/7 local help</span>
             <span
               class="block display-4 mt-2"

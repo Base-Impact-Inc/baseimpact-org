@@ -1,10 +1,10 @@
 ---
-title: "At the Table: The November 2026 Brevard CoC General Membership Meeting"
-description: "Base Impact joined partners across Brevard County at the Continuum of Care general membership meeting on November 4, 2026 — where the 2027 meeting calendar and the work ahead were shared."
+title: 'At the Table: The November 2026 Brevard CoC General Membership Meeting'
+description: 'Base Impact joined partners across Brevard County at the Continuum of Care general membership meeting on November 4, 2026 — where the 2027 meeting calendar and the work ahead were shared.'
 date: 2026-11-04
 image: /assets/brevard-homeless-coc-general-meeting-2026-11-04.jpg
-categories: ["Community News"]
-tags: ["CoC", "homelessness", "Brevard County", "partnership", "Brevard Homeless Coalition"]
+categories: ['Community News']
+tags: ['CoC', 'homelessness', 'Brevard County', 'partnership', 'Brevard Homeless Coalition']
 featured: false
 draft: false
 ---

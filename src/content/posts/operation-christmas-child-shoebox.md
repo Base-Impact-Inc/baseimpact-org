@@ -1,10 +1,10 @@
 ---
-title: "Operation Christmas Child: A Shoebox of Hope for Children in Need"
+title: 'Operation Christmas Child: A Shoebox of Hope for Children in Need'
 description: "What the Samaritan's Purse shoebox project is, how National Collection Week works in November 2026, and how Brevard neighbors can take part."
 date: 2026-11-16
 image: /assets/operation-christmas-child-shoebox-gift-2026-11-16.jpg
-categories: ["Community News"]
-tags: ["Operation Christmas Child", "Samaritan's Purse", "shoebox", "children", "Titusville"]
+categories: ['Community News']
+tags: ['Operation Christmas Child', "Samaritan's Purse", 'shoebox', 'children', 'Titusville']
 featured: false
 draft: false
 ---

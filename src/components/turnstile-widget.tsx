@@ -1,14 +1,14 @@
-"use client";
+'use client';
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from 'react';
 
-const SCRIPT_ID = "turnstile-script";
-const SCRIPT_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+const SCRIPT_ID = 'turnstile-script';
+const SCRIPT_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 
 let globalLoad: Promise<void> | null = null;
 
 function loadTurnstileScript(): Promise<void> {
-  if (typeof window === "undefined") return Promise.resolve();
+  if (typeof window === 'undefined') return Promise.resolve();
   if (globalLoad) return globalLoad;
 
   globalLoad = new Promise((resolve, reject) => {
@@ -17,7 +17,7 @@ function loadTurnstileScript(): Promise<void> {
       return;
     }
 
-    const script = document.createElement("script");
+    const script = document.createElement('script');
     script.id = SCRIPT_ID;
     script.src = SCRIPT_SRC;
     script.async = true;
@@ -25,7 +25,7 @@ function loadTurnstileScript(): Promise<void> {
     script.onload = () => resolve();
     script.onerror = () => {
       globalLoad = null;
-      reject(new Error("Failed to load Turnstile script"));
+      reject(new Error('Failed to load Turnstile script'));
     };
     document.head.appendChild(script);
   });
@@ -46,7 +46,7 @@ function waitForTurnstile(timeout = 5000): Promise<Turnstile> {
         resolve(ts);
       } else if (Date.now() - start > timeout) {
         clearInterval(check);
-        reject(new Error("timeout"));
+        reject(new Error('timeout'));
       }
     }, 100);
   });
@@ -79,13 +79,13 @@ export default function TurnstileWidget({ fallbackHref }: { fallbackHref?: strin
 
         widgetIdRef.current = ts.render(containerRef.current, {
           sitekey: siteKey,
-          theme: "auto",
-          size: "normal",
-          retry: "auto",
-          "refresh-expired": "auto",
+          theme: 'auto',
+          size: 'normal',
+          retry: 'auto',
+          'refresh-expired': 'auto',
           callback: () => setError(false),
-          "error-callback": () => setError(true),
-          "expired-callback": () => setError(true),
+          'error-callback': () => setError(true),
+          'expired-callback': () => setError(true),
         });
       } catch {
         if (!cancelled) setError(true);
@@ -98,7 +98,11 @@ export default function TurnstileWidget({ fallbackHref }: { fallbackHref?: strin
       cancelled = true;
       const ts = (window as unknown as { turnstile?: { reset: (id: string) => void } }).turnstile;
       if (widgetIdRef.current && ts) {
-        try { ts.reset(widgetIdRef.current); } catch { /* ignore */ }
+        try {
+          ts.reset(widgetIdRef.current);
+        } catch {
+          /* ignore */
+        }
       }
     };
   }, []);
@@ -109,13 +113,18 @@ export default function TurnstileWidget({ fallbackHref }: { fallbackHref?: strin
   return (
     <>
       <div
-        id={`turnstile-${instanceId.replace(/:/g, "")}`}
+        id={`turnstile-${instanceId.replace(/:/g, '')}`}
         ref={containerRef}
-        style={{ minHeight: "65px", margin: "1rem 0" }}
+        style={{ minHeight: '65px', margin: '1rem 0' }}
       />
       {error && (
         <p className="text-xs text-caution">
-          Verification failed or expired. {fallbackHref ? <a href={fallbackHref}>Email us instead</a> : "Please try again or email us directly."}
+          Verification failed or expired.{' '}
+          {fallbackHref ? (
+            <a href={fallbackHref}>Email us instead</a>
+          ) : (
+            'Please try again or email us directly.'
+          )}
         </p>
       )}
     </>

@@ -1,52 +1,52 @@
-import { createStore } from "zustand/vanilla";
-import { useStore } from "zustand";
-import type { ReactNode } from "react";
+import { createStore } from 'zustand/vanilla';
+import { useStore } from 'zustand';
+import type { ReactNode } from 'react';
 
 export type Path =
-  | "/"
-  | "/directory"
-  | "/partners"
-  | "/about"
-  | "/feedback"
-  | "/how-to-help"
-  | "/purpose"
-  | "/guide"
-  | "/volunteer"
-  | "/impact"
-  | "/join"
-  | "/contact"
-  | "/privacy"
-  | "/terms"
-  | "/socials"
-  | "/log"
-  | "/connect"
-  | "/wishlist";
+  | '/'
+  | '/directory'
+  | '/partners'
+  | '/about'
+  | '/feedback'
+  | '/how-to-help'
+  | '/purpose'
+  | '/guide'
+  | '/volunteer'
+  | '/impact'
+  | '/join'
+  | '/contact'
+  | '/privacy'
+  | '/terms'
+  | '/socials'
+  | '/log'
+  | '/connect'
+  | '/wishlist';
 
 const PATHS: Path[] = [
-  "/",
-  "/directory",
-  "/partners",
-  "/about",
-  "/feedback",
-  "/how-to-help",
-  "/purpose",
-  "/guide",
-  "/volunteer",
-  "/impact",
-  "/join",
-  "/contact",
-  "/privacy",
-  "/terms",
-  "/socials",
-  "/log",
-  "/connect",
-  "/wishlist",
+  '/',
+  '/directory',
+  '/partners',
+  '/about',
+  '/feedback',
+  '/how-to-help',
+  '/purpose',
+  '/guide',
+  '/volunteer',
+  '/impact',
+  '/join',
+  '/contact',
+  '/privacy',
+  '/terms',
+  '/socials',
+  '/log',
+  '/connect',
+  '/wishlist',
 ];
 
 function readPath(): Path {
-  if (typeof window === "undefined") return "/";
-  const raw = window.location.pathname.replace(/\/+$/, "") || "/";
-  return PATHS.includes(raw as Path) ? (raw as Path) : "/";
+  if (typeof window === 'undefined') return '/';
+  const raw = window.location.pathname.replace(/\/+$/, '') || '/';
+  return PATHS.includes(raw as Path) ? (raw as Path) : '/';
 }
 
 type NavState = {
@@ -67,10 +67,10 @@ type NavState = {
  * object React actually reads from.
  */
 const navStore = createStore<NavState>((set) => ({
-  path: "/",
+  path: '/',
   navigate: (to) => {
-    if (typeof window !== "undefined") {
-      window.history.pushState({}, "", to);
+    if (typeof window !== 'undefined') {
+      window.history.pushState({}, '', to);
       window.scrollTo(0, 0);
     }
     set({ path: to });
@@ -89,7 +89,7 @@ type NavHook = {
 /** Subscribe to router state. Mirrors the shape zustand's `create()` returns. */
 export const useNav: NavHook = Object.assign(
   <T,>(selector: (state: NavState) => T): T => useStore(navStore, selector),
-  navStore,
+  navStore
 );
 
 /**

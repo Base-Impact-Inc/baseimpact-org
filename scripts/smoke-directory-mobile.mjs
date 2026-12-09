@@ -8,22 +8,39 @@ let chromium;
 try {
   ({ chromium } = await import('playwright'));
 } catch {
-  ({ chromium } = await import('/home/eric/.npm-global/lib/node_modules/@playwright/cli/node_modules/playwright/index.mjs'));
+  ({ chromium } =
+    await import('/home/eric/.npm-global/lib/node_modules/@playwright/cli/node_modules/playwright/index.mjs'));
 }
 
 const base = process.env.BASE_URL || 'https://baseimpact.org';
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true });
-const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+const page = await browser.newPage({
+  viewport: { width: 390, height: 844 },
+  isMobile: true,
+  hasTouch: true,
+});
 const errors = [];
-page.on('pageerror', (e) => { const m = String(e); if (!m.includes('110200')) errors.push(m); });
+page.on('pageerror', (e) => {
+  const m = String(e);
+  if (!m.includes('110200')) errors.push(m);
+});
 
-const state = async () => page.evaluate(() => ({
-  count: Number((document.querySelector('#results-count')?.textContent || '').match(/\d+/)?.[0] || 0),
-  visible: document.querySelectorAll('.resource-item:not(.hidden)').length,
-  groups: [...new Set(Array.from(document.querySelectorAll('.resource-item:not(.hidden)')).map((el) => el.dataset.group))],
-  scrollW: document.body.scrollWidth,
-  innerW: window.innerWidth,
-}));
+const state = async () =>
+  page.evaluate(() => ({
+    count: Number(
+      (document.querySelector('#results-count')?.textContent || '').match(/\d+/)?.[0] || 0
+    ),
+    visible: document.querySelectorAll('.resource-item:not(.hidden)').length,
+    groups: [
+      ...new Set(
+        Array.from(document.querySelectorAll('.resource-item:not(.hidden)')).map(
+          (el) => el.dataset.group
+        )
+      ),
+    ],
+    scrollW: document.body.scrollWidth,
+    innerW: window.innerWidth,
+  }));
 
 let failed = false;
 const check = (label, ok, detail) => {
@@ -36,12 +53,16 @@ await page.waitForTimeout(900);
 
 // 0. No horizontal overflow at phone width
 let s = await state();
-check('no horizontal overflow at 390px', s.scrollW <= s.innerW + 1, `scrollW=${s.scrollW}, innerW=${s.innerW}`);
+check(
+  'no horizontal overflow at 390px',
+  s.scrollW <= s.innerW + 1,
+  `scrollW=${s.scrollW}, innerW=${s.innerW}`
+);
 
 // Helper: ensure bottom sheet is open
 async function ensureSheetOpen() {
   const collapse = await page.$('#filter-collapse');
-  const isOpen = collapse ? await collapse.getAttribute('data-open') === 'true' : false;
+  const isOpen = collapse ? (await collapse.getAttribute('data-open')) === 'true' : false;
   if (!isOpen) {
     await page.evaluate(() => {
       const btn = document.getElementById('filter-toggle');
@@ -63,12 +84,18 @@ for (const group of ['food', 'shelter', 'health', 'money', 'technology', 'crisis
     const cs = window.getComputedStyle(el);
     return cs.visibility === 'visible' && cs.opacity !== '0' && rect.width > 0 && rect.height > 0;
   }, `.chip-groups button[data-group="${group}"]`);
-  if (!visible) { check(`chip ${group} visible`, false, 'chip not visible on mobile'); continue; }
+  if (!visible) {
+    check(`chip ${group} visible`, false, 'chip not visible on mobile');
+    continue;
+  }
   await chip.click();
   await page.waitForTimeout(200);
   s = await state();
-  check(`chip ${group} filters`, s.count > 0 && s.groups.length === 1 && s.groups[0] === group,
-    `count=${s.count}, groups=${JSON.stringify(s.groups)}`);
+  check(
+    `chip ${group} filters`,
+    s.count > 0 && s.groups.length === 1 && s.groups[0] === group,
+    `count=${s.count}, groups=${JSON.stringify(s.groups)}`
+  );
 
   // The sheet must actually close after a category change; otherwise the fixed
   // filter bar covers the results (regression: .filter-bar[hidden]{display:flex}).
@@ -88,7 +115,7 @@ for (const group of ['food', 'shelter', 'health', 'money', 'technology', 'crisis
   check(
     `sheet closes after ${group} chip`,
     sheet.hidden && sheet.display === 'none' && sheet.width === 0 && sheet.height === 0,
-    JSON.stringify(sheet),
+    JSON.stringify(sheet)
   );
 
   // Reopen before resetting; the sheet is closed after the category click.
@@ -114,7 +141,11 @@ for (let i = 0; i < accordionCount; i++) {
     opened++;
   }
 }
-check('accordion groups expand on mobile', opened === accordionCount, `${opened}/${accordionCount} open`);
+check(
+  'accordion groups expand on mobile',
+  opened === accordionCount,
+  `${opened}/${accordionCount} open`
+);
 
 // 3. Search input works at mobile width
 await ensureSheetOpen();

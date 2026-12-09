@@ -1,10 +1,10 @@
 ---
-title: "Under the Bridge Ministry: Serving North Brevard"
-description: "How a Titusville ministry provides meals, clothing, and practical support to veterans, neighbors experiencing homelessness, and families facing hardship — and why it matters to Base Impact."
+title: 'Under the Bridge Ministry: Serving North Brevard'
+description: 'How a Titusville ministry provides meals, clothing, and practical support to veterans, neighbors experiencing homelessness, and families facing hardship — and why it matters to Base Impact.'
 date: 2026-11-16
 image: /assets/under-the-bridge-ministry-titusville-2026-11-16.jpg
-categories: ["Community News"]
-tags: ["Titusville", "homelessness", "partners", "food", "veterans", "North Brevard"]
+categories: ['Community News']
+tags: ['Titusville', 'homelessness', 'partners', 'food', 'veterans', 'North Brevard']
 featured: false
 draft: false
 ---

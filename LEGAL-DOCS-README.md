@@ -59,11 +59,13 @@ legal/
 ## 🎯 Immediate Actions (This Week)
 
 ### 1. Create the folder structure
+
 ```bash
 mkdir -p /home/eric/projects/baseimpact-org/legal/{incorporation,ein,fdacs,bank,governance/{board-resolutions,directors,meeting-minutes},501c3-application,fiscal-sponsorship,insurance,compliance}
 ```
 
 ### 2. Scan/upload all existing documents
+
 - EIN confirmation letter (IRS CP 575)
 - FDACS approval
 - Articles of Incorporation (stamped)
@@ -71,19 +73,23 @@ mkdir -p /home/eric/projects/baseimpact-org/legal/{incorporation,ein,fdacs,bank,
 - Any board meeting minutes
 
 ### 3. Draft missing governance docs
+
 - **Bylaws** — Use [National Council of Nonprofits template](https://www.councilofnonprofits.org/tools-resources/bylaws)
 - **Conflict of Interest Policy** — Required for 1023-EZ
 - **Board Resolutions** — At minimum: organizational meeting, officer appointments, banking, 501c3 application authorization
 - **Director Acceptance Letters** — Signed by each of your 3 directors
 
 ### 4. File 501(c)(3) — Form 1023-EZ ($275, ~4 weeks)
+
 **Eligibility check** (you likely qualify):
+
 - ✅ Projected annual gross receipts ≤ $50,000
 - ✅ Total assets ≤ $250,000
 - ✅ Not a church, school, hospital, or foreign org
 - ✅ Organized as FL nonprofit corporation
 
 **Required attachments for 1023-EZ:**
+
 - Articles of Incorporation (stamped)
 - Bylaws (adopted)
 - Conflict of Interest Policy
@@ -95,19 +101,19 @@ mkdir -p /home/eric/projects/baseimpact-org/legal/{incorporation,ein,fdacs,bank,
 
 ## 📋 Application-Ready Document Checklist
 
-| Program | Required Docs | Status |
-|---------|---------------|--------|
-| **OpenAI Codex for OSS** | GitHub repo, OSS license | ✅ Ready |
-| **[PERSON_NAME] for OSS** | GitHub repo, 500+ dependent repos OR 100+ PRs | Check eligibility |
-| **GitHub Copilot Pro** | GitHub account, popular OSS repo | ✅ Check eligibility |
-| **OpenAI Researcher Access** | Research proposal, GitHub | Draft needed |
-| **Cohere Catalyst Grants** | Project description, public benefit focus | Draft needed |
-| **Lambda Research Grant** | Research proposal, GPU needs | Draft needed |
-| **Google Cloud Research** | Project proposal, nonprofit status | Needs 501c3 or fiscal sponsor |
-| **NVIDIA Inception** | Pitch deck, company info | Draft needed |
-| **OpenAI for Nonprofits** | **501(c)(3) determination letter** | ❌ Pending |
-| **Google for Nonprofits** | **501(c)(3) + TechSoup validation** | ❌ Pending |
-| **Fiscal Sponsorship (OCF)** | Articles, EIN, bylaws, board list | ✅ Ready to apply |
+| Program                      | Required Docs                                 | Status                        |
+| ---------------------------- | --------------------------------------------- | ----------------------------- |
+| **OpenAI Codex for OSS**     | GitHub repo, OSS license                      | ✅ Ready                      |
+| **[PERSON_NAME] for OSS**    | GitHub repo, 500+ dependent repos OR 100+ PRs | Check eligibility             |
+| **GitHub Copilot Pro**       | GitHub account, popular OSS repo              | ✅ Check eligibility          |
+| **OpenAI Researcher Access** | Research proposal, GitHub                     | Draft needed                  |
+| **Cohere Catalyst Grants**   | Project description, public benefit focus     | Draft needed                  |
+| **Lambda Research Grant**    | Research proposal, GPU needs                  | Draft needed                  |
+| **Google Cloud Research**    | Project proposal, nonprofit status            | Needs 501c3 or fiscal sponsor |
+| **NVIDIA Inception**         | Pitch deck, company info                      | Draft needed                  |
+| **OpenAI for Nonprofits**    | **501(c)(3) determination letter**            | ❌ Pending                    |
+| **Google for Nonprofits**    | **501(c)(3) + TechSoup validation**           | ❌ Pending                    |
+| **Fiscal Sponsorship (OCF)** | Articles, EIN, bylaws, board list             | ✅ Ready to apply             |
 
 ---
 
@@ -125,6 +131,7 @@ mkdir -p /home/eric/projects/baseimpact-org/legal/{incorporation,ein,fdacs,bank,
 ## 💡 Pro Tip: Digital Organization
 
 Add a `legal/README.json` for quick reference:
+
 ```json
 {
   "ein": "XX-XXXXXXX",

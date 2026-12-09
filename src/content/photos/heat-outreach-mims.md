@@ -1,10 +1,10 @@
 ---
-title: "Water, food, and rides in the Florida heat"
+title: 'Water, food, and rides in the Florida heat'
 image: /assets/brevard-homeless-coc-meeting.jpg
-caption: "Outreach to travelers and neighbors near Mims, FL."
+caption: 'Outreach to travelers and neighbors near Mims, FL.'
 date: 2026-08-15
-city: "Mims"
-state: "FL"
-album: "community-events"
+city: 'Mims'
+state: 'FL'
+album: 'community-events'
 consent: true
 ---

@@ -1,10 +1,22 @@
 ---
-title: "A Local AI Lab for the Neighbors We Serve"
-description: "Base Impact is seeking AI-capable laptops, workstations, and servers so volunteers can help with forms, research, nonprofit websites, small business support, and local AI skills training — privately, on-device. Here is the ask."
+title: 'A Local AI Lab for the Neighbors We Serve'
+description: 'Base Impact is seeking AI-capable laptops, workstations, and servers so volunteers can help with forms, research, nonprofit websites, small business support, and local AI skills training — privately, on-device. Here is the ask.'
 date: 2026-11-27
 image: /assets/laptop-neat-desk.jpg
-categories: ["Community News"]
-tags: ["AI", "hardware", "local-first", "donations", "grants", "nonprofit technology", "rural development", "small business", "jobs", "education"]
+categories: ['Community News']
+tags:
+  [
+    'AI',
+    'hardware',
+    'local-first',
+    'donations',
+    'grants',
+    'nonprofit technology',
+    'rural development',
+    'small business',
+    'jobs',
+    'education',
+  ]
 featured: false
 ---
 
@@ -76,4 +88,4 @@ Base Impact Inc. is a Florida nonprofit corporation (EIN 43-2200667) with 501(c)
 
 We will update the campaign page as machines arrive and as the first assisted sessions, workshops, and Life Group projects happen. The goal is simple: a neighbor gets unstuck, a small nonprofit gets a working website, a local business gets a customer-facing page, and the technology used to help them stays where it belongs.
 
-*The photograph above is illustrative stock, not a photo of a Base Impact neighbor or partner.*
+_The photograph above is illustrative stock, not a photo of a Base Impact neighbor or partner._

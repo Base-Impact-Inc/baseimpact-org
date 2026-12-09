@@ -1,10 +1,10 @@
 ---
-title: "Helping a New Florida Resident Find Work and Get Connected"
-description: "Base Impact helped a new Florida resident apply for jobs online, set up her donated computer, and provided on-site training — all in one visit."
+title: 'Helping a New Florida Resident Find Work and Get Connected'
+description: 'Base Impact helped a new Florida resident apply for jobs online, set up her donated computer, and provided on-site training — all in one visit.'
 date: 2026-10-20
 image: /assets/job-search-computer-training.jpg
-categories: ["Impact Stories"]
-tags: ["job search", "technology", "training", "new resident"]
+categories: ['Impact Stories']
+tags: ['job search', 'technology', 'training', 'new resident']
 featured: false
 draft: false
 ---
@@ -20,6 +20,7 @@ A woman had recently moved to Florida and was starting fresh. She needed a job, 
 In a single on-site visit, our volunteers:
 
 ### 1. Set up her donated computer
+
 - **Unboxed and configured** the donated computer
 - **Connected to Wi-Fi** and tested the internet connection
 - **Installed essential software** — web browser, email, and job search tools
@@ -27,6 +28,7 @@ In a single on-site visit, our volunteers:
 - **Configured security** — antivirus, firewall, and automatic updates
 
 ### 2. Helped with job applications
+
 - **Created profiles** on major job search platforms (Indeed, LinkedIn, etc.)
 - **Searched for local jobs** matching her skills and experience
 - **Filled out applications** together, explaining each step
@@ -34,6 +36,7 @@ In a single on-site visit, our volunteers:
 - **Set up job alerts** so new opportunities would come to her email
 
 ### 3. Provided on-site training
+
 - **Basic computer skills** — How to use the mouse, keyboard, and navigate the desktop
 - **Internet basics** — How to search, use bookmarks, and stay safe online
 - **Email management** — How to read, reply, and organize emails
@@ -43,6 +46,7 @@ In a single on-site visit, our volunteers:
 ## The impact
 
 By the end of the visit, this new Florida resident had:
+
 - A **working computer** with internet access
 - A **professional email** account
 - **Active job search profiles** on multiple platforms

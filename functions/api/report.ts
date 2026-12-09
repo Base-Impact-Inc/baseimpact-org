@@ -61,7 +61,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
   const { request, env } = context;
 
   try {
-    const body = await request.json() as {
+    const body = (await request.json()) as {
       resource_id?: string;
       resource_name?: string;
       issue_type?: string;
@@ -105,7 +105,10 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     // Turnstile verification — required when the secret is configured.
     const clientIp = request.headers.get('cf-connecting-ip') ?? 'unknown';
     if (env.TURNSTILE_SECRET) {
-      if (!turnstileToken || !(await verifyTurnstile(turnstileToken, env.TURNSTILE_SECRET, clientIp))) {
+      if (
+        !turnstileToken ||
+        !(await verifyTurnstile(turnstileToken, env.TURNSTILE_SECRET, clientIp))
+      ) {
         return new Response(JSON.stringify({ error: 'Verification failed' }), {
           status: 403,
           headers: { 'Content-Type': 'application/json' },

@@ -13,24 +13,16 @@
     "description": "Local food bank providing grocery assistance to individuals and families in need.",
     "hoursText": "Mon-Fri: 9am-5pm",
     "schedule": {},
-    "tags": [
-      "food",
-      "pantry",
-      "emergency"
-    ],
+    "tags": ["food", "pantry", "emergency"],
     "partnerType": "Food Bank",
     "capacityStatus": "OPEN",
     "group": "food",
-    "services": [
-      "Food"
-    ],
+    "services": ["Food"],
     "county": "Brevard",
     "lastVerified": "2026-11-20",
     "eligibility": "Open to individuals and families with low income",
     "documents": "Identification, proof of residence",
-    "languages": [
-      "English"
-    ],
+    "languages": ["English"],
     "accessibility": "Wheelchair accessible entrance",
     "mobileOnly": false,
     "source_type": "third-party",
@@ -62,24 +54,16 @@
     "description": "Provides a food pantry to individuals and families in need.",
     "hoursText": "Call for hours",
     "schedule": {},
-    "tags": [
-      "food",
-      "pantry",
-      "emergency"
-    ],
+    "tags": ["food", "pantry", "emergency"],
     "partnerType": "Church",
     "capacityStatus": "OPEN",
     "group": "food",
-    "services": [
-      "Food"
-    ],
+    "services": ["Food"],
     "county": "Brevard",
     "lastVerified": "2026-11-20",
     "eligibility": "Open to individuals and families",
     "documents": "None specified",
-    "languages": [
-      "English"
-    ],
+    "languages": ["English"],
     "accessibility": "Call for accessibility info",
     "mobileOnly": false,
     "source_type": "third-party",
@@ -111,24 +95,16 @@
     "description": "Food pantry providing food assistance to those in need.",
     "hoursText": "Call for hours",
     "schedule": {},
-    "tags": [
-      "food",
-      "pantry",
-      "emergency"
-    ],
+    "tags": ["food", "pantry", "emergency"],
     "partnerType": "Nonprofit",
     "capacityStatus": "OPEN",
     "group": "food",
-    "services": [
-      "Food"
-    ],
+    "services": ["Food"],
     "county": "Brevard",
     "lastVerified": "2026-11-20",
     "eligibility": "Open to individuals in need",
     "documents": "None specified",
-    "languages": [
-      "English"
-    ],
+    "languages": ["English"],
     "accessibility": "Call for info",
     "mobileOnly": false,
     "source_type": "third-party",
@@ -160,24 +136,16 @@
     "description": "St. Vincent de Paul Society provides food and when funds are available, financial aid. ONLY FOOD ASSISTANCE IS BEING OFFERED",
     "hoursText": "Call for hours",
     "schedule": {},
-    "tags": [
-      "food",
-      "pantry",
-      "emergency"
-    ],
+    "tags": ["food", "pantry", "emergency"],
     "partnerType": "Church",
     "capacityStatus": "OPEN",
     "group": "food",
-    "services": [
-      "Food"
-    ],
+    "services": ["Food"],
     "county": "Brevard",
     "lastVerified": "2026-11-20",
     "eligibility": "Open to individuals and families",
     "documents": "None specified",
-    "languages": [
-      "English"
-    ],
+    "languages": ["English"],
     "accessibility": "Call for accessibility info",
     "mobileOnly": false,
     "source_type": "third-party",
@@ -209,24 +177,16 @@
     "description": "Food Pantry.",
     "hoursText": "Call for hours",
     "schedule": {},
-    "tags": [
-      "food",
-      "pantry",
-      "emergency"
-    ],
+    "tags": ["food", "pantry", "emergency"],
     "partnerType": "Church",
     "capacityStatus": "OPEN",
     "group": "food",
-    "services": [
-      "Food"
-    ],
+    "services": ["Food"],
     "county": "Brevard",
     "lastVerified": "2026-11-20",
     "eligibility": "Open to all",
     "documents": "None specified",
-    "languages": [
-      "English"
-    ],
+    "languages": ["English"],
     "accessibility": "Call for accessibility info",
     "mobileOnly": false,
     "source_type": "third-party",

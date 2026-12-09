@@ -20,13 +20,13 @@ In dev, D1 bindings are unavailable, so the directory falls back to bundled snap
 
 ## Commands
 
-| Command | Action |
-|---|---|
-| `npm run dev` | Local dev server at localhost:4321 |
-| `npm run build` | Build to `dist/` — must pass before deploying |
-| `npm run preview` | Preview the built site locally |
-| `npm run db:seed` / `db:seed:local` | Seed resource data to remote / local D1 |
-| `npm run db:import-third-party` | Import provider-sourced resources (verify rows first) |
+| Command                             | Action                                                |
+| ----------------------------------- | ----------------------------------------------------- |
+| `npm run dev`                       | Local dev server at localhost:4321                    |
+| `npm run build`                     | Build to `dist/` — must pass before deploying         |
+| `npm run preview`                   | Preview the built site locally                        |
+| `npm run db:seed` / `db:seed:local` | Seed resource data to remote / local D1               |
+| `npm run db:import-third-party`     | Import provider-sourced resources (verify rows first) |
 
 ## Deploying
 

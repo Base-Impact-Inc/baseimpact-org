@@ -5,26 +5,26 @@ Every production site in this workspace uses the same audit layers. A push to
 
 ## Blocking (must pass before deploy)
 
-| Check | Tool | Command |
-| --- | --- | --- |
-| Build | Astro | `npm run build` |
-| Structured data / SEO | repo scripts | `npm run verify:seo` where present (JSON-LD, NAP, FAQ, schema match) |
-| Spelling | cspell 10.6.0 (pinned) | `npx cspell --config cspell.json ...` |
-| Formatting / spacing | Prettier 3.10.1 + Astro plugin 1.1.2 (pinned) | `npx prettier --plugin=prettier-plugin-astro --check ...` |
-| Clean tree | git | `git diff --exit-code` |
+| Check                 | Tool                                          | Command                                                              |
+| --------------------- | --------------------------------------------- | -------------------------------------------------------------------- |
+| Build                 | Astro                                         | `npm run build`                                                      |
+| Structured data / SEO | repo scripts                                  | `npm run verify:seo` where present (JSON-LD, NAP, FAQ, schema match) |
+| Spelling              | cspell 10.6.0 (pinned)                        | `npx cspell --config cspell.json ...`                                |
+| Formatting / spacing  | Prettier 3.10.1 + Astro plugin 1.1.2 (pinned) | `npx prettier --plugin=prettier-plugin-astro --check ...`            |
+| Clean tree            | git                                           | `git diff --exit-code`                                               |
 
 ## Report-only (review the log, do not block yet)
 
-| Check | Tool | Notes |
-| --- | --- | --- |
-| Broken links | Lychee (digest-pinned) | Checks built `dist/` |
-| Vulnerabilities / secrets | Trivy (digest-pinned) | Advisory scan |
-| Accessibility | Pa11y / axe | Browser-based; needs Chrome. CI job may skip if unavailable. |
-| WCAG 2.2 AA / AAA / ADA | local Playwright scripts | `scripts/a11y-*.cjs` on baseimpact; run against a local server. AAA is best-effort, not a deploy gate. |
-| Directory filters | Playwright smoke scripts | `node scripts/smoke-directory-filter.mjs`, `smoke-directory-filters.mjs`, `smoke-directory-mobile.mjs` against a local or production URL. |
-| AEO / AIEO | JSON-LD + robots.txt + sitemap + `llms.txt` | Structured data is blocking; `llms.txt` presence is advisory. |
-| Compliance | privacy/terms pages, cookie consent, NAP consistency | NAP is blocking where the repo has the check. |
-| Design | manual visual review | No automated visual diff yet. |
+| Check                     | Tool                                                 | Notes                                                                                                                                     |
+| ------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Broken links              | Lychee (digest-pinned)                               | Checks built `dist/`                                                                                                                      |
+| Vulnerabilities / secrets | Trivy (digest-pinned)                                | Advisory scan                                                                                                                             |
+| Accessibility             | Pa11y / axe                                          | Browser-based; needs Chrome. CI job may skip if unavailable.                                                                              |
+| WCAG 2.2 AA / AAA / ADA   | local Playwright scripts                             | `scripts/a11y-*.cjs` on baseimpact; run against a local server. AAA is best-effort, not a deploy gate.                                    |
+| Directory filters         | Playwright smoke scripts                             | `node scripts/smoke-directory-filter.mjs`, `smoke-directory-filters.mjs`, `smoke-directory-mobile.mjs` against a local or production URL. |
+| AEO / AIEO                | JSON-LD + robots.txt + sitemap + `llms.txt`          | Structured data is blocking; `llms.txt` presence is advisory.                                                                             |
+| Compliance                | privacy/terms pages, cookie consent, NAP consistency | NAP is blocking where the repo has the check.                                                                                             |
+| Design                    | manual visual review                                 | No automated visual diff yet.                                                                                                             |
 
 ## Run locally before pushing
 

@@ -1,4 +1,4 @@
-(function() {
+(function () {
   const dialog = document.getElementById('report-dialog');
   const form = document.getElementById('report-form');
   const cancelBtn = document.getElementById('report-cancel');
@@ -13,7 +13,7 @@
 
   if (!dialog || !form) return;
 
-  document.querySelectorAll('.report-issue-btn').forEach(btn => {
+  document.querySelectorAll('.report-issue-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       lastOpener = btn;
       resourceIdEl.value = btn.dataset.resourceId || '';
@@ -35,7 +35,8 @@
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const token = document.querySelector('.cf-turnstile input[name="cf-turnstile-response"]')?.value || '';
+    const token =
+      document.querySelector('.cf-turnstile input[name="cf-turnstile-response"]')?.value || '';
     submitBtn.disabled = true;
     statusEl.textContent = 'Sending…';
     try {

@@ -39,8 +39,14 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
   let sql = 'SELECT * FROM resources';
   const binds: string[] = [];
   const conditions: string[] = [];
-  if (county) { conditions.push('county = ?'); binds.push(county); }
-  if (group && group !== 'all') { conditions.push('help_group = ?'); binds.push(group); }
+  if (county) {
+    conditions.push('county = ?');
+    binds.push(county);
+  }
+  if (group && group !== 'all') {
+    conditions.push('help_group = ?');
+    binds.push(group);
+  }
   if (conditions.length) sql += ' WHERE ' + conditions.join(' AND ');
 
   try {
@@ -91,7 +97,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
           r.name.toLowerCase().includes(q) ||
           r.description.toLowerCase().includes(q) ||
           r.address.toLowerCase().includes(q) ||
-          (r.tags || []).some((t: string) => t.toLowerCase().includes(q)),
+          (r.tags || []).some((t: string) => t.toLowerCase().includes(q))
       );
     }
 

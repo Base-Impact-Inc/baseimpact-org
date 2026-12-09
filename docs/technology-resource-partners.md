@@ -24,7 +24,7 @@ The VA has partnered with it since 2014.[10]
 Receives used technology, refurbishes it, and provides it with training to
 transitioning active-duty members, veterans, and nonprofits that serve
 veterans; the VA describes three programs: IT training, technology reuse, and
-computer recycling.[1][10] It accepts working *and* non-working laptops,
+computer recycling.[1][10] It accepts working _and_ non-working laptops,
 iPads, tablets, cell phones, and computer parts, with free recycling and
 paid data-destruction/ITAD services for organizations.[1] Richmond-area
 recipients attend a basic computer-literacy class first; equipment can be
@@ -199,7 +199,7 @@ set to the day you re-check it.
   source for a scaled refurbishment program.
 - **AI compute / GPUs — no live general program found.** NVIDIA's Academic
   Grant Program offers cloud, hardware, and software grants but is currently
-  *not accepting new applications* and requires a full-time faculty member at
+  _not accepting new applications_ and requires a full-time faculty member at
   a PhD-granting institution.[8] The Foresight Institute's local-compute RFP
   ($30,000–$100,000 for community-owned clusters) closed 31 October 2026.[23]
   Track both for a future cycle; do not list either as available now. For an
@@ -226,7 +226,7 @@ set to the day you re-check it.
 
 The email came from an active-duty Navy member near Jacksonville needing a used
 GPU, compatible DDR5 RAM, and three case fans for a CAD/3D modeling build.
-Tech For Troops' published eligibility names veterans, Guard, and *transitioning*
+Tech For Troops' published eligibility names veterans, Guard, and _transitioning_
 active duty, but November 2026 coverage describes it giving laptops to active-duty
 military in need, and it runs periodic named giveaway events for military
 communities.[24] Treat it as a "call and ask" lead, not a guaranteed application.
@@ -241,12 +241,12 @@ inventory varies and it is closed Sunday and Monday.[35]
 
 The four URLs asked about:
 
-| Source | Decision | Reason |
-|---|---|---|
-| reuseitjax.com | **Added** (`res-tech-10`) | Real parts/repair/giveaway channel in Jacksonville; described as retail, not a free handout.[35][36] |
-| human-i-t.org | Already listed (`res-tech-3`) | No duplicate. Its old `/clients` service link was dead; updated to the live low-cost-devices page, which also documents Gold discounts for veterans in need.[37] |
-| digitunity.org | **Not added** to the people-facing directory | It builds systems and a partner network rather than supplying individuals directly; its member portal was temporarily unavailable when checked, so it belongs on the partners page as a coalition contact.[2] |
-| pcsforpeople.org/nonprofits | **Added** (`res-tech-7`) | Low-cost refurbished devices for income-qualified people and eligible nonprofits.[14] |
+| Source                      | Decision                                     | Reason                                                                                                                                                                                                        |
+| --------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| reuseitjax.com              | **Added** (`res-tech-10`)                    | Real parts/repair/giveaway channel in Jacksonville; described as retail, not a free handout.[35][36]                                                                                                          |
+| human-i-t.org               | Already listed (`res-tech-3`)                | No duplicate. Its old `/clients` service link was dead; updated to the live low-cost-devices page, which also documents Gold discounts for veterans in need.[37]                                              |
+| digitunity.org              | **Not added** to the people-facing directory | It builds systems and a partner network rather than supplying individuals directly; its member portal was temporarily unavailable when checked, so it belongs on the partners page as a coalition contact.[2] |
+| pcsforpeople.org/nonprofits | **Added** (`res-tech-7`)                     | Low-cost refurbished devices for income-qualified people and eligible nonprofits.[14]                                                                                                                         |
 
 Also added for the same reader: NMCRS interest-free loans and grants for active-duty
 Sailors and Marines,[30][31] Cell Phones For Soldiers' free phones and emergency

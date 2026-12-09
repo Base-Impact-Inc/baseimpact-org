@@ -3,19 +3,26 @@ const { chromium } = require('playwright');
 
 const BASE = process.env.BASE_URL || 'http://127.0.0.1:4321';
 const PAGES = ['/', '/directory', '/contact', '/donate', '/accessibility'];
-const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 async function focusVisible(page) {
   return page.evaluate(() => {
     const el = document.activeElement;
-    if (!el || el === document.body) return { ok: false, reason: 'no-focus', tag: el && el.tagName };
+    if (!el || el === document.body)
+      return { ok: false, reason: 'no-focus', tag: el && el.tagName };
     const cs = getComputedStyle(el);
     const rect = el.getBoundingClientRect();
-    const visible = rect.width > 0 && rect.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none';
+    const visible =
+      rect.width > 0 && rect.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none';
     const ok = visible && cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) >= 2;
     return {
       ok,
-      reason: ok ? null : !visible ? 'not-visible' : 'outline:' + cs.outlineStyle + ' ' + cs.outlineWidth,
+      reason: ok
+        ? null
+        : !visible
+          ? 'not-visible'
+          : 'outline:' + cs.outlineStyle + ' ' + cs.outlineWidth,
       tag: el.tagName,
       text: (el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 40),
       href: el.getAttribute('href'),
@@ -24,19 +31,16 @@ async function focusVisible(page) {
 }
 
 async function desc(page) {
-  return page.evaluate(
-    (sel) => {
-      const el = document.activeElement;
-      if (!el) return null;
-      return {
-        tag: el.tagName,
-        text: (el.textContent || '').trim().slice(0, 50),
-        aria: el.getAttribute('aria-label'),
-        href: el.getAttribute('href'),
-      };
-    },
-    null
-  );
+  return page.evaluate((sel) => {
+    const el = document.activeElement;
+    if (!el) return null;
+    return {
+      tag: el.tagName,
+      text: (el.textContent || '').trim().slice(0, 50),
+      aria: el.getAttribute('aria-label'),
+      href: el.getAttribute('href'),
+    };
+  }, null);
 }
 
 (async () => {
@@ -70,12 +74,20 @@ async function desc(page) {
     await page.waitForTimeout(120);
     const first = await page.evaluate(() => {
       const el = document.activeElement;
-      return el ? { tag: el.tagName, href: el.getAttribute('href'), text: (el.textContent || '').trim().slice(0, 40) } : null;
+      return el
+        ? {
+            tag: el.tagName,
+            href: el.getAttribute('href'),
+            text: (el.textContent || '').trim().slice(0, 40),
+          }
+        : null;
     });
     report.checks.firstTabStop = first;
     const skipHref = first && first.href ? first.href.split('#')[1] : null;
-    report.checks.skipLinkTargetsMain = !!skipHref && !!(await page.evaluate((id) => !!document.getElementById(id), skipHref));
-    if (!report.checks.skipLinkTargetsMain) report.violations.push('first tab stop is not a skip link into main content');
+    report.checks.skipLinkTargetsMain =
+      !!skipHref && !!(await page.evaluate((id) => !!document.getElementById(id), skipHref));
+    if (!report.checks.skipLinkTargetsMain)
+      report.violations.push('first tab stop is not a skip link into main content');
 
     // 2. tab sweep: focus visibility on every stop, trap detection
     const visited = [];
@@ -91,11 +103,15 @@ async function desc(page) {
       if (!v.ok) focusIssues.push({ ...d, reason: v.reason });
     }
     report.checks.distinctTabStops = visited.length;
-    report.checks.reachedMostFocusable = visited.length >= Math.max(3, Math.floor(inventory.visible * 0.6));
+    report.checks.reachedMostFocusable =
+      visited.length >= Math.max(3, Math.floor(inventory.visible * 0.6));
     if (!report.checks.reachedMostFocusable)
-      report.violations.push(`only ${visited.length} distinct tab stops reached of ${inventory.visible} visible focusable elements`);
+      report.violations.push(
+        `only ${visited.length} distinct tab stops reached of ${inventory.visible} visible focusable elements`
+      );
     report.checks.focusIndicatorIssues = focusIssues.slice(0, 10);
-    if (focusIssues.length) report.violations.push(`${focusIssues.length} tab stops had no visible focus indicator`);
+    if (focusIssues.length)
+      report.violations.push(`${focusIssues.length} tab stops had no visible focus indicator`);
 
     // 3. shift+tab moves backwards
     await page.keyboard.press('Shift+Tab');
@@ -121,17 +137,21 @@ async function desc(page) {
           const cs = getComputedStyle(menu);
           return {
             expanded: dd.querySelector('.nav-dropdown-trigger').getAttribute('aria-expanded'),
-            menuVisible: cs.display !== 'none' && cs.visibility !== 'hidden' && menu.getBoundingClientRect().height > 0,
+            menuVisible:
+              cs.display !== 'none' &&
+              cs.visibility !== 'hidden' &&
+              menu.getBoundingClientRect().height > 0,
           };
         });
         report.checks.dropdownEnterOpens = opened;
         await page.keyboard.press('Escape');
         await page.waitForTimeout(150);
-        const closed = await page.evaluate(
-          () => document.querySelector('.nav-dropdown-trigger').getAttribute('aria-expanded')
+        const closed = await page.evaluate(() =>
+          document.querySelector('.nav-dropdown-trigger').getAttribute('aria-expanded')
         );
         report.checks.dropdownEscapeCloses = closed;
-        if (opened.expanded !== 'true' || !opened.menuVisible) report.violations.push('dropdown did not open on Enter');
+        if (opened.expanded !== 'true' || !opened.menuVisible)
+          report.violations.push('dropdown did not open on Enter');
         if (closed !== 'false') report.violations.push('dropdown did not close on Escape');
       }
     }
@@ -139,14 +159,20 @@ async function desc(page) {
     // 5. no keyboard trap: focus must not be stuck on one element across repeated tabs
     const trap = await page.evaluate(() => {
       const el = document.activeElement;
-      return el ? el.tagName + '|' + (el.getAttribute('href') || (el.textContent || '').trim().slice(0, 20)) : 'none';
+      return el
+        ? el.tagName + '|' + (el.getAttribute('href') || (el.textContent || '').trim().slice(0, 20))
+        : 'none';
     });
     report.checks.finalFocus = trap;
 
     out.push(report);
     console.log(`\n${path}`);
-    console.log(`  lang=${report.checks.lang} firstTab=${JSON.stringify(report.checks.firstTabStop)}`);
-    console.log(`  focusable visible=${inventory.visible} distinctStops=${visited.length} focusIssues=${focusIssues.length}`);
+    console.log(
+      `  lang=${report.checks.lang} firstTab=${JSON.stringify(report.checks.firstTabStop)}`
+    );
+    console.log(
+      `  focusable visible=${inventory.visible} distinctStops=${visited.length} focusIssues=${focusIssues.length}`
+    );
     console.log(`  violations=${report.violations.length}`);
     for (const v of report.violations) console.log('    - ' + v);
   }
@@ -155,7 +181,9 @@ async function desc(page) {
   const total = out.reduce((n, r) => n + r.violations.length, 0);
   console.log(`\n=== KEYBOARD CHECK: ${out.length} pages, ${total} violation(s) ===`);
   require('fs').writeFileSync(
-    '/home/ubuntu/.hermes/cache/scratch/a11y-keyboard-' + new Date().toISOString().replace(/[:.]/g, '-') + '.json',
+    '/home/ubuntu/.hermes/cache/scratch/a11y-keyboard-' +
+      new Date().toISOString().replace(/[:.]/g, '-') +
+      '.json',
     JSON.stringify({ base: BASE, pages: out }, null, 2)
   );
   process.exit(total ? 1 : 0);

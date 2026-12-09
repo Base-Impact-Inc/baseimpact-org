@@ -9,6 +9,7 @@ The current directory is functional and feature-rich (136+ resources, distance s
 ## Current Architecture Assessment
 
 ### Strengths
+
 - Server-rendered HTML + progressive enhancement (works without JS)
 - Distance-first sorting (critical for crisis users)
 - Dual view: list + Leaflet map with category filtering
@@ -20,16 +21,16 @@ The current directory is functional and feature-rich (136+ resources, distance s
 
 ### Pain Points Identified
 
-| Area | Issue | Impact |
-|------|-------|--------|
-| **Filter Bar** | 7 controls + 10 category chips = ~400px vertical on mobile | Pushes results below fold; cognitive overload |
-| **Card Density** | 6 action buttons + tags + hours + description preview | Hard to scan; "Call" buried at bottom on mobile |
-| **Map/List Toggle** | Binary switch; map hidden by default | Users miss map; no hybrid view |
-| **Search** | No debounce indicator, no suggestions, no recent searches | Feels sluggish; no discoverability |
-| **Empty States** | Generic "no results" | Doesn't guide recovery (widen radius, clear filters) |
-| **Saved View** | Just a filter chip; no dedicated UX | Hard to review/manage saved items |
-| **Accessibility** | Focus order unclear in cards; map not keyboard-navigable | Screen reader / keyboard users blocked |
-| **Performance** | All 136+ cards in DOM at once | Slow initial paint on low-end devices |
+| Area                | Issue                                                      | Impact                                               |
+| ------------------- | ---------------------------------------------------------- | ---------------------------------------------------- |
+| **Filter Bar**      | 7 controls + 10 category chips = ~400px vertical on mobile | Pushes results below fold; cognitive overload        |
+| **Card Density**    | 6 action buttons + tags + hours + description preview      | Hard to scan; "Call" buried at bottom on mobile      |
+| **Map/List Toggle** | Binary switch; map hidden by default                       | Users miss map; no hybrid view                       |
+| **Search**          | No debounce indicator, no suggestions, no recent searches  | Feels sluggish; no discoverability                   |
+| **Empty States**    | Generic "no results"                                       | Doesn't guide recovery (widen radius, clear filters) |
+| **Saved View**      | Just a filter chip; no dedicated UX                        | Hard to review/manage saved items                    |
+| **Accessibility**   | Focus order unclear in cards; map not keyboard-navigable   | Screen reader / keyboard users blocked               |
+| **Performance**     | All 136+ cards in DOM at once                              | Slow initial paint on low-end devices                |
 
 ---
 
@@ -79,6 +80,7 @@ The current directory is functional and feature-rich (136+ resources, distance s
 ```
 
 **Key changes:**
+
 - Sticky header on scroll (desktop + mobile)
 - Mobile: single tap target opens full-screen filter sheet
 - Category chips in accordion groups (Essentials / Support / Crisis / Saved)
@@ -189,14 +191,15 @@ The current directory is functional and feature-rich (136+ resources, distance s
 ```
 
 **Key changes:**
-| Before | After |
-|--------|-------|
-| Distance buried in middle | **Distance badge top-left (sticky on scroll)** |
-| 6 equal buttons | **Primary: Call/Map/Web** — Secondary: Bus/Walk in overflow menu |
-| Save button in header | **Save stays top-right** (muscle memory) |
-| Hours stacked | **Address + Hours side-by-side** on ≥640px |
-| Description always visible | **Collapsible `<details>`** — reduces card height 30% |
-| Report at bottom | **Report in footer** with verification date |
+
+| Before                     | After                                                            |
+| -------------------------- | ---------------------------------------------------------------- |
+| Distance buried in middle  | **Distance badge top-left (sticky on scroll)**                   |
+| 6 equal buttons            | **Primary: Call/Map/Web** — Secondary: Bus/Walk in overflow menu |
+| Save button in header      | **Save stays top-right** (muscle memory)                         |
+| Hours stacked              | **Address + Hours side-by-side** on ≥640px                       |
+| Description always visible | **Collapsible `<details>`** — reduces card height 30%            |
+| Report at bottom           | **Report in footer** with verification date                      |
 
 ---
 
@@ -239,6 +242,7 @@ The current directory is functional and feature-rich (136+ resources, distance s
 ```
 
 **Key changes:**
+
 - Desktop: **Side-by-side** — list scrolls, map stays sticky
 - Map legend always visible (sticky top)
 - Mobile: retains toggle but each card has "Open in Maps" quick link
@@ -288,6 +292,7 @@ The current directory is functional and feature-rich (136+ resources, distance s
 ```
 
 **Behavior:**
+
 - Debounced (300ms) → updates results count live
 - `<datalist>` for instant tag/name completion (no JS needed)
 - Recent searches (last 5) persist in localStorage
@@ -339,15 +344,15 @@ The current directory is functional and feature-rich (136+ resources, distance s
 
 ### 7. Accessibility Hardening
 
-| Component | Fix |
-|-----------|-----|
+| Component          | Fix                                                                                                        |
+| ------------------ | ---------------------------------------------------------------------------------------------------------- |
 | **Resource cards** | `role="article"`, `aria-labelledby="card-{id}-name"`, focus order: name → primary actions → secondary info |
-| **Map** | Keyboard navigation: `Tab` to map, arrow keys pan, `+`/`-` zoom, `Enter` on marker opens popup |
-| **Filter sheet** | `inert` on background, focus trap, `Esc` closes, restore focus to trigger |
-| **Search** | `aria-live="polite"` on results count, `aria-controls` links input to grid |
-| **Distance badge** | `aria-label="2.3 miles away"` (not just "2.3 mi") |
-| **Save button** | `aria-pressed` toggles, `aria-label="Save {name} for later"` |
-| **Color contrast** | All text ≥ 4.5:1; badges use tinted backgrounds with on-tint text (already in CSS) |
+| **Map**            | Keyboard navigation: `Tab` to map, arrow keys pan, `+`/`-` zoom, `Enter` on marker opens popup             |
+| **Filter sheet**   | `inert` on background, focus trap, `Esc` closes, restore focus to trigger                                  |
+| **Search**         | `aria-live="polite"` on results count, `aria-controls` links input to grid                                 |
+| **Distance badge** | `aria-label="2.3 miles away"` (not just "2.3 mi")                                                          |
+| **Save button**    | `aria-pressed` toggles, `aria-label="Save {name} for later"`                                               |
+| **Color contrast** | All text ≥ 4.5:1; badges use tinted backgrounds with on-tint text (already in CSS)                         |
 
 ---
 
@@ -365,7 +370,10 @@ function renderVirtual() {
   const scrollTop = grid.parentElement.scrollTop;
   const viewportHeight = grid.parentElement.clientHeight;
   const startIdx = Math.max(0, Math.floor(scrollTop / CARD_HEIGHT_ESTIMATE) - VIRTUAL_BUFFER);
-  const endIdx = Math.min(matched.length, startIdx + Math.ceil(viewportHeight / CARD_HEIGHT_ESTIMATE) + VIRTUAL_BUFFER * 2);
+  const endIdx = Math.min(
+    matched.length,
+    startIdx + Math.ceil(viewportHeight / CARD_HEIGHT_ESTIMATE) + VIRTUAL_BUFFER * 2
+  );
 
   // Render only [startIdx, endIdx) with placeholder divs for spacing
   // Use CSS grid with `grid-template-rows: repeat(N, auto 1fr)` trick or
@@ -459,27 +467,27 @@ Current print.css hides interactive elements. Add:
 
 ## Implementation Priority
 
-| Phase | Tasks | Effort | Risk |
-|-------|-------|--------|------|
-| **1 — Quick wins** | Content-visibility, empty state, search clear button, chip groups accordion | Low | None |
+| Phase                 | Tasks                                                                        | Effort | Risk                             |
+| --------------------- | ---------------------------------------------------------------------------- | ------ | -------------------------------- |
+| **1 — Quick wins**    | Content-visibility, empty state, search clear button, chip groups accordion  | Low    | None                             |
 | **2 — Card redesign** | New ResourceCard.astro (distance badge, action bar, collapsible description) | Medium | Visual regression testing needed |
-| **3 — Filter bar** | Sticky header, mobile bottom sheet, active count badge | Medium | Focus management in dialog |
-| **4 — Hybrid map** | Desktop split pane, lazy map init, per-card map links | Medium | Leaflet CSS conflicts |
-| **5 — Saved UX** | Management bar, CSV export | Low | None |
-| **6 — Accessibility** | ARIA audit, keyboard map nav, focus traps | Medium | Testing with screen readers |
-| **7 — Performance** | Virtualized grid or content-visibility | Low | Layout shift if estimates wrong |
+| **3 — Filter bar**    | Sticky header, mobile bottom sheet, active count badge                       | Medium | Focus management in dialog       |
+| **4 — Hybrid map**    | Desktop split pane, lazy map init, per-card map links                        | Medium | Leaflet CSS conflicts            |
+| **5 — Saved UX**      | Management bar, CSV export                                                   | Low    | None                             |
+| **6 — Accessibility** | ARIA audit, keyboard map nav, focus traps                                    | Medium | Testing with screen readers      |
+| **7 — Performance**   | Virtualized grid or content-visibility                                       | Low    | Layout shift if estimates wrong  |
 
 ---
 
 ## Files to Modify
 
-| File | Changes |
-|------|---------|
-| `src/components/DirectoryApp.astro` | Filter bar restructure, hybrid map layout, search enhancements, empty state, saved bar |
-| `src/components/ResourceCard.astro` | Complete redesign (see proposal) |
-| `public/js/directory.js` | Virtual rendering, filter sheet logic, map lazy init, hybrid view sync, search debounce + suggestions |
-| `src/styles/global.css` | New utilities: `.distance-badge`, `.open-badge`, `.action-btn`, `.chip-group`, `.filter-sheet`, print QR |
-| `src/lib/resources/types.ts` | Add `permalink` field for print QR codes (optional) |
+| File                                | Changes                                                                                                  |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `src/components/DirectoryApp.astro` | Filter bar restructure, hybrid map layout, search enhancements, empty state, saved bar                   |
+| `src/components/ResourceCard.astro` | Complete redesign (see proposal)                                                                         |
+| `public/js/directory.js`            | Virtual rendering, filter sheet logic, map lazy init, hybrid view sync, search debounce + suggestions    |
+| `src/styles/global.css`             | New utilities: `.distance-badge`, `.open-badge`, `.action-btn`, `.chip-group`, `.filter-sheet`, print QR |
+| `src/lib/resources/types.ts`        | Add `permalink` field for print QR codes (optional)                                                      |
 
 ---
 
@@ -535,4 +543,4 @@ Current print.css hides interactive elements. Add:
 
 ---
 
-*Prepared for Base Impact resource directory redesign. All proposals preserve existing D1 backend, bilingual copy, and progressive-enhancement architecture.*
+_Prepared for Base Impact resource directory redesign. All proposals preserve existing D1 backend, bilingual copy, and progressive-enhancement architecture._

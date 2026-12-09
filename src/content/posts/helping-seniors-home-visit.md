@@ -1,10 +1,10 @@
 ---
-title: "A Home Visit to Help a Senior Neighbor Get Connected"
-description: "Base Impact volunteers visited a senior neighbor at home to provide technology help and a friendly check-in."
+title: 'A Home Visit to Help a Senior Neighbor Get Connected'
+description: 'Base Impact volunteers visited a senior neighbor at home to provide technology help and a friendly check-in.'
 date: 2026-10-29
 image: /assets/helping-seniors.jpg
-categories: ["Impact Stories"]
-tags: ["seniors", "home visit", "technology help", "Titusville", "digital inclusion"]
+categories: ['Impact Stories']
+tags: ['seniors', 'home visit', 'technology help', 'Titusville', 'digital inclusion']
 featured: false
 draft: false
 ---

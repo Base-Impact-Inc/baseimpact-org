@@ -4,10 +4,10 @@
 
 We take security seriously. The following versions are currently supported with security updates:
 
-| Version | Supported          |
-| ------- | ------------------ |
-| Latest  | ✅ Yes             |
-| Previous| ❌ No              |
+| Version  | Supported |
+| -------- | --------- |
+| Latest   | ✅ Yes    |
+| Previous | ❌ No     |
 
 ## Reporting a Vulnerability
 
@@ -32,7 +32,9 @@ Please include the following information in your report:
 ## Security Considerations for Base Impact
 
 ### Crisis User Safety
+
 This platform serves neighbors in crisis (homelessness, domestic violence, food insecurity). Security issues that could:
+
 - Expose user location or personal information
 - Compromise resource verification integrity
 - Enable impersonation of legitimate resources
@@ -41,18 +43,21 @@ This platform serves neighbors in crisis (homelessness, domestic violence, food 
 ...are treated as **CRITICAL** severity.
 
 ### Data Handling
+
 - **No PII stored** — We do not collect or store personally identifiable information from directory users
 - **Report submissions** — "Report an issue" forms collect optional email only for follow-up; stored in Cloudflare D1 with TTL
 - **Analytics** — Cloudflare Web Analytics (no cookies, no IP tracking)
 - **No authentication** — Public directory, no user accounts
 
 ### Infrastructure
+
 - **Cloudflare Workers** — Edge compute, DDoS protection included
 - **D1 Database** — SQLite at edge, parameterized queries only
 - **Turnstile** — Bot protection on forms
 - **Content Security Policy** — Configured via Cloudflare Workers headers
 
 ### Dependencies
+
 - `npm audit` run in CI on every PR
 - Dependabot alerts enabled
 - Only production dependencies in `package.json` (devDependencies excluded from build)

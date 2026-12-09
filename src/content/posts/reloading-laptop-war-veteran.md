@@ -1,10 +1,10 @@
 ---
-title: "Reloading a Laptop for a War Veteran"
-description: "Base Impact helped a war veteran by reloading and setting up his laptop — restoring his connection to family, benefits, and the digital world."
+title: 'Reloading a Laptop for a War Veteran'
+description: 'Base Impact helped a war veteran by reloading and setting up his laptop — restoring his connection to family, benefits, and the digital world.'
 date: 2026-10-15
 image: /assets/laptop-neat-desk.jpg
-categories: ["Impact Stories"]
-tags: ["veterans", "technology", "laptop", "support"]
+categories: ['Impact Stories']
+tags: ['veterans', 'technology', 'laptop', 'support']
 featured: false
 draft: false
 ---
@@ -18,6 +18,7 @@ A war veteran in Brevard County had a laptop that had become unusable. It was sl
 ## What we did
 
 Our volunteers took the laptop and:
+
 - **Backed up important files** — Photos, documents, and personal data were safely preserved
 - **Reinstalled the operating system** — A clean, up-to-date OS was installed
 - **Installed essential software** — Web browser, email client, PDF reader, and security tools
@@ -28,6 +29,7 @@ Our volunteers took the laptop and:
 ## The impact
 
 With a working laptop, this veteran can now:
+
 - **Stay connected** with family and friends through email and video calls
 - **Access VA benefits** and healthcare portals online
 - **Manage finances** and pay bills digitally

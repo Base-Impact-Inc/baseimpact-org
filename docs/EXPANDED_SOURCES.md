@@ -6,10 +6,10 @@ work or find essentials.
 
 ## Sources used
 
-| Source | URL pattern | Pages sampled | Result |
-|---|---|---|---|
-| findhelp.org | `https://www.findhelp.org/<category>/all?postal=32754` | First page (10 listings) of all 10 categories: food, housing, goods, transit, health, money, care, education, work, legal | 100 raw, 68 duplicates, 32 new + 34 from the earlier first pass |
-| 211 Brevard | `https://search.211brevard.org/search?...&query_type=taxonomy` | Pantries, Job Preparation/Search, plus 10 other topic pages fetched for coverage review | Pantry listings were already fully covered; 12 job listings yielded 8 unique new records |
+| Source       | URL pattern                                                    | Pages sampled                                                                                                             | Result                                                                                   |
+| ------------ | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| findhelp.org | `https://www.findhelp.org/<category>/all?postal=32754`         | First page (10 listings) of all 10 categories: food, housing, goods, transit, health, money, care, education, work, legal | 100 raw, 68 duplicates, 32 new + 34 from the earlier first pass                          |
+| 211 Brevard  | `https://search.211brevard.org/search?...&query_type=taxonomy` | Pantries, Job Preparation/Search, plus 10 other topic pages fetched for coverage review                                   | Pantry listings were already fully covered; 12 job listings yielded 8 unique new records |
 
 212 Brevard topic pages are blocked to the automation browser, so listing details were
 read from the rendered preview pane. Phone numbers were taken from visible page text;

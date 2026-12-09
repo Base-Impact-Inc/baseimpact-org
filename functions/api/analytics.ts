@@ -10,7 +10,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
   const { request, env } = context;
 
   try {
-    const body = await request.json() as { query?: string; results_count?: number };
+    const body = (await request.json()) as { query?: string; results_count?: number };
     const query = body.query?.trim() ?? '';
     const resultsCount = typeof body.results_count === 'number' ? body.results_count : 0;
 

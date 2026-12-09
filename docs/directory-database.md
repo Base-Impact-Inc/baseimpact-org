@@ -2,14 +2,14 @@
 
 The resource directory has one source of truth and one live store.
 
-| Layer | What it is | Where |
-|---|---|---|
-| Source of truth | The reviewed listing files, one per county | `src/lib/resources/data/*.ts` |
-| Live store | Cloudflare D1 `baseimpact-verify`, table `resources` | remote database |
-| Schema / migration | `CREATE TABLE IF NOT EXISTS resources (...)` | `migrations/0001_init.sql`, `src/schema.sql` |
-| Seed / upsert script | Projects the reviewed files into D1 | `scripts/seed-resources.mjs` |
-| Runtime reader | Reads D1, falls back to the bundled snapshot | `src/lib/resources/load.ts` |
-| Public API | Geo + search JSON endpoint | `functions/api/resources.ts` (`/api/resources`) |
+| Layer                | What it is                                           | Where                                           |
+| -------------------- | ---------------------------------------------------- | ----------------------------------------------- |
+| Source of truth      | The reviewed listing files, one per county           | `src/lib/resources/data/*.ts`                   |
+| Live store           | Cloudflare D1 `baseimpact-verify`, table `resources` | remote database                                 |
+| Schema / migration   | `CREATE TABLE IF NOT EXISTS resources (...)`         | `migrations/0001_init.sql`, `src/schema.sql`    |
+| Seed / upsert script | Projects the reviewed files into D1                  | `scripts/seed-resources.mjs`                    |
+| Runtime reader       | Reads D1, falls back to the bundled snapshot         | `src/lib/resources/load.ts`                     |
+| Public API           | Geo + search JSON endpoint                           | `functions/api/resources.ts` (`/api/resources`) |
 
 ## Keeping the database in sync
 
@@ -48,8 +48,11 @@ GET /api/resources?lat=28.61&lng=-80.81&radius=10&group=food&q=pantry&limit=50
 Response:
 
 ```json
-{ "resources": [ { "id": "res-1", "name": "…", "distanceMiles": 3.4, "…": "…" } ],
-  "total": 138, "returned": 50 }
+{
+  "resources": [{ "id": "res-1", "name": "…", "distanceMiles": 3.4, "…": "…" }],
+  "total": 138,
+  "returned": 50
+}
 ```
 
 ## Notes

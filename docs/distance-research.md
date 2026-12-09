@@ -4,7 +4,7 @@ Checked 2026-11-27. Question: does findhelp.org use a "better" distance calculat
 
 ## Conclusion
 
-No algorithm change is warranted. findhelp.org displays **straight-line (Haversine) distance from a ZIP-code centroid**. Our directory already does the same, then offers an optional road-distance upgrade through OSRM. The differing numbers come from *which point is used for ZIP 32754*, not from the formula.
+No algorithm change is warranted. findhelp.org displays **straight-line (Haversine) distance from a ZIP-code centroid**. Our directory already does the same, then offers an optional road-distance upgrade through OSRM. The differing numbers come from _which point is used for ZIP 32754_, not from the formula.
 
 ## Evidence
 
@@ -12,21 +12,21 @@ The findhelp food results for ZIP 32754 show Head Start at 2582 U.S. 1, Mims as 
 
 Our `/api/geocode?zip=32754` returns **28.6974, -80.8663** from zippopotam.us.[5][2] Nominatim places 2582 US 1 at **28.6679, -80.8462**.[3] From our ZIP point:
 
-| Measure | 2582 US 1 from 32754 |
-|---|---|
-| findhelp displayed distance | 6.89 mi[1] |
-| Haversine from our ZIP point | 2.37 mi |
-| OSRM driving distance from our ZIP point | 3.15 mi[4] |
+| Measure                                  | 2582 US 1 from 32754 |
+| ---------------------------------------- | -------------------- |
+| findhelp displayed distance              | 6.89 mi[1]           |
+| Haversine from our ZIP point             | 2.37 mi              |
+| OSRM driving distance from our ZIP point | 3.15 mi[4]           |
 
 Fitting a Haversine origin to all five findhelp distances gives **28.722, -80.943** with RMSE **0.055 miles**:
 
-| Location | findhelp | Haversine from fitted origin |
-|---|---|---|
-| Mims Elementary, 2582 US 1 | 6.89 | 6.96 |
-| Cuyler Park, 2329 Harry T Moore Ave | 7.54 | 7.55 |
-| Titusville Clinic, 611 N Singleton Ave | 9.37 | 9.30 |
-| Titusville Branch, 126 Grannis Ave S | 10.63 | 10.62 |
-| Coquina Elementary, 850 Knox McRae Dr | 13.41 | 13.48 |
+| Location                               | findhelp | Haversine from fitted origin |
+| -------------------------------------- | -------- | ---------------------------- |
+| Mims Elementary, 2582 US 1             | 6.89     | 6.96                         |
+| Cuyler Park, 2329 Harry T Moore Ave    | 7.54     | 7.55                         |
+| Titusville Clinic, 611 N Singleton Ave | 9.37     | 9.30                         |
+| Titusville Branch, 126 Grannis Ave S   | 10.63    | 10.62                        |
+| Coquina Elementary, 850 Knox McRae Dr  | 13.41    | 13.48                        |
 
 That fit is far too tight to be road routing. findhelp is using a different ZIP centroid (roughly 4-5 miles from ours), then applying plain great-circle distance. Reverse geocoding the fitted point returns Brevard County, Florida; we did not find a published source for that exact centroid, so it is not safe to hard-code it.
 

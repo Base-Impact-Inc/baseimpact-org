@@ -1,10 +1,10 @@
 ---
-title: "A Navy Builder in Northeast Florida, and the Parts That Could Finish His PC"
-description: "An active-duty Sailor working toward aerospace engineering asked for used PC parts. Here is the path we are putting in front of him — and how you can help."
+title: 'A Navy Builder in Northeast Florida, and the Parts That Could Finish His PC'
+description: 'An active-duty Sailor working toward aerospace engineering asked for used PC parts. Here is the path we are putting in front of him — and how you can help.'
 date: 2026-11-18
 image: /assets/active-duty-pc-build-cover-2026-11-18.jpg
-categories: ["Impact Stories"]
-tags: ["veterans", "active duty", "technology", "computer parts", "partnership"]
+categories: ['Impact Stories']
+tags: ['veterans', 'active duty', 'technology', 'computer parts', 'partnership']
 featured: false
 ---
 
@@ -57,4 +57,4 @@ If you have a working used graphics card, compatible DDR5 RAM, or three case fan
 
 We will share an update when he writes back. That was part of the request: keep in touch, and let us know what worked.
 
-*We have kept this story anonymous. No names, commands, or contact details from the original email are published.*
+_We have kept this story anonymous. No names, commands, or contact details from the original email are published._

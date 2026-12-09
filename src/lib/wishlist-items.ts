@@ -627,7 +627,7 @@ export const ITEMS: WishlistItem[] = [
   {
     id: 42,
     category: 'Portable Shower / Hygiene Program',
-    item: 'Dr. Bronner\'s Pure-Castile Liquid Soap (Baby Unscented, 32 oz)',
+    item: "Dr. Bronner's Pure-Castile Liquid Soap (Baby Unscented, 32 oz)",
     asin: 'B000JJYK7U',
     amazonUrl: 'https://www.amazon.com/dp/B000JJYK7U',
     altItem: 'Kirkland Signature Castile Soap (gallon, budget)',

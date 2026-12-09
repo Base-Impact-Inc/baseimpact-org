@@ -1,10 +1,10 @@
 ---
-title: "Internet Bill Fund Assistance — A Neighbor Gets Connected"
+title: 'Internet Bill Fund Assistance — A Neighbor Gets Connected'
 description: "Base Impact helped a neighbor facing an internet bill they couldn't pay — restoring their connection to work, school, benefits, and family. A local news story covered the assistance."
 date: 2026-10-21
 image: /assets/internet-bill-assistance-neighbor.jpg
-categories: ["Impact Stories"]
-tags: ["internet", "utility assistance", "connectivity", "community"]
+categories: ['Impact Stories']
+tags: ['internet', 'utility assistance', 'connectivity', 'community']
 featured: false
 draft: false
 ---
@@ -26,6 +26,7 @@ A neighbor in Brevard County reached out after falling behind on their internet 
 ## The impact
 
 With internet restored, this neighbor can now:
+
 - **Apply for jobs** and complete online applications
 - **Access telehealth** appointments and medical portals
 - **Support their children's** schoolwork and remote learning

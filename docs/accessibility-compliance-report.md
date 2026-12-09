@@ -12,17 +12,17 @@
 
 ## Results
 
-| Check | Coverage | Result |
-|---|---|---|
-| axe-core 4.8.4 (AAA + best-practice) | 57 routes, local build | **0 violations**, 8 needs-review nodes |
-| Strict text-contrast pass (alpha-blend + gradient aware) | every visible text node, 57 routes | **0 below 7:1 normal / 4.5:1 large; 0 below AA** |
-| Keyboard tab sweep | 9 interactive pages (forms, dialogs, dynamic widgets) | **pass** — skip link first, 100% of controls reachable, visible ring on every stop, Shift+Tab/Escape behave |
-| Focus-indicator sweep (panels opened) | same 9 pages | **pass** — every reached stop shows a ring |
-| Accessibility-tree structure | 57 routes | **pass** — one H1 first, ordered headings, banner/main/footer landmarks, `lang="en"`, no unnamed images |
-| 200% zoom / reflow | 57 routes | **pass** — no horizontal scroll anywhere |
-| Form confirmation behaviour | contact (success + error), story, directory report dialog, technology-access, event volunteer signup | **6/6 pass** — live-region announcements, error `role="alert"`, dialog does not auto-close, focus returns on close |
-| Timing limits | all timers reviewed | **pass** — no user-facing time limit; report dialog auto-close removed; counters honour `prefers-reduced-motion` |
-| Language / hreflang | 57 routes | **pass** — `lang="en"` everywhere; English-only site, so no `hreflang` set is required |
+| Check                                                    | Coverage                                                                                             | Result                                                                                                             |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| axe-core 4.8.4 (AAA + best-practice)                     | 57 routes, local build                                                                               | **0 violations**, 8 needs-review nodes                                                                             |
+| Strict text-contrast pass (alpha-blend + gradient aware) | every visible text node, 57 routes                                                                   | **0 below 7:1 normal / 4.5:1 large; 0 below AA**                                                                   |
+| Keyboard tab sweep                                       | 9 interactive pages (forms, dialogs, dynamic widgets)                                                | **pass** — skip link first, 100% of controls reachable, visible ring on every stop, Shift+Tab/Escape behave        |
+| Focus-indicator sweep (panels opened)                    | same 9 pages                                                                                         | **pass** — every reached stop shows a ring                                                                         |
+| Accessibility-tree structure                             | 57 routes                                                                                            | **pass** — one H1 first, ordered headings, banner/main/footer landmarks, `lang="en"`, no unnamed images            |
+| 200% zoom / reflow                                       | 57 routes                                                                                            | **pass** — no horizontal scroll anywhere                                                                           |
+| Form confirmation behaviour                              | contact (success + error), story, directory report dialog, technology-access, event volunteer signup | **6/6 pass** — live-region announcements, error `role="alert"`, dialog does not auto-close, focus returns on close |
+| Timing limits                                            | all timers reviewed                                                                                  | **pass** — no user-facing time limit; report dialog auto-close removed; counters honour `prefers-reduced-motion`   |
+| Language / hreflang                                      | 57 routes                                                                                            | **pass** — `lang="en"` everywhere; English-only site, so no `hreflang` set is required                             |
 
 ### Why the strict contrast pass matters
 
@@ -42,12 +42,12 @@ axe's `color-contrast-enhanced` check treats any ratio below its `minThreshold` 
 
 ## Needs-review register (8 axe incomplete nodes — none is a violation)
 
-| Page | Rule | Disposition |
-|---|---|---|
-| `/blog/november-weather-shelter-response` | `frame-tested` | YouTube-nocookie embed with a descriptive `title`; article text carries the same information. Third-party frame content cannot be inspected cross-origin. |
-| `/connect`, `/join` | `identical-links-same-purpose` (minor) | Repeated `info@baseimpact.org` / site link in distinct sections; each is unambiguous in context. |
-| `/contact`, `/programs/digital-skills`, `/share-your-story`, `/terms` | `identical-links-same-purpose` (minor) | Phone number repeated in header/footer/contact blocks; destinations identical but contexts differ. |
-| `/wishlist` | `identical-links-same-purpose` (minor) | First item's Amazon link also appears in the "prefer to give funds" area; both are product purchase links. |
+| Page                                                                  | Rule                                   | Disposition                                                                                                                                               |
+| --------------------------------------------------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/blog/november-weather-shelter-response`                             | `frame-tested`                         | YouTube-nocookie embed with a descriptive `title`; article text carries the same information. Third-party frame content cannot be inspected cross-origin. |
+| `/connect`, `/join`                                                   | `identical-links-same-purpose` (minor) | Repeated `info@baseimpact.org` / site link in distinct sections; each is unambiguous in context.                                                          |
+| `/contact`, `/programs/digital-skills`, `/share-your-story`, `/terms` | `identical-links-same-purpose` (minor) | Phone number repeated in header/footer/contact blocks; destinations identical but contexts differ.                                                        |
+| `/wishlist`                                                           | `identical-links-same-purpose` (minor) | First item's Amazon link also appears in the "prefer to give funds" area; both are product purchase links.                                                |
 
 These are AAA best-practice `2.4.9`-style checks; they do not affect the AA claim.
 
@@ -60,12 +60,12 @@ Both residuals from the earlier deploy are closed:
 
 Final live verification:
 
-| Check | Coverage | Result |
-|---|---|---|
-| axe-core 4.8.4 (AAA + best-practice) | 59 live URLs | **0 violations**, 8 needs-review nodes, 0 errors |
-| Document structure | same 59 URLs | every page has exactly 1 `h1` and 1 `main` |
-| Form confirmation behaviour | contact success/error, story, report dialog, both banners | **6/6 pass** |
-| Key pages | `/`, `/directory`, `/contact`, `/donate`, `/accessibility`, `/reports` | 200 (redirecting paths 307 to canonical trailing-slash URLs) |
+| Check                                | Coverage                                                               | Result                                                       |
+| ------------------------------------ | ---------------------------------------------------------------------- | ------------------------------------------------------------ |
+| axe-core 4.8.4 (AAA + best-practice) | 59 live URLs                                                           | **0 violations**, 8 needs-review nodes, 0 errors             |
+| Document structure                   | same 59 URLs                                                           | every page has exactly 1 `h1` and 1 `main`                   |
+| Form confirmation behaviour          | contact success/error, story, report dialog, both banners              | **6/6 pass**                                                 |
+| Key pages                            | `/`, `/directory`, `/contact`, `/donate`, `/accessibility`, `/reports` | 200 (redirecting paths 307 to canonical trailing-slash URLs) |
 
 The 8 needs-review nodes are the same third-party iframe and minor identical-link cases listed above; none is a violation.
 
