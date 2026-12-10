@@ -1,6 +1,6 @@
 # Base Impact — website
 
-Food, shelter, and help resources for Brevard, Volusia, and Orange County, Florida.
+Workforce, technology, and practical help resources for Brevard, Volusia, and Orange County, Florida.
 The resource directory at `/directory` reads a live Cloudflare D1 database, sorts by distance,
 and offers search, ZIP/GPS lookup, filters, a List/Map toggle, saved items, and print/CSV export.
 
@@ -17,6 +17,14 @@ npm run dev        # http://localhost:4321
 ```
 
 In dev, D1 bindings are unavailable, so the directory falls back to bundled snapshot data.
+
+## Workforce, grants, and the AI incubator
+
+- `/workforce` — day work, temp labor, temp agencies, job-search help, and a job-source index.
+- `/work-sources` — 39 sources with search and filters: day labor, temp agencies, job boards, and career help.
+- `/programs` — the nine current programs, including the AI Business Incubator pilot.
+- `/programs/ai-business-incubator` — the six-week small-business AI incubator pilot.
+- `/grants` — grant search starters, program summaries, and funder-facing impact notes for Base Impact Inc.
 
 ## Commands
 
@@ -56,6 +64,7 @@ legal/             nonprofit governance and grant documents
 - **PRD.md / PRODUCT.md / STRATEGIC-DIRECTION.md** — product and strategy
 - **docs/ASTRO-CLOUDFLARE-SPEC.md** — build → verify → deploy gate, D1 rules
 - **docs/CHANGE-LOG.md** — changes and verification of fixes
+- **MISSION-NOTES.md** — plain-language goals, wants, wishlist, tasks, and ideas
 - **docs/directory-database.md** — directory DB schema and seeding
 - **docs/design-recommendations.md** — design research and motion rules
 - **docs/impact-log.md** — impact stories told and pending

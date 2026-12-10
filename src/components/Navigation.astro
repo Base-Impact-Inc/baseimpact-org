@@ -1,11 +1,13 @@
 ---
 // Base Impact navigation — styled to match douglaspc.com Navigation.astro
 const findHelp = [
+  { href: '/get-help', label: 'Get Help Now (211)' },
   { href: '/directory', label: 'Resource Directory' },
   { href: '/technology-access', label: 'Technology Access' },
   { href: '/guide', label: 'Resource Guide' },
   { href: '/directory?filter=crisis', label: 'Crisis Help (211)' },
   { href: '/workforce', label: 'Workforce Hub' },
+  { href: '/work-sources', label: 'Job Sources' },
 ];
 
 const about = [
@@ -29,9 +31,14 @@ const resources = [
   { href: '/events', label: 'Events' },
   { href: '/photos', label: 'Photos' },
   { href: '/programs', label: 'Programs' },
+  { href: '/programs/ai-business-incubator', label: 'AI Business Incubator' },
   { href: '/grants/ai-toolkit', label: 'Grant Toolkit' },
   { href: '/ai-hardware-campaign', label: 'AI Hardware Campaign' },
-  { href: 'https://baseimpact.ai.studio', label: 'Work Search List' },
+  {
+    href: 'https://baseimpact.ai.studio',
+    label: 'Work Search List',
+    'data-external': 'https://baseimpact.ai.studio',
+  },
 ];
 
 const connect = [
@@ -152,7 +159,7 @@ const connect = [
                   <span class="sr-only"> (coming soon)</span>
                 </span>
               ) : (
-                <a href={s.href} class="dropdown-item">
+                <a href={s.href} class="dropdown-item" data-external={s['data-external']}>
                   <span>{s.label}</span>
                 </a>
               )
@@ -220,7 +227,10 @@ const connect = [
         <a href="/" class="mobile-nav-link">
           Home
         </a>
-        <a href="/directory" class="mobile-nav-link mobile-highlight">
+        <a href="/get-help" class="mobile-nav-link mobile-highlight">
+          Get Help Now
+        </a>
+        <a href="/directory" class="mobile-nav-link">
           Find Help Near You
         </a>
         <a href="/blog" class="mobile-nav-link">
@@ -768,6 +778,23 @@ const connect = [
       keywords: 'technology devices internet',
     },
     { title: 'Resource Guide', url: '/guide', keywords: 'guide help' },
+    {
+      title: 'Programs',
+      url: '/programs',
+      keywords: 'programs technology digital skills AI incubator',
+    },
+    { title: 'Workforce Hub', url: '/workforce', keywords: 'jobs day work temp labor career help' },
+    {
+      title: 'Job Sources',
+      url: '/work-sources',
+      keywords: 'job boards staffing agencies career help',
+    },
+    {
+      title: 'AI Business Incubator',
+      url: '/programs/ai-business-incubator',
+      keywords: 'incubator small business AI',
+    },
+    { title: 'Grants & Funding', url: '/grants', keywords: 'grants funding donations' },
     { title: 'Stories', url: '/blog', keywords: 'blog stories' },
     { title: 'About', url: '/about', keywords: 'about company' },
     { title: 'Contact', url: '/contact', keywords: 'contact email phone' },
@@ -925,7 +952,7 @@ const connect = [
       e.preventDefault();
       const external = link.getAttribute('data-external');
       // Navigate to masked path that proxies to the external URL
-      const maskedPath = `/external?url=${encodeURIComponent(external)}`;
+      const maskedPath = `/api/external?url=${encodeURIComponent(external)}`;
       window.location.href = maskedPath;
     }
   });

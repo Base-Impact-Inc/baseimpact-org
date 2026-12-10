@@ -14,6 +14,7 @@ export { ORANGE_RESOURCES } from './orange';
 export { STATEWIDE_RESOURCES } from './statewide';
 export { IMPORT_FINDHELP_EXPANDED } from './import-findhelp-expanded';
 export { IMPORT_SERVICES_EXPANDED } from './import-services-expanded';
+export { IMPORT_211_BREVARD } from './import-211brevard';
 
 import { BREVARD_RESOURCES } from './brevard';
 import { VOLUSIA_RESOURCES } from './volusia';
@@ -21,6 +22,7 @@ import { ORANGE_RESOURCES } from './orange';
 import { STATEWIDE_RESOURCES } from './statewide';
 import { IMPORT_FINDHELP_EXPANDED } from './import-findhelp-expanded';
 import { IMPORT_SERVICES_EXPANDED } from './import-services-expanded';
+import { IMPORT_211_BREVARD } from './import-211brevard';
 import { RESEARCH_ADDITIONS, RESEARCH_OVERRIDES } from './research-overrides';
 
 const BASE_RESOURCES: Resource[] = [
@@ -30,6 +32,7 @@ const BASE_RESOURCES: Resource[] = [
   ...STATEWIDE_RESOURCES,
   ...IMPORT_FINDHELP_EXPANDED,
   ...IMPORT_SERVICES_EXPANDED,
+  ...IMPORT_211_BREVARD,
 ];
 
 // Reviewed corrections and notes override the bulk import. Keeping them in

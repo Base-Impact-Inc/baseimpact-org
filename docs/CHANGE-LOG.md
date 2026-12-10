@@ -2,6 +2,22 @@
 
 Repo: `/home/eric/projects/baseimpact-org` · Production domain: `https://baseimpact.org` (only domain)
 
+## 2026-12-07 — Workforce hub, job source directory, AI incubator, and grant search starters (local changes; not deployed)
+
+### Changes
+- Added `/work-sources` and `src/data/jobSources.ts`: 39 sources across day work, temp agencies, job boards, and career help, with category filters, search, reset, and a no-results state. Linked from `/workforce` and the navigation.
+- Added `/programs/ai-business-incubator` and added it to `/programs` as the ninth core program.
+- Added a "Grant search starters" section to `/grants` and added the workforce/small-business pillar to the "Four pillars" summary; updated the impact stat to 9 programs.
+- Added navigation, route metadata, and search entry points for the new pages.
+- Added `MISSION-NOTES.md` (goals, wants, wishlist, tasks, next steps) and `docs/PILOT-PLAN.md` (six-week AI incubator pilot).
+- Corrected the Bluecrew source URL to the official `bluecrewjobs.com` site after an external link spot-check.
+
+### Verification (local build, not deployed)
+- [x] `npm run build` passes.
+- [x] `/work-sources/` returns 200 with 39 cards; `/workforce/`, `/programs/`, `/programs/ai-business-incubator/`, and `/grants/` return 200.
+- [x] Playwright: Temp agencies filter shows 12 results; search "PeopleReady" shows 1; Reset returns 39; 390px viewport has 0px horizontal overflow; no page errors.
+- [ ] Production deploy/verification (not part of this local update).
+
 ## 2026-11-27 — AI campaign expanded: rural enterprise, Life Group, skills training (deployed)
 
 - Added to `/ai-hardware-campaign/`: "From casework to local enterprise" (startups, websites, jobs, existing small businesses, shared tools, keeping value local), "What we intend to teach" (AI literacy, prompting, programming, web, ML, workplace skills), and a Life Group section with do/don't lists and join/ask CTAs.
