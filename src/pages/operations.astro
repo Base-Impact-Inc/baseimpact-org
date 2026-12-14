@@ -1,0 +1,1020 @@
+---
+// /operations — staff check-in & distribution tracker (device-local MVP).
+// No backend: data lives in this browser (localStorage) so the tool is
+// secure-by-construction (no public PII database) and needs no server
+// secrets. Export CSV/JSON for reports, backups, and moving to another
+// device. A PIN locks the app on shared devices.
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  title="Operations — Check-In & Distribution — Base Impact"
+  description="Fast check-in and distribution tracking for events and donation distribution days. Log who shows up and what they receive. Data stays on this device; export CSV/JSON for reports and backups."
+>
+  <section class="py-vh-3">
+    <div class="mx-auto max-w-3xl px-4">
+      <div class="text-center">
+        <p class="eyebrow">Staff &amp; Volunteers</p>
+        <h1 class="display-4 mt-3" style="color: var(--color-body);">
+          Check-In &amp; Distribution
+        </h1>
+        <p class="section-lead mt-4" style="text-align:center;">
+          A fast way to check people in at events and donation distribution days, note what was
+          given, and see who got what. Data is stored on this device — export CSV or JSON for
+          reports and backups.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pb-vh-2">
+    <div class="mx-auto max-w-6xl px-4">
+      <div id="ops-app">
+        <noscript>
+          <p class="card p-4">
+            This tool needs JavaScript enabled to check people in and save data on this device.
+          </p>
+        </noscript>
+      </div>
+    </div>
+  </section>
+
+  <section class="pb-vh-3">
+    <div class="mx-auto max-w-3xl px-4">
+      <div class="card p-5">
+        <h2 class="text-lg font-bold" style="color: var(--color-body);">
+          Privacy &amp; data
+        </h2>
+        <ul class="mt-2 text-sm text-muted space-y-1 list-disc pl-5">
+          <li>
+            Check-in and distribution data is saved in this browser on this device only. It is not
+            sent to a server or shown to other visitors.
+          </li>
+          <li>
+            Ask people before collecting names, and do not enter sensitive data (SSN, medical info,
+            shelter addresses, etc.).
+          </li>
+          <li>
+            Use <strong>Export CSV</strong> for reports/records and{' '}
+            <strong>Export all data (JSON)</strong> to back up or move data to another device.{' '}
+            <strong>Clear all data</strong> erases this device's data.
+          </li>
+          <li>
+            On a shared tablet/phone, tap <strong>Lock</strong> when done. This MVP is device-local;
+            a centralized multi-staff database needs a hosted backend (Cloudflare Access + a D1
+            table), which can be added later.
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .ops-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .ops-bar-left,
+    .ops-bar-right {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .ops-label {
+      font-size: 0.85rem;
+      color: var(--color-muted);
+    }
+    .ops-app select,
+    .ops-app input[type='text'],
+    .ops-app input[type='date'],
+    .ops-app input[type='password'] {
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid var(--color-line);
+      border-radius: 10px;
+      background: var(--color-card);
+      color: var(--color-body);
+      font-size: 1rem;
+      font-family: inherit;
+    }
+    .ops-new-session {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 10px;
+    }
+    .ops-columns {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 900px) {
+      .ops-columns {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    .ops-card {
+      border: 1px solid var(--color-line);
+      border-radius: 16px;
+      background: var(--color-card);
+      padding: 16px;
+    }
+    .ops-card h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin: 0 0 8px;
+      color: var(--color-body);
+    }
+    .ops-card h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 18px 0 8px;
+      color: var(--color-body);
+    }
+    .ops-hint {
+      font-size: 0.85rem;
+      color: var(--color-muted);
+      margin: 8px 0 0;
+    }
+    .ops-people {
+      list-style: none;
+      margin: 10px 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 42vh;
+      overflow: auto;
+    }
+    .ops-person {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--color-line);
+      border-radius: 12px;
+      cursor: pointer;
+      background: var(--color-page);
+    }
+    .ops-person.is-selected {
+      outline: 3px solid var(--color-accent);
+      border-color: var(--color-accent);
+    }
+    .ops-person-name {
+      font-weight: 600;
+      color: var(--color-body);
+    }
+    .ops-person-meta {
+      font-size: 0.8rem;
+      color: var(--color-muted);
+      margin-left: auto;
+      text-align: right;
+    }
+    .ops-remove {
+      background: none;
+      border: none;
+      color: var(--color-muted);
+      font-size: 1.25rem;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+    .ops-items {
+      display: grid;
+      gap: 8px;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      margin: 10px 0 12px;
+    }
+    .ops-item {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding: 12px;
+      border: 1px solid var(--color-line);
+      border-radius: 12px;
+      background: var(--color-page);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+    }
+    .ops-item.has-qty {
+      border-color: var(--color-accent);
+      background: var(--color-card);
+    }
+    .ops-item-name {
+      font-weight: 600;
+      color: var(--color-body);
+    }
+    .ops-item-qty {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--color-accent);
+    }
+    .ops-dist-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ops-summary {
+      display: flex;
+      gap: 16px;
+      margin: 4px 0 16px;
+      flex-wrap: wrap;
+    }
+    .ops-stat {
+      border: 1px solid var(--color-line);
+      border-radius: 12px;
+      padding: 12px 16px;
+      background: var(--color-card);
+      display: flex;
+      flex-direction: column;
+    }
+    .ops-stat-num {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--color-body);
+    }
+    .ops-stat-label {
+      font-size: 0.8rem;
+      color: var(--color-muted);
+    }
+    .ops-totals {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 8px;
+      display: grid;
+      gap: 4px;
+    }
+    .ops-totals li {
+      display: flex;
+      justify-content: space-between;
+      max-width: 340px;
+      padding: 5px 0;
+      border-bottom: 1px solid var(--color-line);
+      color: var(--color-body);
+    }
+    .ops-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 16px;
+    }
+    .ops-table th,
+    .ops-table td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--color-line);
+      vertical-align: top;
+      color: var(--color-body);
+    }
+    .ops-table th {
+      font-size: 0.85rem;
+      color: var(--color-muted);
+    }
+    .ops-report-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .ops-empty {
+      color: var(--color-muted);
+      font-size: 0.9rem;
+    }
+    .ops-lock,
+    .ops-setup {
+      max-width: 420px;
+      margin: 24px auto;
+      text-align: center;
+    }
+    .ops-lock form,
+    .ops-setup form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+      text-align: left;
+    }
+    .ops-pin {
+      text-align: center;
+      font-size: 1.2rem;
+      letter-spacing: 0.2em;
+    }
+    @media print {
+      .ops-app {
+        display: block !important;
+      }
+      .ops-app .no-print,
+      .ops-bar,
+      .ops-columns,
+      .ops-report-actions,
+      .ops-hint,
+      nav,
+      header,
+      footer {
+        display: none !important;
+      }
+      .ops-card {
+        border: none;
+        padding: 0;
+      }
+      .ops-table {
+        font-size: 12pt;
+      }
+    }
+  </style>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'bi_ops_v1';
+      const UNLOCK_KEY = 'bi_ops_unlocked';
+      const DEFAULT_ITEMS = [
+        { id: 'i_toothpaste', name: 'Toothpaste', category: 'Hygiene' },
+        { id: 'i_soap', name: 'Soap', category: 'Hygiene' },
+        { id: 'i_clothing', name: 'Clothing', category: 'Clothing' },
+        { id: 'i_shirts', name: 'Shirts', category: 'Clothing' },
+        { id: 'i_pants', name: 'Pants', category: 'Clothing' },
+        { id: 'i_jackets', name: 'Jackets', category: 'Clothing' },
+        { id: 'i_food', name: 'Food', category: 'Food' },
+        { id: 'i_other', name: 'Other', category: 'Other' },
+      ];
+
+      const $ = (sel, root = document) => root.querySelector(sel);
+      const uid = () =>
+        crypto.randomUUID
+          ? crypto.randomUUID()
+          : 'id' + Date.now() + Math.random().toString(16).slice(2);
+      const todayStr = () => new Date().toISOString().slice(0, 10);
+      const escapeHtml = (s) =>
+        String(s ?? '').replace(
+          /[&<>"']/g,
+          (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]
+        );
+
+      let state = loadState();
+      let ui = { tab: 'check-in', selectedId: null, showNew: false };
+      const lastGive = {}; // personId -> itemId (for undo)
+
+      function defaultState() {
+        return {
+          version: 1,
+          items: DEFAULT_ITEMS.map((i) => ({ ...i })),
+          sessions: [],
+          currentSessionId: null,
+          pinSalt: null,
+          pinHash: null,
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const s = JSON.parse(raw);
+          if (!s || !Array.isArray(s.items) || !Array.isArray(s.sessions)) return defaultState();
+          s.items = s.items.map((it) => ({
+            id: it.id,
+            name: String(it.name || 'Item'),
+            category: it.category || 'Other',
+          }));
+          s.sessions = s.sessions.map((ses) => ({
+            id: ses.id,
+            name: String(ses.name || 'Session'),
+            type: ses.type || 'Event',
+            date: ses.date || todayStr(),
+            people: (ses.people || []).map((p) => ({
+              id: p.id,
+              name: String(p.name || 'Unnamed'),
+              checkedIn: !!p.checkedIn,
+              items: (p.items || [])
+                .map((it) => ({ itemId: it.itemId, qty: Number(it.qty) || 0 }))
+                .filter((x) => x.qty > 0),
+            })),
+          }));
+          if (!s.sessions.some((x) => x.id === s.currentSessionId))
+            s.currentSessionId = s.sessions[0]?.id || null;
+          return s;
+        } catch {
+          return defaultState();
+        }
+      }
+
+      function save() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          /* storage unavailable */
+        }
+      }
+
+      function currentSession() {
+        return (
+          state.sessions.find((s) => s.id === state.currentSessionId) || state.sessions[0] || null
+        );
+      }
+
+      function selectedPerson(session) {
+        if (!session) return null;
+        return (
+          session.people.find((p) => p.id === ui.selectedId && p.checkedIn) ||
+          session.people.find((p) => p.checkedIn) ||
+          null
+        );
+      }
+
+      function isUnlocked() {
+        return sessionStorage.getItem(UNLOCK_KEY) === '1';
+      }
+
+      function sha256(text) {
+        return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then((b) =>
+          Array.from(new Uint8Array(b))
+            .map((x) => x.toString(16).padStart(2, '0'))
+            .join('')
+        );
+      }
+
+      function makeSalt() {
+        const buf = new Uint8Array(16);
+        crypto.getRandomValues(buf);
+        return Array.from(buf)
+          .map((b) => b.toString(16).padStart(2, '0'))
+          .join('');
+      }
+
+      function qtyMap(person) {
+        const m = {};
+        (person?.items || []).forEach((it) => {
+          m[it.itemId] = (m[it.itemId] || 0) + it.qty;
+        });
+        return m;
+      }
+
+      function itemsSummary(person) {
+        const q = qtyMap(person);
+        const parts = state.items.filter((i) => q[i.id]).map((i) => i.name + ' ×' + q[i.id]);
+        return parts.length ? parts.join(', ') : 'No items yet';
+      }
+
+      function itemsDetail(person) {
+        const q = qtyMap(person);
+        const parts = state.items.filter((i) => q[i.id]).map((i) => i.name + ' ×' + q[i.id]);
+        return parts.length ? parts.join(', ') : '—';
+      }
+
+      // ---------- Renderers ----------
+
+      function pinSetupHtml() {
+        return `
+          <div class="ops-card ops-setup">
+            <h2 style="font-size:1.25rem;">Set a PIN</h2>
+            <p class="ops-hint">This device holds names and what was given. Choose a 4+ digit PIN to lock it when you walk away.</p>
+            <form id="pin-form">
+              <input class="ops-pin" id="pin1" type="password" inputmode="numeric" placeholder="New PIN (4+ digits)" autocomplete="new-password" required />
+              <input class="ops-pin" id="pin2" type="password" inputmode="numeric" placeholder="Confirm PIN" autocomplete="new-password" required />
+              <button type="submit" class="btn btn-primary">Set PIN &amp; start</button>
+            </form>
+            <p class="ops-hint" id="pin-msg" role="alert"></p>
+          </div>`;
+      }
+
+      function lockHtml() {
+        return `
+          <div class="ops-card ops-lock">
+            <h2 style="font-size:1.25rem;">Operations locked</h2>
+            <p class="ops-hint">Enter your PIN to continue.</p>
+            <form id="unlock-form">
+              <input class="ops-pin" id="unlock-pin" type="password" inputmode="numeric" placeholder="PIN" autocomplete="off" required />
+              <button type="submit" class="btn btn-primary">Unlock</button>
+            </form>
+            <p class="ops-hint" id="unlock-msg" role="alert"></p>
+            <p class="ops-hint"><button type="button" class="btn btn-ghost" data-action="clear-all">Forgot PIN / clear all data</button></p>
+          </div>`;
+      }
+
+      function newSessionHtml() {
+        return `
+          <form id="new-session-form" class="ops-new-session">
+            <input id="ns-name" type="text" placeholder="Session name (e.g., December Distribution)" required />
+            <select id="ns-type">
+              <option>Event</option>
+              <option>Distribution day</option>
+            </select>
+            <input id="ns-date" type="date" value="${todayStr()}" required />
+            <button type="submit" class="btn btn-primary">Create</button>
+          </form>`;
+      }
+
+      function appHtml() {
+        const session = currentSession();
+        const people = session ? session.people.filter((p) => p.checkedIn) : [];
+        const selected = selectedPerson(session);
+
+        const sessionOptions =
+          state.sessions
+            .map(
+              (s) =>
+                `<option value="${s.id}"${s.id === (session?.id || state.currentSessionId) ? ' selected' : ''}>${escapeHtml(s.name)} — ${escapeHtml(s.type)} — ${escapeHtml(s.date)}</option>`
+            )
+            .join('') || `<option value="" disabled>No sessions yet</option>`;
+
+        const peopleRows = people.length
+          ? people
+              .map(
+                (p) => `
+                <li class="ops-person${p.id === selected?.id ? ' is-selected' : ''}" data-action="select-person" data-id="${p.id}">
+                  <span class="ops-person-name">${escapeHtml(p.name)}</span>
+                  <span class="ops-person-meta">${escapeHtml(itemsSummary(p))}</span>
+                  <button type="button" class="ops-remove" data-action="remove-person" data-id="${p.id}" title="Remove check-in" aria-label="Remove ${escapeHtml(p.name)}">×</button>
+                </li>`
+              )
+              .join('')
+          : `<li class="ops-empty">No one checked in yet.</li>`;
+
+        const distHtml = selected
+          ? `
+            <div class="ops-items">
+              ${state.items
+                .map((it) => {
+                  const q = qtyMap(selected)[it.id] || 0;
+                  return `<button type="button" class="ops-item${q ? ' has-qty' : ''}" data-action="give-item" data-id="${it.id}">
+                    <span class="ops-item-name">${escapeHtml(it.name)}</span>
+                    <span class="ops-item-qty">${q}</span>
+                  </button>`;
+                })
+                .join('')}
+            </div>
+            <div class="ops-dist-actions">
+              <button type="button" class="btn btn-outline" data-action="undo-last">Undo last</button>
+              <button type="button" class="btn btn-ghost" data-action="clear-items">Clear items</button>
+            </div>
+            <p class="ops-hint">Tap an item to give one to ${escapeHtml(selected.name)}. Use Undo last for mistakes.</p>
+          `
+          : `<p class="ops-hint">Check someone in (or tap a name on the left) to record items.</p>`;
+
+        const reportHtml = session
+          ? reportSessionHtml(session, people)
+          : `<p class="ops-empty">Create a session to see the report.</p>`;
+
+        return `
+          <div class="ops-bar no-print">
+            <div class="ops-bar-left">
+              <label class="ops-label" for="session-select">Session</label>
+              <select id="session-select">${sessionOptions}</select>
+              <button type="button" class="btn btn-outline" data-action="toggle-new">${ui.showNew ? 'Cancel' : 'New session'}</button>
+              ${ui.showNew ? newSessionHtml() : ''}
+            </div>
+            <div class="ops-bar-right">
+              <div role="tablist" style="display:flex;gap:4px;">
+                <button type="button" class="btn ${ui.tab === 'check-in' ? 'btn-primary' : 'btn-ghost'}" data-action="tab" data-tab="check-in">Check In</button>
+                <button type="button" class="btn ${ui.tab === 'report' ? 'btn-primary' : 'btn-ghost'}" data-action="tab" data-tab="report">Report</button>
+              </div>
+              <button type="button" class="btn btn-ghost" data-action="lock">Lock</button>
+            </div>
+          </div>
+
+          ${
+            ui.tab === 'check-in'
+              ? `
+            <div class="ops-columns">
+              <div class="ops-card">
+                <h2>Check someone in</h2>
+                <form id="checkin-form" style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <input id="checkin-name" type="text" placeholder="Name (first or alias)" autocomplete="off" style="flex:1 1 220px;" required />
+                  <button type="submit" class="btn btn-primary">Check in</button>
+                </form>
+                <p class="ops-hint">Type a name to check in or find an existing person.</p>
+                <h3>Checked in (${people.length})</h3>
+                <ul class="ops-people">${peopleRows}</ul>
+              </div>
+              <div class="ops-card">
+                <h2>Giving to: ${selected ? escapeHtml(selected.name) : '—'}</h2>
+                ${distHtml}
+              </div>
+            </div>
+            <div class="ops-card" style="margin-top:16px;">
+              <h2>Item catalog</h2>
+              <p class="ops-hint">Add items that aren't listed (e.g., Socks, hygiene kits, specific sizes).</p>
+              <form id="add-item-form" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+                <input id="add-item-name" type="text" placeholder="New item name" autocomplete="off" style="flex:1 1 220px;" required />
+                <button type="submit" class="btn btn-outline">Add item</button>
+              </form>
+              <p class="ops-hint" style="margin-top:8px;">Catalog: ${state.items.map((i) => escapeHtml(i.name)).join(' · ')}</p>
+            </div>
+          `
+              : `
+            <div class="ops-card no-print">
+              <h2>Report — ${escapeHtml(session ? session.name : 'No session')}</h2>
+              <p class="ops-hint">${escapeHtml(session ? session.type + ' · ' + session.date : '')}</p>
+            </div>
+            <div class="ops-card" style="margin-top:16px;">
+              ${reportHtml}
+            </div>
+          `
+          }
+        `;
+      }
+
+      function reportSessionHtml(session, people) {
+        const totals = {};
+        state.items.forEach((i) => (totals[i.id] = 0));
+        people.forEach((p) =>
+          p.items.forEach((it) => {
+            totals[it.itemId] = (totals[it.itemId] || 0) + it.qty;
+          })
+        );
+        const itemTotals = state.items
+          .map((i) => ({ name: i.name, qty: totals[i.id] || 0 }))
+          .filter((x) => x.qty > 0)
+          .sort((a, b) => b.qty - a.qty);
+
+        return `
+          <div class="ops-summary no-print">
+            <div class="ops-stat"><span class="ops-stat-num">${people.length}</span><span class="ops-stat-label">checked in</span></div>
+            <div class="ops-stat"><span class="ops-stat-num">${itemTotals.reduce((a, b) => a + b.qty, 0)}</span><span class="ops-stat-label">items given</span></div>
+          </div>
+          ${itemTotals.length ? `<h3>Items given (totals)</h3><ul class="ops-totals">${itemTotals.map((t) => `<li><span>${escapeHtml(t.name)}</span><strong>×${t.qty}</strong></li>`).join('')}</ul>` : ''}
+          <h3>Who got what</h3>
+          ${
+            people.length
+              ? `<table class="ops-table"><thead><tr><th>Name</th><th>Items received</th></tr></thead><tbody>${people
+                  .map(
+                    (p) =>
+                      `<tr><td>${escapeHtml(p.name)}</td><td>${escapeHtml(itemsDetail(p))}</td></tr>`
+                  )
+                  .join('')}</tbody></table>`
+              : `<p class="ops-empty">No check-ins yet.</p>`
+          }
+          <div class="ops-report-actions no-print">
+            <button type="button" class="btn btn-primary" data-action="csv-attendance">Attendance CSV</button>
+            <button type="button" class="btn btn-primary" data-action="csv-distribution">Distribution CSV</button>
+            <button type="button" class="btn btn-outline" data-action="print">Print</button>
+            <button type="button" class="btn btn-ghost" data-action="export-json">Export all data (JSON)</button>
+            <label class="btn btn-ghost" style="display:inline-flex;align-items:center;">Import data (JSON)<input type="file" id="import-json" accept="application/json,.json" hidden /></label>
+            <button type="button" class="btn btn-ghost" data-action="clear-session">Clear session</button>
+          </div>
+        `;
+      }
+
+      // ---------- Actions ----------
+
+      function checkIn(name) {
+        const session = currentSession();
+        if (!session) return;
+        const trimmed = name.trim();
+        if (!trimmed) return;
+        let person = session.people.find((p) => p.name.toLowerCase() === trimmed.toLowerCase());
+        if (!person) {
+          person = { id: uid(), name: trimmed, checkedIn: true, items: [] };
+          session.people.push(person);
+        } else {
+          person.checkedIn = true;
+        }
+        ui.selectedId = person.id;
+        save();
+        render();
+      }
+
+      function createSession(name, type, date) {
+        const session = {
+          id: uid(),
+          name: name.trim() || 'Session',
+          type: type || 'Event',
+          date: date || todayStr(),
+          people: [],
+        };
+        state.sessions.push(session);
+        state.currentSessionId = session.id;
+        ui.selectedId = null;
+        ui.showNew = false;
+        save();
+        render();
+      }
+
+      function addItem(name) {
+        const trimmed = name.trim();
+        if (!trimmed) return;
+        if (state.items.some((i) => i.name.toLowerCase() === trimmed.toLowerCase())) return;
+        state.items.push({ id: uid(), name: trimmed, category: 'Other' });
+        save();
+        render();
+      }
+
+      function giveItem(itemId) {
+        const session = currentSession();
+        const person = selectedPerson(session);
+        if (!person) return;
+        let it = person.items.find((x) => x.itemId === itemId);
+        if (!it) {
+          it = { itemId, qty: 0 };
+          person.items.push(it);
+        }
+        it.qty += 1;
+        lastGive[person.id] = itemId;
+        save();
+        render();
+      }
+
+      function undoLast() {
+        const session = currentSession();
+        const person = selectedPerson(session);
+        if (!person) return;
+        const itemId = lastGive[person.id];
+        if (!itemId) return;
+        const it = person.items.find((x) => x.itemId === itemId);
+        if (it) {
+          it.qty -= 1;
+          if (it.qty <= 0) person.items = person.items.filter((x) => x.itemId !== itemId);
+        }
+        delete lastGive[person.id];
+        save();
+        render();
+      }
+
+      function clearItems() {
+        const session = currentSession();
+        const person = selectedPerson(session);
+        if (!person) return;
+        person.items = [];
+        delete lastGive[person.id];
+        save();
+        render();
+      }
+
+      function removePerson(id) {
+        const session = currentSession();
+        if (!session) return;
+        session.people = session.people.filter((p) => p.id !== id);
+        if (ui.selectedId === id) ui.selectedId = null;
+        delete lastGive[id];
+        save();
+        render();
+      }
+
+      function download(filename, text, type = 'text/csv;charset=utf-8') {
+        const blob = new Blob([text], { type });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      const csvEsc = (v) => {
+        const s = String(v ?? '');
+        return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      };
+
+      function csvAttendance(session) {
+        const rows = [['Session', 'Date', 'Type', 'Name', 'CheckedIn'].join(',')];
+        session.people
+          .filter((p) => p.checkedIn)
+          .forEach((p) => {
+            rows.push(
+              [session.name, session.date, session.type, p.name, 'Yes'].map(csvEsc).join(',')
+            );
+          });
+        return rows.join('\n');
+      }
+
+      function csvDistribution(session) {
+        const rows = [['Session', 'Date', 'Type', 'Person', 'Item', 'Qty'].join(',')];
+        session.people
+          .filter((p) => p.checkedIn)
+          .forEach((p) => {
+            p.items.forEach((it) => {
+              const item = state.items.find((i) => i.id === it.itemId);
+              rows.push(
+                [
+                  session.name,
+                  session.date,
+                  session.type,
+                  p.name,
+                  item ? item.name : 'Item',
+                  it.qty,
+                ]
+                  .map(csvEsc)
+                  .join(',')
+              );
+            });
+          });
+        return rows.join('\n');
+      }
+
+      function exportJson() {
+        const { pinSalt, pinHash, ...data } = state;
+        download(
+          'baseimpact-operations-' + todayStr() + '.json',
+          JSON.stringify(data, null, 2),
+          'application/json'
+        );
+      }
+
+      async function importJson(file) {
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+          if (!data || !Array.isArray(data.sessions) || !Array.isArray(data.items))
+            throw new Error('bad file');
+          // sanitize
+          data.items = data.items.map((it) => ({
+            id: it.id,
+            name: String(it.name || 'Item'),
+            category: it.category || 'Other',
+          }));
+          data.sessions = data.sessions.map((ses) => ({
+            id: ses.id,
+            name: String(ses.name || 'Session'),
+            type: ses.type || 'Event',
+            date: ses.date || todayStr(),
+            people: (ses.people || []).map((p) => ({
+              id: p.id,
+              name: String(p.name || 'Unnamed'),
+              checkedIn: !!p.checkedIn,
+              items: (p.items || [])
+                .map((it) => ({ itemId: it.itemId, qty: Number(it.qty) || 0 }))
+                .filter((x) => x.qty > 0),
+            })),
+          }));
+          if (!data.sessions.some((x) => x.id === data.currentSessionId))
+            data.currentSessionId = data.sessions[0]?.id || null;
+          data.pinSalt = null;
+          data.pinHash = null; // require PIN setup after import
+          state = data;
+          save();
+          ui = { tab: 'check-in', selectedId: null, showNew: false };
+          sessionStorage.removeItem(UNLOCK_KEY);
+          render();
+        } catch {
+          alert('Could not import that JSON file.');
+        }
+      }
+
+      // ---------- Binding / render ----------
+
+      function bindApp() {
+        const checkinForm = $('#checkin-form');
+        if (checkinForm)
+          checkinForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            checkIn($('#checkin-name').value);
+            $('#checkin-name').value = '';
+            $('#checkin-name').focus();
+          });
+
+        const newForm = $('#new-session-form');
+        if (newForm)
+          newForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            createSession($('#ns-name').value, $('#ns-type').value, $('#ns-date').value);
+          });
+
+        const sel = $('#session-select');
+        if (sel)
+          sel.addEventListener('change', () => {
+            state.currentSessionId = sel.value || null;
+            ui.selectedId = null;
+            save();
+            render();
+          });
+
+        const imp = $('#import-json');
+        if (imp)
+          imp.addEventListener('change', () => {
+            if (imp.files && imp.files[0]) importJson(imp.files[0]);
+            imp.value = '';
+          });
+
+        const addForm = $('#add-item-form');
+        if (addForm)
+          addForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            addItem($('#add-item-name').value);
+          });
+      }
+
+      function handleAction(action, el) {
+        const session = currentSession();
+
+        if (action === 'tab') {
+          ui.tab = el.dataset.tab;
+          render();
+        } else if (action === 'toggle-new') {
+          ui.showNew = !ui.showNew;
+          render();
+        } else if (action === 'select-person') {
+          ui.selectedId = el.dataset.id;
+          render();
+        } else if (action === 'remove-person') {
+          removePerson(el.dataset.id);
+        } else if (action === 'give-item') {
+          giveItem(el.dataset.id);
+        } else if (action === 'undo-last') {
+          undoLast();
+        } else if (action === 'clear-items') {
+          clearItems();
+        } else if (action === 'lock') {
+          sessionStorage.removeItem(UNLOCK_KEY);
+          render();
+        } else if (action === 'csv-attendance') {
+          if (session) download('attendance-' + session.date + '.csv', csvAttendance(session));
+        } else if (action === 'csv-distribution') {
+          if (session) download('distribution-' + session.date + '.csv', csvDistribution(session));
+        } else if (action === 'print') {
+          window.print();
+        } else if (action === 'export-json') {
+          exportJson();
+        } else if (action === 'clear-session') {
+          if (!session) return;
+          if (confirm('Clear this session and all its check-ins? This cannot be undone.')) {
+            state.sessions = state.sessions.filter((s) => s.id !== session.id);
+            state.currentSessionId = state.sessions[0]?.id || null;
+            ui.selectedId = null;
+            save();
+            render();
+          }
+        } else if (action === 'clear-all') {
+          if (
+            confirm(
+              'Clear ALL data on this device (all sessions, people, items)? This cannot be undone.'
+            )
+          ) {
+            state = defaultState();
+            save();
+            sessionStorage.removeItem(UNLOCK_KEY);
+            ui = { tab: 'check-in', selectedId: null, showNew: false };
+            render();
+          }
+        }
+      }
+
+      function render() {
+        const app = $('#ops-app');
+        if (!app) return;
+        if (!state.pinHash) {
+          app.innerHTML = pinSetupHtml();
+          const form = $('#pin-form');
+          if (form)
+            form.addEventListener('submit', async (e) => {
+              e.preventDefault();
+              const p1 = $('#pin1').value;
+              const p2 = $('#pin2').value;
+              const msg = $('#pin-msg');
+              if (p1.length < 4 || !/^\d+$/.test(p1)) {
+                msg.textContent = 'Use at least 4 digits.';
+                return;
+              }
+              if (p1 !== p2) {
+                msg.textContent = 'PINs do not match.';
+                return;
+              }
+              const salt = makeSalt();
+              state.pinSalt = salt;
+              state.pinHash = await sha256(salt + p1);
+              save();
+              sessionStorage.setItem(UNLOCK_KEY, '1');
+              render();
+            });
+          return;
+        }
+        if (!isUnlocked()) {
+          app.innerHTML = lockHtml();
+          const form = $('#unlock-form');
+          if (form)
+            form.addEventListener('submit', async (e) => {
+              e.preventDefault();
+              const pin = $('#unlock-pin').value;
+              const msg = $('#unlock-msg');
+              const hash = await sha256((state.pinSalt || '') + pin);
+              if (hash === state.pinHash) {
+                sessionStorage.setItem(UNLOCK_KEY, '1');
+                render();
+              } else {
+                msg.textContent = 'Incorrect PIN.';
+              }
+            });
+          return;
+        }
+        app.innerHTML = appHtml();
+        bindApp();
+      }
+
+      // delegated actions (on the persistent #ops-app container)
+      $('#ops-app').addEventListener('click', (e) => {
+        const el = e.target.closest('[data-action]');
+        if (el) handleAction(el.dataset.action, el);
+      });
+
+      render();
+    })();
+  </script>
+</Base>
