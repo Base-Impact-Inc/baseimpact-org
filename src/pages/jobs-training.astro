@@ -1,0 +1,137 @@
+---
+// Jobs & Training — public view of the BrevardPC CRM's job-connect feed.
+// SSR (per request) so listings stay current; reads the CRM's PII-free public
+// endpoint (/api/public/opportunities). Configure CRM_OPPORTUNITIES_URL (and
+// optional CRM_ACCESS_CLIENT_ID/SECRET for Cloudflare Access service auth) as
+// env vars. If the feed isn't reachable yet, the page renders a helpful
+// fallback instead of an empty state — never fake listings.
+import Base from '../layouts/Base.astro';
+import { env } from 'cloudflare:workers';
+
+export const prerender = false;
+
+const crmUrl = (env as any)?.CRM_OPPORTUNITIES_URL || '';
+
+async function fetchOpportunities() {
+  if (!crmUrl) return null;
+  const headers: Record<string, string> = {};
+  const clientId = (env as any)?.CRM_ACCESS_CLIENT_ID;
+  const clientSecret = (env as any)?.CRM_ACCESS_CLIENT_SECRET;
+  if (clientId && clientSecret) {
+    headers['Cf-Access-Client-Id'] = clientId;
+    headers['Cf-Access-Client-Secret'] = clientSecret;
+  }
+  try {
+    const res = await fetch(crmUrl, { headers, cf: { cacheTtl: 300 } as any });
+    if (!res.ok) return null;
+    return (await res.json()) as { jobs?: any[]; trainings?: any[] };
+  } catch {
+    return null;
+  }
+}
+
+const data = await fetchOpportunities();
+const jobs = data?.jobs || [];
+const trainings = data?.trainings || [];
+const ready = jobs.length + trainings.length > 0;
+
+const esc = (s: unknown) =>
+  String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+---
+
+<Base
+  title="Jobs & Training — Base Impact"
+  description="Open local jobs and free/low-cost training and certifications in Brevard County — plus help finding the right fit."
+>
+  <section class="py-vh-3">
+    <div class="text-center max-w-3xl mx-auto">
+      <p class="eyebrow">Job Connect</p>
+      <h1 class="display-4 mt-3" style="color: var(--color-body);">
+        Find Work. Build Skills.
+      </h1>
+      <p class="section-lead mx-auto mt-4" style="text-align:center;">
+        Open roles and skill-building trainings from our network — with the skills each one needs,
+        so you can see the path from where you are to where you want to be.
+      </p>
+    </div>
+  </section>
+
+  <section class="pb-vh-2">
+    <div class="mx-auto max-w-5xl px-4">
+      {!ready && (
+        <div class="card p-6 mb-8" style="border:1px solid var(--color-line, #e3e0d8); border-radius:14px;">
+          <h2 class="text-xl font-bold mb-2" style="color: var(--color-body);">Live feed warming up</h2>
+          <p class="text-muted mb-3" style="color: var(--color-muted, #6b6860);">
+            We're connecting the live job and training feed. In the meantime, you can still get
+            hands-on help — resume coaching, skills training, and introductions to local employers.
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <a class="btn-primary" href="/get-help">Get help now</a>
+            <a class="btn-ghost" href="/workforce">Visit the Workforce Hub</a>
+          </div>
+        </div>
+      )}
+
+      {jobs.length > 0 && (
+        <section class="mb-vh-2" aria-labelledby="jobs-heading">
+          <h2 id="jobs-heading" class="text-2xl font-bold mb-4" style="color: var(--color-body);">Open jobs</h2>
+          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {jobs.map((j: any) => (
+              <div class="lp-card p-4 flex flex-col" style="border:1px solid var(--color-line, #e3e0d8); border-radius:14px;">
+                <h3 class="text-lg font-bold" style="color: var(--color-body);">{esc(j.title)}</h3>
+                <p class="text-sm mt-1" style="color: var(--color-muted, #6b6860);">
+                  {[j.employer, j.location, j.type].filter(Boolean).map(esc).join(' · ')}
+                </p>
+                {j.description && <p class="text-sm mt-2 flex-grow" style="color: var(--color-body);">{esc(j.description)}</p>}
+                {j.skills?.length > 0 && (
+                  <div class="flex flex-wrap gap-1 mt-3">
+                    {j.skills.map((s: string) => <span class="badge" style="font-size:11px;">{esc(s)}</span>)}
+                  </div>
+                )}
+                <div class="mt-3 flex items-center gap-3">
+                  {j.url ? <a class="btn-primary sm" href={esc(j.url)} target="_blank" rel="noopener">Apply</a> : <span class="text-xs text-muted">Apply through the network</span>}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {trainings.length > 0 && (
+        <section class="mb-vh-2" aria-labelledby="training-heading">
+          <h2 id="training-heading" class="text-2xl font-bold mb-4" style="color: var(--color-body);">Trainings & certifications</h2>
+          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {trainings.map((t: any) => (
+              <div class="lp-card p-4 flex flex-col" style="border:1px solid var(--color-line, #e3e0d8); border-radius:14px;">
+                <h3 class="text-lg font-bold" style="color: var(--color-body);">{esc(t.title)}</h3>
+                <p class="text-sm mt-1" style="color: var(--color-muted, #6b6860);">
+                  {[t.provider, t.location, t.cost, t.schedule].filter(Boolean).map(esc).join(' · ')}
+                </p>
+                {t.description && <p class="text-sm mt-2 flex-grow" style="color: var(--color-body);">{esc(t.description)}</p>}
+                {t.skills?.length > 0 && (
+                  <div class="flex flex-wrap gap-1 mt-3">
+                    {t.skills.map((s: string) => <span class="badge" style="font-size:11px;">{esc(s)}</span>)}
+                  </div>
+                )}
+                <div class="mt-3">
+                  {t.url ? <a class="btn-primary sm" href={esc(t.url)} target="_blank" rel="noopener">Register</a> : <span class="text-xs text-muted">Register through the network</span>}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section class="py-vh-2 text-center">
+        <div class="max-w-2xl mx-auto">
+          <h2 class="text-xl font-bold mb-2" style="color: var(--color-body);">Not sure where to start?</h2>
+          <p class="text-muted mb-4" style="color: var(--color-muted, #6b6860);">
+            Tell us your goal — a job, a skill, or a credential — and we'll match you with the right
+            opening or training and help you take the next step.
+          </p>
+          <a class="btn-primary" href="/get-help">Ask us for a match</a>
+        </div>
+      </section>
+    </div>
+  </section>
+</Base>
