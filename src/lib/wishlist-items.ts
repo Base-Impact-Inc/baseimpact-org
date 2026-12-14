@@ -40,7 +40,8 @@ export interface SourcingItem {
   tier: Tier;
 }
 
-export { WISHLIST_ITEMS as ITEMS }; export const WISHLIST_ITEMS: WishlistItem[] = [
+export { WISHLIST_ITEMS as ITEMS };
+export const WISHLIST_ITEMS: WishlistItem[] = [
   {
     id: 1,
     category: 'Tools & land care',
@@ -422,4 +423,3 @@ export const SOURCING_ITEMS: SourcingItem[] = [
     tier: 'critical',
   },
 ];
-
