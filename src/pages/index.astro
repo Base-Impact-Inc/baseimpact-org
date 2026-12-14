@@ -319,11 +319,20 @@ const stories = (await getCollection('posts', (p) => !p.data.draft))
     <div class="px-4 sm:px-6 text-center">
       <p class="section-lead mx-auto" style="text-align: center;">
         Staff &amp; volunteers: use <strong>Operations</strong> to check people in at events and
-        donation distribution days, note what was given, and see who got what.
+        donation distribution days, note what was given, and see who got what. For live distribution
+        days, open the <strong>Distribution Tracking Board</strong>.
       </p>
-      <div class="mt-4">
+      <div class="mt-4 flex flex-wrap items-center justify-center gap-3">
         <a href="/operations" class="btn btn-primary btn-lg">
           Open Operations / Check-In
+        </a>
+        <a
+          href="https://baseimpact-distribution.ai.studio/"
+          class="btn btn-outline btn-lg"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Distribution Tracking Board
         </a>
       </div>
     </div>
