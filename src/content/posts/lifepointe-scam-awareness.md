@@ -3,6 +3,13 @@ title: 'Scam Awareness at LifePointe Ministries: Protecting Neighbors from Fraud
 description: 'A free community scam-awareness event at LifePointe Ministries in Titusville, with detectives from the Titusville Police Department answering questions.'
 date: 2026-10-21
 image: /assets/lifepointe-scam-event.jpg
+images:
+  - src: /assets/lifepointe-scam-event.jpg
+    alt: 'Community members at a scam-awareness event at LifePointe Ministries in Titusville.'
+    caption: 'The scam-awareness gathering at LifePointe Ministries.'
+  - src: /assets/lifepointe-scam-education-flyer-2026-10-20.jpg
+    alt: 'Flyer for a free community presentation on scams, frauds, and staying safe, hosted by LifePointe Ministries with the Titusville Police Department.'
+    caption: 'Event flyer: Community Presentation — Scams, Frauds, Staying Safe.'
 categories: ['Community News']
 tags:
   [

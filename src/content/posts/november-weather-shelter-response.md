@@ -3,6 +3,31 @@ title: 'Days at the Weather Shelter: Serving Neighbors Through Rain and Flooding
 description: 'A few days spent alongside LifePointe Ministries as its Titusville weather shelter opened for neighbors during heavy rain and flooding.'
 date: 2026-11-18
 image: /assets/iws-shelter-1.jpg
+images:
+  - src: /assets/iws-shelter-1.jpg
+    alt: 'Dimly lit church fellowship hall set up as a temporary weather shelter, with rows of folding tables and chairs.'
+    caption: 'The fellowship hall converted into the overnight weather shelter.'
+  - src: /assets/iws-shelter-2.jpg
+    alt: 'First-person view from a cot in the shelter; a staff member sits at a desk working on a laptop.'
+    caption: 'Staff keeping the shelter running through the night.'
+  - src: /assets/iws-shelter-3.jpg
+    alt: 'A volunteer at an intake table with paperwork and hygiene supplies while cots and a cross are visible behind.'
+    caption: 'Check-in and intake at the shelter door.'
+  - src: /assets/iws-shelter-4.jpg
+    alt: 'Rows of made-up cots in a dim church multipurpose room, with folding tables stocked with sanitation supplies.'
+    caption: 'Cots made up and sanitation supplies staged for residents.'
+  - src: /assets/iws-shelter-5.jpg
+    alt: 'A man in a green lanyard and an older woman with blonde hair take a selfie near a kitchen prep area.'
+    caption: 'Team member and a resident welcome, before the night shift.'
+  - src: /assets/iws-shelter-6.jpg
+    alt: 'Breakfast spread on a table with a croissant sandwich, pastry, clementine, coffee, and juice.'
+    caption: 'Breakfast service for overnight guests.'
+  - src: /assets/iws-shelter-7.jpg
+    alt: 'A man in a baseball cap and a woman in a lime-green t-shirt smile in a kitchen with stainless steel sinks.'
+    caption: 'Volunteers in the shelter kitchen.'
+  - src: /assets/iws-shelter-8.jpg
+    alt: 'Two men smile together near a sign reading GATHER HERE WITH grateful hearts inside the shelter.'
+    caption: 'The shelter team before the morning handover.'
 categories: ['Impact Stories']
 tags: ['LifePointe Ministries', 'weather shelter', 'Titusville', 'flooding', 'volunteers']
 featured: false

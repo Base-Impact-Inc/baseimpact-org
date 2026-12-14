@@ -47,6 +47,11 @@ const recent = posts.filter((p) => !p.data.featured);
                 {post.data.title}
               </h3>
               <p class="text-sm text-muted mt-2 line-clamp-3">{post.data.description}</p>
+              {post.data.images && post.data.images.length > 1 && (
+                <span class="inline-flex items-center gap-1 text-xs font-semibold text-accent bg-accent/10 rounded-full px-2 py-0.5 mb-2">
+                  📷 {post.data.images.length} photos
+                </span>
+              )}
               <p class="text-xs text-faint mt-4">
                 {post.data.date.toLocaleDateString('en-US', {
                   year: 'numeric',
@@ -89,6 +94,11 @@ const recent = posts.filter((p) => !p.data.featured);
                 {post.data.title}
               </h3>
               <p class="text-sm text-muted mt-1 line-clamp-3">{post.data.description}</p>
+              {post.data.images && post.data.images.length > 1 && (
+                <span class="inline-flex items-center gap-1 text-xs font-semibold text-accent bg-accent/10 rounded-full px-2 py-0.5 mt-2">
+                  📷 {post.data.images.length} photos
+                </span>
+              )}
               <p class="text-xs text-faint mt-3">
                 {post.data.date.toLocaleDateString('en-US', {
                   year: 'numeric',

@@ -11,6 +11,19 @@ const postsCollection = defineCollection({
     image: z.string().optional(),
     /** "cover" crops the banner; "contain" keeps the whole photo visible. */
     imageFit: z.enum(['cover', 'contain']).default('cover'),
+    /**
+     * Photo album: multiple pictures for this story. When set, the first image
+     * becomes the banner and all of them render in the album gallery below.
+     */
+    images: z
+      .array(
+        z.object({
+          src: z.string(),
+          alt: z.string().optional(),
+          caption: z.string().optional(),
+        })
+      )
+      .optional(),
     categories: z.array(z.string()).default([]),
     tags: z.array(z.string()).default([]),
     featured: z.boolean().default(false),
