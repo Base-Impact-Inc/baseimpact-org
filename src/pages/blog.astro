@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { getCollection } from 'astro:content';
+import FundingCta from '../components/FundingCta.astro';
 
 const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
@@ -18,6 +19,8 @@ const recent = posts.filter((p) => !p.data.featured);
   <p class="text-muted leading-relaxed mb-8 max-w-2xl">
     Impact stories, resource spotlights, volunteer highlights, and community news.
   </p>
+
+  <FundingCta compact />
 
   {featured.length > 0 && (
     <section class="mb-10">

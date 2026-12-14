@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { getCollection } from 'astro:content';
+import WorkforceCta from '../components/WorkforceCta.astro';
 
 /**
  * Home — rebuilt on the Launchpad section grammar:
@@ -144,6 +145,8 @@ const stories = (await getCollection('posts', (p) => !p.data.draft))
       </div>
     </div>
   </section>
+
+  <WorkforceCta />
 
   <!-- ───────────────────────── STATISTICS ───────────────────────── -->
   <section class="py-vh-4" style="margin-inline: -1rem;">

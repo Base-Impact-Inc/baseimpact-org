@@ -1,0 +1,150 @@
+---
+// Workforce Connect CTA — ties the public site to the CRM (Workforce Hub),
+// the resource directory, and the three paths: a job, stable income, or a
+// sustainable venture. Static markup; no client data fetching.
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+
+const CRM = 'https://baseimpact.ai.studio';
+const DIR_WORK = '/directory?filter=work';
+const DIR_MONEY = '/directory?filter=money';
+const DIR_TECH = '/directory?filter=technology';
+---
+
+{compact ? (
+  <section aria-label="Workforce connect">
+    <div class="rounded-2xl border border-line bg-card p-5 sm:p-6">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div class="max-w-2xl">
+          <p class="eyebrow">Workforce Connect</p>
+          <p class="mt-1 text-lg font-semibold" style="color: var(--color-body);">
+            Looking for a job, a way to earn, or a shot at something of your own?
+          </p>
+          <p class="text-sm text-muted mt-1">
+            Start with the resource directory, or open the Workforce Hub for consent-first intake and matching.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a class="btn btn-primary" href="/jobs-training">Jobs &amp; training</a>
+          <a class="btn btn-outline" href={DIR_WORK}>Directory: work</a>
+          <a class="btn btn-soft" href={CRM} target="_blank" rel="noopener noreferrer">Workforce Hub</a>
+          <a class="btn btn-ghost" href="/donate">Fund job help</a>
+        </div>
+      </div>
+    </div>
+  </section>
+) : (
+  <section aria-labelledby="wf-cta-heading" class="py-vh-2">
+    <div class="mx-auto max-w-6xl">
+      <div class="text-center max-w-3xl mx-auto">
+        <p class="eyebrow">Workforce Connect</p>
+        <h2 id="wf-cta-heading" class="text-3xl sm:text-4xl font-bold mt-3" style="color: var(--color-body);">
+          Find work. Earn income. Build something that lasts.
+        </h2>
+        <p class="section-lead mt-4 mx-auto" style="text-align:center;">
+          Whatever brought you here — a job, stable income, or support to start something of your own —
+          Base Impact can point you to real help and connect you to our Workforce Hub.
+        </p>
+      </div>
+
+      <div class="grid gap-5 md:grid-cols-3 mt-10">
+        <div class="lp-card p-6 flex flex-col">
+          <div class="rounded-xl bg-blue-500/10 p-3 w-fit">
+            <svg class="size-6 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2Z" />
+              <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
+              <path d="M4 12h16" />
+            </svg>
+          </div>
+          <h3 class="text-xl font-bold mt-4" style="color: var(--color-body);">Find a job</h3>
+          <p class="text-sm text-muted mt-2 flex-grow">
+            Live roles and trainings in Brevard — with the skills each one needs, so you can see the path from where you are to where you want to be.
+          </p>
+          <div class="flex flex-wrap gap-2 mt-4">
+            <a class="btn btn-primary" href="/jobs-training">Jobs &amp; training</a>
+            <a class="btn btn-outline" href={CRM} target="_blank" rel="noopener noreferrer">Workforce Hub</a>
+          </div>
+        </div>
+
+        <div class="lp-card p-6 flex flex-col">
+          <div class="rounded-xl bg-emerald-500/10 p-3 w-fit">
+            <svg class="size-6 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M3 17l5-5 4 4 8-8" />
+              <path d="M21 7v5h-5" />
+            </svg>
+          </div>
+          <h3 class="text-xl font-bold mt-4" style="color: var(--color-body);">Earn income</h3>
+          <p class="text-sm text-muted mt-2 flex-grow">
+            Job-search help, training, and money/income assistance — plus 24/7 help when you need it.
+          </p>
+          <div class="flex flex-wrap gap-2 mt-4">
+            <a class="btn btn-primary" href={DIR_WORK}>Directory: work &amp; jobs</a>
+            <a class="btn btn-outline" href={DIR_MONEY}>Money &amp; utilities</a>
+            <a class="btn btn-soft" href="/get-help">Get help 24/7</a>
+          </div>
+        </div>
+
+        <div class="lp-card p-6 flex flex-col">
+          <div class="rounded-xl bg-purple-500/10 p-3 w-fit">
+            <svg class="size-6 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 3v18" />
+              <path d="M5 7h14" />
+              <path d="M5 17h14" />
+              <path d="M8 7v10" />
+              <path d="M16 7v10" />
+            </svg>
+          </div>
+          <h3 class="text-xl font-bold mt-4" style="color: var(--color-body);">Build something sustainable</h3>
+          <p class="text-sm text-muted mt-2 flex-grow">
+            Skills, technology, and funding for small businesses, farms, and nonprofits — so the work lasts.
+          </p>
+          <div class="flex flex-wrap gap-2 mt-4">
+            <a class="btn btn-primary" href="/programs">Programs &amp; skills</a>
+            <a class="btn btn-outline" href="/technology-access">Technology access</a>
+            <a class="btn btn-soft" href="/grants">Grants &amp; funding</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 rounded-2xl border border-line bg-page p-5 sm:p-6">
+        <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div class="max-w-xl">
+            <p class="font-semibold" style="color: var(--color-body);">Start with the resource directory</p>
+            <p class="text-sm text-muted mt-1">
+              Verified local resources — job search, training, money help, and technology — sorted by distance from you. Free and low-cost.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <a class="btn btn-primary" href={DIR_WORK}>Work &amp; jobs</a>
+            <a class="btn btn-outline" href={DIR_MONEY}>Money help</a>
+            <a class="btn btn-soft" href={DIR_TECH}>Technology help</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 rounded-2xl bg-band p-5 sm:p-6">
+        <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div class="max-w-xl">
+            <p class="text-lg font-bold" style="color: var(--color-body);">
+              Want a person to match you with the right opening or training?
+            </p>
+            <p class="text-sm text-muted mt-1">
+              The Workforce Hub is consent-first: you choose what to share, and we help with intake, matching, and warm handoffs.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <a class="btn btn-primary" href={CRM} target="_blank" rel="noopener noreferrer">Open the Workforce Hub</a>
+            <a class="btn btn-outline" href="/get-help">Ask us for help</a>
+          </div>
+        </div>
+      </div>
+
+      <p class="text-center text-sm text-faint mt-4">
+        Prefer to talk? Call (321) 323-0999 or <a href="/contact" class="text-accent underline">contact us</a>. ·
+        <a href="/donate" class="text-accent underline">Fund this work</a>
+      </p>
+    </div>
+  </section>
+)}

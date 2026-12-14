@@ -8,6 +8,7 @@
  */
 import Base from '../layouts/Base.astro';
 import DirectoryApp from '../components/DirectoryApp.astro';
+import WorkforceCta from '../components/WorkforceCta.astro';
 import { loadResources } from '../lib/resources/load';
 import { calculateDistanceMiles, getNextAvailableInfo } from '../lib/resources/logic';
 
@@ -32,5 +33,7 @@ processed.sort((a, b) => a.distanceMiles - b.distanceMiles);
   title="Find food, shelter, and help near you"
   description="Search verified food pantries, shelters, showers, health care, and assistance across Brevard, Volusia, Orange, and statewide Florida — sorted by distance from you."
 >
+  <WorkforceCta compact />
+
   <DirectoryApp locale="en" resources={processed} source={source} />
 </Base>

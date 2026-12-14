@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import { getCollection, render } from 'astro:content';
 import PhotoGallery from '../../components/PhotoGallery.astro';
+import FundingCta from '../../components/FundingCta.astro';
 
 export async function getStaticPaths() {
   const posts = await getCollection('posts', ({ data }) => !data.draft);
@@ -64,6 +65,8 @@ const galleryImages = album[0]?.src === bannerSrc ? album.slice(1) : album;
     {galleryImages.length > 0 && (
       <PhotoGallery images={galleryImages} title={`Photo album — ${post.data.title}`} />
     )}
+    <FundingCta />
+
     <div class="mt-10 pt-6 border-t border-line">
       <a href="/blog" class="text-accent underline text-sm">
         ← Back to blog

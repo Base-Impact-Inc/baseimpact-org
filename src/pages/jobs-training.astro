@@ -1,42 +1,73 @@
 ---
-// Jobs & Training — public view of the BrevardPC CRM's job-connect feed.
-// SSR (per request) so listings stay current; reads the CRM's PII-free public
-// endpoint (/api/public/opportunities). Configure CRM_OPPORTUNITIES_URL (and
-// optional CRM_ACCESS_CLIENT_ID/SECRET for Cloudflare Access service auth) as
-// env vars. If the feed isn't reachable yet, the page renders a helpful
-// fallback instead of an empty state — never fake listings.
+// Jobs & Training — public view of the workforce network.
+// Two PII-free sources:
+//   1) The Workforce Hub (baseimpact.ai.studio) live-jobs feed (/api/live-jobs):
+//      aggregated live roles from partner/employer boards, with skills and apply links.
+//   2) The BrevardPC CRM public feed (/api/public/opportunities) for network
+//      jobs/trainings (only when CRM_OPPORTUNITIES_URL is configured; optional
+//      Cloudflare Access service headers via CRM_ACCESS_CLIENT_ID/SECRET).
+// If neither source returns anything, the page renders an honest fallback —
+// it never shows fake listings.
 import Base from '../layouts/Base.astro';
+import WorkforceCta from '../components/WorkforceCta.astro';
 import { env } from 'cloudflare:workers';
 
 export const prerender = false;
 
 const crmUrl = (env as any)?.CRM_OPPORTUNITIES_URL || '';
+const hubUrl =
+  (env as any)?.WORKFORCE_HUB_URL || 'https://baseimpact.ai.studio/api/live-jobs';
+const hubSite = 'https://baseimpact.ai.studio';
 
-async function fetchOpportunities() {
-  if (!crmUrl) return null;
-  const headers: Record<string, string> = {};
-  const clientId = (env as any)?.CRM_ACCESS_CLIENT_ID;
-  const clientSecret = (env as any)?.CRM_ACCESS_CLIENT_SECRET;
-  if (clientId && clientSecret) {
-    headers['Cf-Access-Client-Id'] = clientId;
-    headers['Cf-Access-Client-Secret'] = clientSecret;
-  }
+const accessHeaders: Record<string, string> = {};
+const clientId = (env as any)?.CRM_ACCESS_CLIENT_ID;
+const clientSecret = (env as any)?.CRM_ACCESS_CLIENT_SECRET;
+if (clientId && clientSecret) {
+  accessHeaders['Cf-Access-Client-Id'] = clientId;
+  accessHeaders['Cf-Access-Client-Secret'] = clientSecret;
+}
+
+async function fetchJson(url: string, headers: Record<string, string> = {}) {
+  if (!url) return null;
   try {
-    const res = await fetch(crmUrl, { headers, cf: { cacheTtl: 300 } as any });
+    const res = await fetch(url, { headers, cf: { cacheTtl: 300 } as any });
     if (!res.ok) return null;
-    return (await res.json()) as { jobs?: any[]; trainings?: any[] };
+    return (await res.json()) as any;
   } catch {
     return null;
   }
 }
 
-const data = await fetchOpportunities();
-const jobs = data?.jobs || [];
-const trainings = data?.trainings || [];
-const ready = jobs.length + trainings.length > 0;
+const [crmData, liveData] = await Promise.all([
+  fetchJson(crmUrl, accessHeaders),
+  fetchJson(hubUrl),
+]);
+
+const jobs = crmData?.jobs || [];
+const trainings = crmData?.trainings || [];
+const liveJobs = liveData?.jobs || [];
+const liveUpdated = liveData?.fetchedAt
+  ? new Date(liveData.fetchedAt).toLocaleString()
+  : '';
+const ready = liveJobs.length + jobs.length + trainings.length > 0;
 
 const esc = (s: unknown) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+
+const workTypeLabel = (t: unknown) => {
+  const map: Record<string, string> = {
+    steady_employment: 'Full-time',
+    part_time: 'Part-time',
+    contract: 'Contract',
+    temporary: 'Temporary',
+    internship: 'Internship',
+    self_employed: 'Self-employed',
+  };
+  return map[String(t ?? '')] || String(t ?? '');
+};
+
+const line = (...parts: (unknown)[]) =>
+  parts.map((p) => String(p ?? '').trim()).filter(Boolean).join(' · ');
 ---
 
 <Base
@@ -50,12 +81,71 @@ const esc = (s: unknown) =>
         Find Work. Build Skills.
       </h1>
       <p class="section-lead mx-auto mt-4" style="text-align:center;">
-        Open roles and skill-building trainings from our network — with the skills each one needs,
+        Live roles and skill-building trainings from our network — with the skills each one needs,
         so you can see the path from where you are to where you want to be.
       </p>
     </div>
   </section>
 
+  <!-- Live jobs from the Workforce Hub (CRM) -->
+  {liveJobs.length > 0 && (
+    <section class="pb-vh-2" aria-labelledby="live-jobs-heading">
+      <div class="mx-auto max-w-6xl px-4">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between mb-4">
+          <div>
+            <h2 id="live-jobs-heading" class="text-2xl font-bold" style="color: var(--color-body);">
+              Live jobs from the Workforce Hub
+            </h2>
+            <p class="text-sm text-muted mt-1">
+              {liveJobs.length} open roles from partner and employer boards
+              {liveUpdated && <> · updated {liveUpdated}</>}. Applying goes to the employer's site.
+            </p>
+          </div>
+          <a href={hubSite} target="_blank" rel="noopener noreferrer" class="btn btn-outline text-sm">
+            Open the Workforce Hub →
+          </a>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {liveJobs.slice(0, 18).map((j: any) => (
+            <div class="lp-card p-4 flex flex-col" style="border:1px solid var(--color-line, #e3e0d8); border-radius:14px;">
+              <h3 class="text-lg font-bold" style="color: var(--color-body);">{esc(j.title)}</h3>
+              <p class="text-sm mt-1" style="color: var(--color-muted, #6b6860);">
+                {esc(line(j.organizationName, j.city, workTypeLabel(j.workType)))}
+              </p>
+              {j.paySummary && (
+                <p class="text-sm mt-1" style="color: var(--color-muted, #6b6860);">{esc(j.paySummary)}</p>
+              )}
+              {Array.isArray(j.requiredSkills) && j.requiredSkills.length > 0 && (
+                <div class="flex flex-wrap gap-1 mt-3">
+                  {j.requiredSkills.slice(0, 6).map((s: string) => (
+                    <span class="badge" style="font-size:11px;">{esc(s)}</span>
+                  ))}
+                </div>
+              )}
+              <div class="mt-3 flex items-center gap-3">
+                {j.applyUrl ? (
+                  <a class="btn-primary sm" href={esc(j.applyUrl)} target="_blank" rel="noopener">Apply</a>
+                ) : (
+                  <span class="text-xs text-muted">Apply through the network</span>
+                )}
+                {j.postedRecency && <span class="text-xs text-faint">{esc(j.postedRecency)}</span>}
+              </div>
+            </div>
+          ))}
+        </div>
+        {liveJobs.length > 18 && (
+          <p class="text-center text-sm text-muted mt-4">
+            Showing 18 of {liveJobs.length}.{' '}
+            <a href={hubSite} target="_blank" rel="noopener noreferrer" class="text-accent underline">
+              See all live jobs →
+            </a>
+          </p>
+        )}
+      </div>
+    </section>
+  )}
+
+  <!-- Network jobs & trainings (CRM public feed) -->
   <section class="pb-vh-2">
     <div class="mx-auto max-w-5xl px-4">
       {!ready && (
@@ -67,14 +157,16 @@ const esc = (s: unknown) =>
           </p>
           <div class="flex flex-wrap gap-3">
             <a class="btn-primary" href="/get-help">Get help now</a>
-            <a class="btn-ghost" href="/workforce">Visit the Workforce Hub</a>
+            <a class="btn-ghost" href="/workforce">Workforce help</a>
           </div>
         </div>
       )}
 
       {jobs.length > 0 && (
         <section class="mb-vh-2" aria-labelledby="jobs-heading">
-          <h2 id="jobs-heading" class="text-2xl font-bold mb-4" style="color: var(--color-body);">Open jobs</h2>
+          <h2 id="jobs-heading" class="text-2xl font-bold mb-4" style="color: var(--color-body);">
+            Open jobs
+          </h2>
           <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {jobs.map((j: any) => (
               <div class="lp-card p-4 flex flex-col" style="border:1px solid var(--color-line, #e3e0d8); border-radius:14px;">
@@ -82,14 +174,22 @@ const esc = (s: unknown) =>
                 <p class="text-sm mt-1" style="color: var(--color-muted, #6b6860);">
                   {[j.employer, j.location, j.type].filter(Boolean).map(esc).join(' · ')}
                 </p>
-                {j.description && <p class="text-sm mt-2 flex-grow" style="color: var(--color-body);">{esc(j.description)}</p>}
+                {j.description && (
+                  <p class="text-sm mt-2 flex-grow" style="color: var(--color-body);">{esc(j.description)}</p>
+                )}
                 {j.skills?.length > 0 && (
                   <div class="flex flex-wrap gap-1 mt-3">
-                    {j.skills.map((s: string) => <span class="badge" style="font-size:11px;">{esc(s)}</span>)}
+                    {j.skills.map((s: string) => (
+                      <span class="badge" style="font-size:11px;">{esc(s)}</span>
+                    ))}
                   </div>
                 )}
                 <div class="mt-3 flex items-center gap-3">
-                  {j.url ? <a class="btn-primary sm" href={esc(j.url)} target="_blank" rel="noopener">Apply</a> : <span class="text-xs text-muted">Apply through the network</span>}
+                  {j.url ? (
+                    <a class="btn-primary sm" href={esc(j.url)} target="_blank" rel="noopener">Apply</a>
+                  ) : (
+                    <span class="text-xs text-muted">Apply through the network</span>
+                  )}
                 </div>
               </div>
             ))}
@@ -99,7 +199,9 @@ const esc = (s: unknown) =>
 
       {trainings.length > 0 && (
         <section class="mb-vh-2" aria-labelledby="training-heading">
-          <h2 id="training-heading" class="text-2xl font-bold mb-4" style="color: var(--color-body);">Trainings & certifications</h2>
+          <h2 id="training-heading" class="text-2xl font-bold mb-4" style="color: var(--color-body);">
+            Trainings &amp; certifications
+          </h2>
           <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {trainings.map((t: any) => (
               <div class="lp-card p-4 flex flex-col" style="border:1px solid var(--color-line, #e3e0d8); border-radius:14px;">
@@ -107,31 +209,30 @@ const esc = (s: unknown) =>
                 <p class="text-sm mt-1" style="color: var(--color-muted, #6b6860);">
                   {[t.provider, t.location, t.cost, t.schedule].filter(Boolean).map(esc).join(' · ')}
                 </p>
-                {t.description && <p class="text-sm mt-2 flex-grow" style="color: var(--color-body);">{esc(t.description)}</p>}
+                {t.description && (
+                  <p class="text-sm mt-2 flex-grow" style="color: var(--color-body);">{esc(t.description)}</p>
+                )}
                 {t.skills?.length > 0 && (
                   <div class="flex flex-wrap gap-1 mt-3">
-                    {t.skills.map((s: string) => <span class="badge" style="font-size:11px;">{esc(s)}</span>)}
+                    {t.skills.map((s: string) => (
+                      <span class="badge" style="font-size:11px;">{esc(s)}</span>
+                    ))}
                   </div>
                 )}
                 <div class="mt-3">
-                  {t.url ? <a class="btn-primary sm" href={esc(t.url)} target="_blank" rel="noopener">Register</a> : <span class="text-xs text-muted">Register through the network</span>}
+                  {t.url ? (
+                    <a class="btn-primary sm" href={esc(t.url)} target="_blank" rel="noopener">Register</a>
+                  ) : (
+                    <span class="text-xs text-muted">Register through the network</span>
+                  )}
                 </div>
               </div>
             ))}
           </div>
         </section>
       )}
-
-      <section class="py-vh-2 text-center">
-        <div class="max-w-2xl mx-auto">
-          <h2 class="text-xl font-bold mb-2" style="color: var(--color-body);">Not sure where to start?</h2>
-          <p class="text-muted mb-4" style="color: var(--color-muted, #6b6860);">
-            Tell us your goal — a job, a skill, or a credential — and we'll match you with the right
-            opening or training and help you take the next step.
-          </p>
-          <a class="btn-primary" href="/get-help">Ask us for a match</a>
-        </div>
-      </section>
     </div>
   </section>
+
+  <WorkforceCta />
 </Base>
