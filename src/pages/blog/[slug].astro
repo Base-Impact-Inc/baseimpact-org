@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { getCollection, render } from 'astro:content';
+import PhotoGallery from '../../components/PhotoGallery.astro';
 
 export async function getStaticPaths() {
   const posts = await getCollection('posts', ({ data }) => !data.draft);
@@ -12,19 +13,26 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content } = await render(post);
+
+// Album: first image doubles as the banner when present.
+const album = post.data.images ?? [];
+const bannerSrc = album[0]?.src ?? post.data.image;
+const bannerAlt = album[0]?.alt ?? post.data.title;
+// Skip the first album shot in the gallery if it's already the banner.
+const galleryImages = album[0]?.src === bannerSrc ? album.slice(1) : album;
 ---
 
 <Base
   title={`${post.data.title} — Base Impact`}
   description={post.data.description}
-  ogImage={post.data.image ? `https://baseimpact.org${post.data.image}` : undefined}
+  ogImage={bannerSrc ? `https://baseimpact.org${bannerSrc}` : undefined}
 >
   <article class="max-w-3xl mx-auto">
-    {post.data.image && (
+    {bannerSrc && (
       <div class="rounded-2xl overflow-hidden mb-8 bg-band" style="aspect-ratio: 16/9;">
         <img
-          src={post.data.image}
-          alt={post.data.title}
+          src={bannerSrc}
+          alt={bannerAlt}
           class="w-full h-full object-cover"
           loading="lazy"
           decoding="async"
@@ -53,6 +61,9 @@ const { Content } = await render(post);
     <div class="prose-content text-body leading-relaxed">
       <Content />
     </div>
+    {galleryImages.length > 0 && (
+      <PhotoGallery images={galleryImages} title={`Photo album — ${post.data.title}`} />
+    )}
     <div class="mt-10 pt-6 border-t border-line">
       <a href="/blog" class="text-accent underline text-sm">
         ← Back to blog
