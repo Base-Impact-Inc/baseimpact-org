@@ -8,6 +8,7 @@ interface Props {
 const { compact = false } = Astro.props;
 
 const CRM = 'https://baseimpact.ai.studio';
+const PROFILE = 'https://baseimpact.ai.studio/?tab=profile';
 const DIR_WORK = '/directory?filter=work';
 const DIR_MONEY = '/directory?filter=money';
 const DIR_TECH = '/directory?filter=technology';
@@ -23,13 +24,13 @@ const DIR_TECH = '/directory?filter=technology';
             Looking for a job, a way to earn, or a shot at something of your own?
           </p>
           <p class="text-sm text-muted mt-1">
-            Start with the resource directory, or open the Workforce Hub for consent-first intake and matching.
+            Start with the resource directory, or start your Workforce Hub profile to get matched.
           </p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <a class="btn btn-primary" href="/jobs-training">Jobs &amp; training</a>
-          <a class="btn btn-outline" href={DIR_WORK}>Directory: work</a>
-          <a class="btn btn-soft" href={CRM} target="_blank" rel="noopener noreferrer">Workforce Hub</a>
+          <a class="btn btn-primary" href={PROFILE} target="_blank" rel="noopener noreferrer">Start your profile</a>
+          <a class="btn btn-outline" href="/jobs-training">Jobs &amp; training</a>
+          <a class="btn btn-soft" href={DIR_WORK}>Directory: work</a>
           <a class="btn btn-ghost" href="/donate">Fund job help</a>
         </div>
       </div>
@@ -60,11 +61,11 @@ const DIR_TECH = '/directory?filter=technology';
           </div>
           <h3 class="text-xl font-bold mt-4" style="color: var(--color-body);">Find a job</h3>
           <p class="text-sm text-muted mt-2 flex-grow">
-            Live roles and trainings in Brevard — with the skills each one needs, so you can see the path from where you are to where you want to be.
+            Live roles and trainings in Brevard — and a profile that helps us match you to the right one.
           </p>
           <div class="flex flex-wrap gap-2 mt-4">
-            <a class="btn btn-primary" href="/jobs-training">Jobs &amp; training</a>
-            <a class="btn btn-outline" href={CRM} target="_blank" rel="noopener noreferrer">Workforce Hub</a>
+            <a class="btn btn-primary" href={PROFILE} target="_blank" rel="noopener noreferrer">Start your profile</a>
+            <a class="btn btn-outline" href="/jobs-training">Jobs &amp; training</a>
           </div>
         </div>
 
@@ -130,13 +131,14 @@ const DIR_TECH = '/directory?filter=technology';
             <p class="text-lg font-bold" style="color: var(--color-body);">
               Want a person to match you with the right opening or training?
             </p>
-            <p class="text-sm text-muted mt-1">
-              The Workforce Hub is consent-first: you choose what to share, and we help with intake, matching, and warm handoffs.
+            <p class="text-sm text-body mt-1">
+              The Workforce Hub profile is consent-first: you choose what to share, and you'll sign in to save it. We help with matching and warm handoffs.
             </p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <a class="btn btn-primary" href={CRM} target="_blank" rel="noopener noreferrer">Open the Workforce Hub</a>
-            <a class="btn btn-outline" href="/get-help">Ask us for help</a>
+            <a class="btn btn-primary" href={PROFILE} target="_blank" rel="noopener noreferrer">Start your profile</a>
+            <a class="btn btn-outline" href={CRM} target="_blank" rel="noopener noreferrer">Browse the Hub</a>
+            <a class="btn btn-soft" href="/get-help">Ask us for help</a>
           </div>
         </div>
       </div>

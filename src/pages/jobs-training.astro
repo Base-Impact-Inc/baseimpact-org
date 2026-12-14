@@ -101,9 +101,14 @@ const line = (...parts: (unknown)[]) =>
               {liveUpdated && <> · updated {liveUpdated}</>}. Applying goes to the employer's site.
             </p>
           </div>
-          <a href={hubSite} target="_blank" rel="noopener noreferrer" class="btn btn-outline text-sm">
-            Open the Workforce Hub →
-          </a>
+          <div class="flex flex-wrap gap-2">
+            <a href="https://baseimpact.ai.studio/?tab=profile" target="_blank" rel="noopener noreferrer" class="btn btn-primary text-sm">
+              Start your profile →
+            </a>
+            <a href={hubSite} target="_blank" rel="noopener noreferrer" class="btn btn-outline text-sm">
+              Open the Workforce Hub →
+            </a>
+          </div>
         </div>
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {liveJobs.slice(0, 18).map((j: any) => (

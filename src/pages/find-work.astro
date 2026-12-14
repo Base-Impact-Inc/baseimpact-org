@@ -1,0 +1,100 @@
+---
+// /find-work — the front door to the Workforce Hub seeker profile (intake).
+// The profile form requires Firebase sign-in to save, so we hand off
+// first-party (new tab) to ?tab=profile; iframing it would break the save
+// (third-party auth), so we link rather than embed.
+import Base from '../layouts/Base.astro';
+
+const PROFILE = 'https://baseimpact.ai.studio/?tab=profile';
+const HUB = 'https://baseimpact.ai.studio';
+---
+
+<Base
+  title="Find Work & Start Your Profile — Base Impact"
+  description="Start or update your Base Impact Workforce Hub seeker profile, browse live jobs and training, and get matched in Brevard County."
+>
+  <section class="py-vh-3">
+    <div class="text-center max-w-3xl mx-auto">
+      <p class="eyebrow">Workforce Connect</p>
+      <h1 class="display-4 mt-3" style="color: var(--color-body);">
+        Find work. Start your profile.
+      </h1>
+      <p class="section-lead mx-auto mt-4" style="text-align:center;">
+        Tell us what work you're open to — skills, area, availability, and transit — and we'll help match you with opportunities. The profile lives in the Workforce Hub; you'll sign in to save it.
+      </p>
+    </div>
+  </section>
+
+  <section class="pb-vh-2">
+    <div class="mx-auto max-w-4xl px-4">
+      <div class="rounded-2xl bg-band p-6 sm:p-8 text-center">
+        <h2 class="text-2xl sm:text-3xl font-bold" style="color: var(--color-body);">Start or update your seeker profile</h2>
+        <p class="mt-3 text-body leading-relaxed max-w-2xl mx-auto">
+          Share your work skills, the Brevard areas you're open to, your work types, availability, and transit reach. Optional contact details are stored separately and shared with partners only when you approve a specific referral. No resume, SSN, or HMIS history needed.
+        </p>
+        <div class="mt-5 flex flex-wrap gap-3 justify-center">
+          <a class="btn btn-primary text-lg px-6 py-3" href={PROFILE} target="_blank" rel="noopener noreferrer">
+            Open the seeker profile →
+          </a>
+        </div>
+        <div class="mt-4 flex flex-wrap gap-3 justify-center">
+          <a class="btn btn-outline" href="/jobs-training">Browse live jobs &amp; training</a>
+          <a class="btn btn-soft" href={HUB} target="_blank" rel="noopener noreferrer">Open the full Hub</a>
+        </div>
+      </div>
+      <p class="mt-3 text-sm text-muted text-center">
+        Opens the Workforce Hub in a new tab. You'll sign in (Google or email) to save your profile — you can pause or delete it anytime.
+      </p>
+    </div>
+  </section>
+
+  <section class="pb-vh-2">
+    <div class="mx-auto max-w-6xl px-4">
+      <div class="grid gap-5 md:grid-cols-3">
+        <div class="lp-card p-6">
+          <h3 class="text-lg font-bold" style="color: var(--color-body);">What the profile includes</h3>
+          <ul class="mt-2 text-sm text-muted space-y-1 list-disc pl-5">
+            <li>Preferred Brevard area and work types you're open to</li>
+            <li>Skills &amp; trades (up to 12) plus an optional readiness note</li>
+            <li>Availability (immediate start, days, times)</li>
+            <li>Transportation/mobility, for transit-friendly matching</li>
+            <li>Optional contact details — stored separately, shared only with your approval</li>
+          </ul>
+        </div>
+        <div class="lp-card p-6">
+          <h3 class="text-lg font-bold" style="color: var(--color-body);">Consent &amp; privacy</h3>
+          <ul class="mt-2 text-sm text-muted space-y-1 list-disc pl-5">
+            <li>Consent-gated and explicitly non-HMIS — not housing records</li>
+            <li>Do not enter SSNs, medical diagnoses, or shelter addresses</li>
+            <li>Partners never see your phone/email unless you approve a referral; otherwise a Navigator Relay coordinates</li>
+            <li>You can pause or delete your profile at any time</li>
+          </ul>
+        </div>
+        <div class="lp-card p-6">
+          <h3 class="text-lg font-bold" style="color: var(--color-body);">How it works</h3>
+          <ol class="mt-2 text-sm text-muted space-y-1 list-decimal pl-5">
+            <li>Open the seeker profile (new tab)</li>
+            <li>Sign in and save your profile</li>
+            <li>Get matched to jobs, trainings, and warm handoffs</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pb-vh-3">
+    <div class="mx-auto max-w-4xl px-4 text-center">
+      <h2 class="text-2xl font-bold" style="color: var(--color-body);">Referring someone?</h2>
+      <p class="text-muted mt-2 max-w-2xl mx-auto">
+        Partners and navigators can refer a seeker through the Hub's "Sign In / Refer" flow. Need help filling the profile or finding a match? Call us or use the resource directory.
+      </p>
+      <div class="mt-4 flex flex-wrap gap-3 justify-center">
+        <a class="btn btn-primary" href={HUB} target="_blank" rel="noopener noreferrer">Open the Hub (Sign In / Refer)</a>
+        <a class="btn btn-outline" href="/get-help">Get help / talk to a navigator</a>
+      </div>
+      <p class="mt-4 text-xs text-faint">
+        Base Impact Inc. · Brevard County, Florida · Informational workforce support (non-HMIS).
+      </p>
+    </div>
+  </section>
+</Base>
