@@ -1,18 +1,72 @@
 # Change Log & Verification Record
-## 2026-12-16 — Directory badge fix (committed+pushed; deploy blocked by expired Cloudflare auth)
-
-- Fixed "Verified Unverified" display: cards with no lastVerified rendered the literal text
-  "Verified Unverified". ResourceCard now computes a `verifiedLabel` ("Verified <date>" or
-  "Unverified"). Affects 8 import entries (cand-expand-033..040) and any entry missing lastVerified.
-- Commit `d6c24530`, pushed to github/main. Build passes; pre-push preflight (prettier/cspell/
-  static checks/clean tree) OK.
-- **NOT deployed to production**: `wrangler deploy` fails with "Not logged in" because the stored
-  OAuth token expired 2026-12-07 and refresh failed. Live /directory/ still shows 8x "Verified
-  Unverified" until redeployed. Needs `wrangler login` (interactive) or a valid CLOUDFLARE_API_TOKEN.
-
-
 
 Repo: `/home/eric/projects/baseimpact-org` · Production domain: `https://baseimpact.org` (only domain)
+
+> **Deployment status (2026-12-16):** All commits below are pushed to `github/main`. Production
+> deploy is currently BLOCKED — the stored Cloudflare OAuth tokens expired and refresh fails, so
+> `wrangler deploy` returns "Not logged in". The live site still reflects the last successful
+> deploy. To publish: run `wrangler login` (interactive) or set a valid `CLOUDFLARE_API_TOKEN`
+> (Workers + D1 + Pages scopes), then `npx wrangler deploy`.
+
+## 2026-12-16 — Directory badge fix (committed+pushed; deploy blocked)
+
+- Fixed "Verified Unverified" display: cards with no `lastVerified` rendered the literal text
+  "Verified Unverified". `ResourceCard` now computes a `verifiedLabel` ("Verified <date>" or
+  "Unverified"). Affects 8 import entries (`cand-expand-033`..`040`) and any entry missing a date.
+- Commit `d6c24530`. Build passes; pre-push preflight (prettier/cspell/static checks/clean tree) OK.
+
+## 2026-12-15 — Directory data-quality fixes (committed+pushed; deploy blocked)
+
+- **Placeholder data no longer renders as live actions.** `src/lib/resources/links.ts` gains
+  `isPlaceholder()` treating literal "no data" strings ("See website", "Get Directions", "N/A",
+  "None", "Unknown", "Call for address", "Address unavailable") as missing. `ResourceCard` normalizes
+  phone/address through it, so they no longer produce a broken `tel:` link or bogus Maps destination.
+- Verified that the previously-suspicious number 407-900-5558 is REAL (matches the findhelp source;
+  900-5558 is not the reserved fictional 555-01xx range), so it was kept — not stripped.
+- Commit `4b291d52` (amended after prettier). Build + preflight pass.
+
+
+ta-quality fixes (committed+pushed; deploy still blocked by expired Cloudflare auth)
+
+- **Placeholder data no longer renders as live actions.** `src/lib/resources/links.ts` gains
+  `isPlaceholder()` which treats literal "no data" strings ("See website", "Get Directions",
+  "N/A", "None", "Unknown", "Call for address", "Address unavailable") as missing.
+  `ResourceCard` now normalizes phone/address through it, so those values no longer produce a
+  broken `tel:` link or a bogus Google Maps destination. The previously-flagged "fake" number
+  407-900-5558 was verified against the findhelp source and is real (900-5558, not the reserved
+  fictional 555-01xx range), so it was kept.
+- Commit `4b291d52` (amended). Build + prettier/cspell/static preflight pass.
+
+
+
+
+
+## 2026-12-14 — /operations tracker + Distributed tracking board links (committed+pushed; deploy blocked)
+
+- `/operations`: device-local check-in & distribution tracker, plus an Export-to-Google-Sheets
+  button (all-session CSV + import guidance; stays device-local/offline).
+- Homepage and footer link the Base Impact Distributed tracking board, with `/operations` kept
+  as fallback.
+- Commits `04782fa8`, `bb05551b`, `4e79c752`, `56396c7d`.
+
+## 2026-12-13 — Workforce Hub, Jobs & Training, /find-work, photo albums (committed+pushed; deploy blocked)
+
+- `/jobs-training`: Jobs & Training page fed by the CRM public feed (SSR, PII-free) plus a
+  Workforce Connect CTA and live Workforce Hub jobs; directory links and a blog funding CTA added.
+- `/find-work`: seeker-profile handoff and Start-your-profile CTAs.
+- Blog stories: multi-photo `PhotoGallery` component (lightbox, badges) applied to 3 posts.
+- Commits `b7443362`, `a535280b`, `5a30cf41`, `52e64810`.
+
+## 2026-12-08..12-10 — 211 Brevard import, count/county fixes, route cleanup, wishlist restructure (committed+pushed; deploy blocked)
+
+- 211 Brevard resources imported and resource feed sync added (`0a129f56`).
+- Resource count corrected to 227+ and counties to 7+ on impact/grants pages (`a3b46eb6`).
+- Removed duplicate route files, kept original blog/grants, added missing blog/grants indexes,
+  standardized social links (`a8a4f153`, `7c4c67d7`, `baae074d`, `need43ffa`, `f0988eda`).
+- Wishlist restructured with tier labels, unit costs, CTA kinds, sourcing items (`9110e7b3`);
+  earlier Sprint 1 (shower items, mobile shower program, workforce hub filtering, job readiness,
+  employer network) logged separately (`331e86f5`).
+
 
 ## 2026-11-27 — AI campaign expanded: rural enterprise, Life Group, skills training (deployed)
 
