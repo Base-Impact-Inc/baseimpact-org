@@ -48,7 +48,8 @@ const verifiedDate = resource.lastVerified
       day: 'numeric',
       year: 'numeric',
     })
-  : 'Unverified';
+  : '';
+const verifiedLabel = resource.lastVerified ? `Verified ${verifiedDate}` : 'Unverified';
 
 // Determine the best image for lightbox (first in priority order).
 const photoCandidate = resource.photo || resource.image || '';
@@ -273,7 +274,7 @@ const photoCandidate = resource.photo || resource.image || '';
   <footer class="resource-card-footer">
     <div class="resource-card-footer-left">
       {resource.nextAvail && <StatusBadge avail={resource.nextAvail} class="status-badge" />}
-      <span class="resource-card-verified">Verified {verifiedDate}</span>
+      <span class="resource-card-verified">{verifiedLabel}</span>
     </div>
     <button
       type="button"
