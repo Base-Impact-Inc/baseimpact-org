@@ -117,3 +117,25 @@ export function servicePageLabel(url: string, mainUrl?: string): string {
   }
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
+
+/**
+ * Values that mean "no data" but were imported as literal text. Treating them as
+ * empty keeps them from rendering as a broken phone link or a bogus maps destination.
+ */
+const PLACEHOLDER_VALUES = new Set([
+  'see website',
+  'see website for details',
+  'n/a',
+  'none',
+  'unknown',
+  'get directions',
+  'call for address',
+  'address unavailable',
+]);
+
+export function isPlaceholder(value: string | undefined | null): boolean {
+  if (!value) return true;
+  const v = value.trim().toLowerCase();
+  if (v === '') return true;
+  return PLACEHOLDER_VALUES.has(v);
+}

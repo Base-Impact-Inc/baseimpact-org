@@ -15,7 +15,7 @@
  * The hero image of a blog post uses the same pattern.
  */
 import StatusBadge from './StatusBadge.astro';
-import { telHref, directionsHref, domainOf } from '@/lib/resources/links';
+import { telHref, directionsHref, domainOf, isPlaceholder } from '@/lib/resources/links';
 
 interface Props {
   resource: any;
@@ -23,9 +23,12 @@ interface Props {
 
 const { resource } = Astro.props;
 
-const phone = resource.phone?.trim() ?? '';
+const rawPhone = resource.phone?.trim() ?? '';
+const phone = isPlaceholder(rawPhone) ? '' : rawPhone;
 const hasPhone = phone.length > 0;
-const canNavigate = !resource.mobileOnly && resource.address.trim().length > 0;
+const rawAddress = resource.address?.trim() ?? '';
+const address = isPlaceholder(rawAddress) ? '' : rawAddress;
+const canNavigate = !resource.mobileOnly && address.length > 0;
 const webUrl = resource.serviceUrl || resource.website;
 const hasWeb = typeof webUrl === 'string' && webUrl.trim().length > 0;
 const webLabel = hasWeb
@@ -157,11 +160,11 @@ const photoCandidate = resource.photo || resource.image || '';
             <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
             <circle cx="12" cy="10" r="3" />
           </svg>
-          <span>{resource.address}</span>
+          <span>{address || 'Address unavailable'}</span>
           <button
             type="button"
             class="resource-card-copy-btn copy-addr-btn"
-            data-copy-address={resource.address}
+            data-copy-address={address}
             aria-label="Copy address to clipboard"
           >
             Copy
@@ -212,7 +215,7 @@ const photoCandidate = resource.photo || resource.image || '';
     )}
     {canNavigate && (
       <a
-        href={directionsHref(resource.address)}
+        href={directionsHref(address)}
         target="_blank"
         rel="noreferrer"
         class="action-btn action-btn-secondary"
@@ -260,7 +263,7 @@ const photoCandidate = resource.photo || resource.image || '';
   <!-- Mobile: per-card "Open in Maps" link -->
   {canNavigate && (
     <a
-      href={directionsHref(resource.address)}
+      href={directionsHref(address)}
       target="_blank"
       rel="noreferrer"
       class="card-map-link"
