@@ -1,0 +1,339 @@
+---
+import type { Gig, MarketplaceItem } from '../lib/work-board/types';
+
+interface Props {
+  kind: 'gig' | 'item';
+  items: (Gig | MarketplaceItem)[];
+  source: 'database' | 'snapshot';
+  posted?: string | null;
+}
+
+const { kind, items, source, posted } = Astro.props;
+const isGig = kind === 'gig';
+const success = posted === (isGig ? 'gig' : 'item');
+
+const GIG_CATEGORIES = ['Day labor / temp', 'Skilled', 'Freelance / gig', 'Seasonal', 'Other'];
+const WORK_TYPES = ['Full-time', 'Part-time', 'Temporary', 'Per-job / gig', 'Seasonal', 'Other'];
+const ITEM_CATEGORIES = [
+  'Furniture',
+  'Tools',
+  'Electronics',
+  'Clothing',
+  'Kids / baby',
+  'Vehicle / parts',
+  'Household',
+  'Other',
+];
+const EXCHANGES = [
+  { value: 'trade', label: 'Trade for something' },
+  { value: 'give', label: 'Free / give away' },
+  { value: 'either', label: 'Either (trade or give)' },
+];
+
+function exchangeLabel(value: string): string {
+  if (value === 'give') return 'Free / give';
+  if (value === 'either') return 'Trade or give';
+  return 'Trade';
+}
+
+function contactHref(contact: string): string {
+  const v = contact.trim();
+  if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) return `mailto:${v}`;
+  if (/^\+?[0-9()\-.\s]{7,}$/.test(v)) return `tel:${v.replace(/\s+/g, '')}`;
+  return '';
+}
+
+function postedDate(value: string): string {
+  const d = value.slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return '';
+  return `Posted ${d}`;
+}
+
+type Row = {
+  title: string;
+  category: string;
+  meta1: string;
+  meta2: string;
+  location: string;
+  body: string;
+  details: string;
+  contact: string;
+  createdAt: string;
+};
+
+const rows: Row[] = items.map((item) =>
+  isGig
+    ? {
+        title: (item as Gig).title,
+        category: (item as Gig).category,
+        meta1: (item as Gig).workType,
+        meta2: (item as Gig).payText,
+        location: (item as Gig).location,
+        body: (item as Gig).summary,
+        details: (item as Gig).details,
+        contact: (item as Gig).contact,
+        createdAt: (item as Gig).createdAt,
+      }
+    : {
+        title: (item as MarketplaceItem).title,
+        category: (item as MarketplaceItem).category,
+        meta1: exchangeLabel((item as MarketplaceItem).exchange),
+        meta2: (item as MarketplaceItem).condition,
+        location: (item as MarketplaceItem).location,
+        body: (item as MarketplaceItem).description,
+        details: (item as MarketplaceItem).details,
+        contact: (item as MarketplaceItem).contact,
+        createdAt: (item as MarketplaceItem).createdAt,
+      }
+);
+---
+
+<section aria-labelledby="wb-heading" class="pb-vh-2">
+  <div class="mx-auto max-w-4xl px-4">
+    <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <h2
+          id="wb-heading"
+          class="text-2xl sm:text-3xl font-bold"
+          style="color: var(--color-body);"
+        >
+          {isGig ? 'Job gig board' : 'Trade & give marketplace'}
+        </h2>
+        <p class="text-muted mt-1">
+          {isGig
+            ? 'Short-term, temp, seasonal, and gig work. Post a gig if you’re hiring.'
+            : 'Items to trade, swap, or give away. Post an item if you have something to offer.'}
+        </p>
+      </div>
+      <p class="text-sm text-faint">
+        {source === 'snapshot'
+          ? 'Showing sample listings until live postings are loaded.'
+          : `${items.length} open ${isGig ? 'gig' : 'listing'}${items.length === 1 ? '' : 's'}`}
+      </p>
+    </div>
+
+    {success && (
+      <div class="mt-4 rounded-2xl border border-line bg-band p-4 text-on-fill">
+        <p class="font-semibold">Thanks — your {isGig ? 'gig' : 'item'} was posted.</p>
+        <p class="mt-1 text-sm opacity-90">
+          It’s live on the board below. Please review what you shared.
+        </p>
+      </div>
+    )}
+
+    <div class="mt-6 grid gap-4">
+      {rows.length === 0 ? (
+        <p class="rounded-2xl border border-line bg-card p-6 text-muted">
+          No open listings yet — be the first to post below.
+        </p>
+      ) : (
+        rows.map((row) => {
+          const href = contactHref(row.contact);
+          return (
+            <article class="rounded-2xl border border-line bg-card p-5">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-lg font-bold" style="color: var(--color-body);">
+                  {row.title}
+                </h3>
+                <span
+                  class="rounded-full px-2 py-0.5 text-xs"
+                  style="background: var(--color-inset); color: var(--color-muted);"
+                >
+                  {row.category}
+                </span>
+                <span
+                  class="rounded-full px-2 py-0.5 text-xs"
+                  style="background: var(--color-inset); color: var(--color-muted);"
+                >
+                  {row.meta1}
+                </span>
+              </div>
+              <p class="mt-2 text-sm text-muted">{row.body}</p>
+              {row.details && <p class="mt-2 text-sm text-body">{row.details}</p>}
+              <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
+                {row.location && <span>{row.location}</span>}
+                {row.meta2 && <span>{row.meta2}</span>}
+                {postedDate(row.createdAt) && <span>{postedDate(row.createdAt)}</span>}
+              </div>
+              {href && row.contact && (
+                <p class="mt-3 text-sm">
+                  <a class="text-accent underline" href={href} rel="noopener">
+                    Contact poster
+                  </a>
+                  <span class="text-muted"> — only share what you’re comfortable publishing.</span>
+                </p>
+              )}
+            </article>
+          );
+        })
+      )}
+    </div>
+
+    <details
+      class="mt-6 rounded-2xl border border-line bg-card p-5"
+      open={success ? '' : undefined}
+    >
+      <summary class="cursor-pointer text-lg font-bold" style="color: var(--color-body);">
+        {isGig ? 'Post a gig' : 'Post an item'}
+      </summary>
+      <p class="mt-2 text-sm text-muted">
+        Listings are public. Don’t include sensitive info (SSN, home address, etc.). Contact is
+        optional.
+      </p>
+      <form method="POST" action="/api/work-board" class="mt-4 space-y-4 max-w-xl">
+        <input type="hidden" name="kind" value={kind} />
+        <div>
+          <label for="wb-title" class="block text-sm font-semibold text-body mb-1">
+            Title *
+          </label>
+          <input
+            id="wb-title"
+            name="title"
+            type="text"
+            required
+            maxlength="120"
+            placeholder={isGig ? 'e.g. Warehouse helper (temp shift)' : 'e.g. Moving boxes + tape'}
+            class="w-full rounded-lg border border-line bg-card px-3 py-3 text-body min-h-11"
+          />
+        </div>
+        <div>
+          <label for="wb-category" class="block text-sm font-semibold text-body mb-1">
+            Category
+          </label>
+          <select
+            id="wb-category"
+            name="category"
+            class="w-full rounded-lg border border-line bg-card px-3 py-3 text-body min-h-11"
+          >
+            {(isGig ? GIG_CATEGORIES : ITEM_CATEGORIES).map((c) => (
+              <option value={c}>{c}</option>
+            ))}
+          </select>
+        </div>
+        {isGig ? (
+          <div>
+            <label for="wb-work-type" class="block text-sm font-semibold text-body mb-1">
+              Work type
+            </label>
+            <select
+              id="wb-work-type"
+              name="work_type"
+              class="w-full rounded-lg border border-line bg-card px-3 py-3 text-body min-h-11"
+            >
+              {WORK_TYPES.map((w) => (
+                <option value={w}>{w}</option>
+              ))}
+            </select>
+          </div>
+        ) : (
+          <div>
+            <label for="wb-exchange" class="block text-sm font-semibold text-body mb-1">
+              Offering
+            </label>
+            <select
+              id="wb-exchange"
+              name="exchange"
+              class="w-full rounded-lg border border-line bg-card px-3 py-3 text-body min-h-11"
+            >
+              {EXCHANGES.map((e) => (
+                <option value={e.value}>{e.label}</option>
+              ))}
+            </select>
+          </div>
+        )}
+        {isGig ? (
+          <div>
+            <label for="wb-pay" class="block text-sm font-semibold text-body mb-1">
+              Pay / rate (optional)
+            </label>
+            <input
+              id="wb-pay"
+              name="pay_text"
+              type="text"
+              maxlength="80"
+              placeholder="e.g. $18/hr or daily rate"
+              class="w-full rounded-lg border border-line bg-card px-3 py-3 text-body min-h-11"
+            />
+          </div>
+        ) : (
+          <div>
+            <label for="wb-condition" class="block text-sm font-semibold text-body mb-1">
+              Condition (optional)
+            </label>
+            <input
+              id="wb-condition"
+              name="condition"
+              type="text"
+              maxlength="60"
+              placeholder="e.g. Good, Like new"
+              class="w-full rounded-lg border border-line bg-card px-3 py-3 text-body min-h-11"
+            />
+          </div>
+        )}
+        <div>
+          <label for="wb-location" class="block text-sm font-semibold text-body mb-1">
+            Area / location (optional)
+          </label>
+          <input
+            id="wb-location"
+            name="location"
+            type="text"
+            maxlength="120"
+            placeholder="e.g. Titusville / North Brevard"
+            class="w-full rounded-lg border border-line bg-card px-3 py-3 text-body min-h-11"
+          />
+        </div>
+        <div>
+          <label for="wb-body" class="block text-sm font-semibold text-body mb-1">
+            {isGig ? 'Summary *' : 'Description *'}
+          </label>
+          <textarea
+            id="wb-body"
+            name={isGig ? 'summary' : 'description'}
+            required
+            rows="3"
+            maxlength="2000"
+            placeholder={
+              isGig
+                ? 'What the work is, schedule, requirements.'
+                : 'What the item is, condition, pickup/terms.'
+            }
+            class="w-full rounded-lg border border-line bg-card px-3 py-3 text-body"
+          ></textarea>
+        </div>
+        <div>
+          <label for="wb-details" class="block text-sm font-semibold text-body mb-1">
+            Details (optional)
+          </label>
+          <textarea
+            id="wb-details"
+            name="details"
+            rows="3"
+            maxlength="5000"
+            placeholder="Anything else people should know."
+            class="w-full rounded-lg border border-line bg-card px-3 py-3 text-body"
+          ></textarea>
+        </div>
+        <div>
+          <label for="wb-contact" class="block text-sm font-semibold text-body mb-1">
+            Contact (optional)
+          </label>
+          <input
+            id="wb-contact"
+            name="contact"
+            type="text"
+            maxlength="200"
+            placeholder="Phone or email — only share what you’re comfortable publishing"
+            class="w-full rounded-lg border border-line bg-card px-3 py-3 text-body min-h-11"
+          />
+        </div>
+        <button
+          type="submit"
+          class="rounded-xl bg-fill px-6 py-3 text-base font-semibold text-on-fill hover:bg-fill-hover min-h-11"
+        >
+          Post {isGig ? 'a gig' : 'an item'}
+        </button>
+      </form>
+    </details>
+  </div>
+</section>

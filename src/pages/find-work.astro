@@ -1,42 +1,67 @@
 ---
-// /find-work — the front door to the Workforce Hub seeker profile (intake).
-// The profile form requires Firebase sign-in to save, so we hand off
-// first-party (new tab) to ?tab=profile; iframing it would break the save
-// (third-party auth), so we link rather than embed.
+// /find-work — employment & gigs front door.
+// SSR: the job gig board is read per request from D1 (falling back to bundled
+// samples), then the Workforce Hub seeker profile offers match-to-full-time.
 import Base from '../layouts/Base.astro';
+import WorkBoard from '../components/WorkBoard.astro';
+import { loadWorkBoard } from '../lib/work-board/load';
+
+export const prerender = false;
 
 const PROFILE = 'https://baseimpact.ai.studio/?tab=profile';
 const HUB = 'https://baseimpact.ai.studio';
+
+const { gigs, gigsSource } = await loadWorkBoard();
+const posted = Astro.url.searchParams.get('posted');
+const error = Astro.url.searchParams.get('error');
 ---
 
 <Base
-  title="Find Work & Start Your Profile — Base Impact"
-  description="Start or update your Base Impact Workforce Hub seeker profile, browse live jobs and training, and get matched in Brevard County."
+  title="Find Work & Gigs — Base Impact"
+  description="Find employment and gigs in Brevard County: a job gig board plus a Workforce Hub profile to get matched to jobs and training."
 >
   <section class="py-vh-3">
     <div class="text-center max-w-3xl mx-auto">
       <p class="eyebrow">Workforce Connect</p>
       <h1 class="display-4 mt-3" style="color: var(--color-body);">
-        Find work. Start your profile.
+        Find work. Gigs and jobs.
       </h1>
       <p class="section-lead mx-auto mt-4" style="text-align:center;">
-        Tell us what work you're open to — skills, area, availability, and transit — and we'll help
-        match you with opportunities. The profile lives in the Workforce Hub; you'll sign in to save
-        it.
+        Browse open gigs and short-term work below, or start a Workforce Hub profile to get matched
+        to longer-term jobs and training.
       </p>
+    </div>
+  </section>
+
+  {error && (
+    <section class="pb-vh-2">
+      <div class="mx-auto max-w-4xl px-4">
+        <div class="rounded-2xl border border-line bg-band p-4 text-sm text-body">
+          {error === 'schema'
+            ? 'Listings are being enabled — please try again shortly.'
+            : error === 'rate'
+              ? 'Too many submissions — please try again later.'
+              : 'Please check the form and try again.'}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="pb-vh-2">
+    <div class="mx-auto max-w-5xl px-4">
+      <WorkBoard kind="gig" items={gigs} source={gigsSource} posted={posted} />
     </div>
   </section>
 
   <section class="pb-vh-2">
     <div class="mx-auto max-w-4xl px-4">
-      <div class="rounded-2xl bg-band p-6 sm:p-8 text-center">
+      <div class="rounded-2xl border border-line bg-card p-6 text-center">
         <h2 class="text-2xl sm:text-3xl font-bold" style="color: var(--color-body);">
-          Start or update your seeker profile
+          Want a match to a full-time or longer-term role?
         </h2>
         <p class="mt-3 text-body leading-relaxed max-w-2xl mx-auto">
-          Share your work skills, the Brevard areas you're open to, your work types, availability,
-          and transit reach. Optional contact details are stored separately and shared with partners
-          only when you approve a specific referral. No resume, SSN, or HMIS history needed.
+          Start a Workforce Hub seeker profile — skills &amp; trades, work types, availability,
+          transit — and we'll help match you. Consent-first, non-HMIS.
         </p>
         <div class="mt-5 flex flex-wrap gap-3 justify-center">
           <a
@@ -45,22 +70,16 @@ const HUB = 'https://baseimpact.ai.studio';
             target="_blank"
             rel="noopener noreferrer"
           >
-            Open the seeker profile →
+            Start your profile →
           </a>
-        </div>
-        <div class="mt-4 flex flex-wrap gap-3 justify-center">
           <a class="btn btn-outline" href="/jobs-training">
-            Browse live jobs &amp; training
+            Browse jobs &amp; training
           </a>
-          <a class="btn btn-soft" href={HUB} target="_blank" rel="noopener noreferrer">
-            Open the full Hub
+          <a class="btn btn-soft" href="/directory?filter=work">
+            Directory: work
           </a>
         </div>
       </div>
-      <p class="mt-3 text-sm text-muted text-center">
-        Opens the Workforce Hub in a new tab. You'll sign in (Google or email) to save your profile
-        — you can pause or delete it anytime.
-      </p>
     </div>
   </section>
 
@@ -113,7 +132,7 @@ const HUB = 'https://baseimpact.ai.studio';
         Referring someone?
       </h2>
       <p class="text-muted mt-2 max-w-2xl mx-auto">
-        Partners and navigators can refer a seeker through the Hub's "Sign In / Refer" flow. Need
+        Partners and navigators can refer a seeker through the Hub's “Sign In / Refer” flow. Need
         help filling the profile or finding a match? Call us or use the resource directory.
       </p>
       <div class="mt-4 flex flex-wrap gap-3 justify-center">
@@ -127,6 +146,22 @@ const HUB = 'https://baseimpact.ai.studio';
       <p class="mt-4 text-xs text-faint">
         Base Impact Inc. · Brevard County, Florida · Informational workforce support (non-HMIS).
       </p>
+    </div>
+  </section>
+
+  <section class="pb-vh-3">
+    <div class="mx-auto max-w-4xl px-4 text-center">
+      <h2 class="text-2xl font-bold" style="color: var(--color-body);">
+        Trading or giving stuff instead?
+      </h2>
+      <p class="text-muted mt-2 max-w-2xl mx-auto">
+        The Trade &amp; Give Marketplace is for items — barter, swap, or give away.
+      </p>
+      <div class="mt-4 flex flex-wrap gap-3 justify-center">
+        <a class="btn btn-primary" href="/trade">
+          Open the marketplace →
+        </a>
+      </div>
     </div>
   </section>
 </Base>

@@ -1,0 +1,92 @@
+---
+// /trade — trade & give item marketplace (the non-work half).
+// SSR: items read per request from D1 (falling back to bundled samples).
+import Base from '../layouts/Base.astro';
+import WorkBoard from '../components/WorkBoard.astro';
+import { loadWorkBoard } from '../lib/work-board/load';
+
+export const prerender = false;
+
+const { items, itemsSource } = await loadWorkBoard();
+const posted = Astro.url.searchParams.get('posted');
+const error = Astro.url.searchParams.get('error');
+---
+
+<Base
+  title="Trade & Give Marketplace — Base Impact"
+  description="A marketplace to trade, swap, or give away items — barter and donations of stuff in Brevard County."
+>
+  <section class="py-vh-3">
+    <div class="text-center max-w-3xl mx-auto">
+      <p class="eyebrow">Trade &amp; Give</p>
+      <h1 class="display-4 mt-3" style="color: var(--color-body);">
+        Trade &amp; give items.
+      </h1>
+      <p class="section-lead mx-auto mt-4" style="text-align:center;">
+        List something you'd like to trade, swap, or give away — or find what others are offering.
+        Free and low-cost, Brevard County.
+      </p>
+    </div>
+  </section>
+
+  {error && (
+    <section class="pb-vh-2">
+      <div class="mx-auto max-w-4xl px-4">
+        <div class="rounded-2xl border border-line bg-band p-4 text-sm text-body">
+          {error === 'schema'
+            ? 'Listings are being enabled — please try again shortly.'
+            : error === 'rate'
+              ? 'Too many submissions — please try again later.'
+              : 'Please check the form and try again.'}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="pb-vh-2">
+    <div class="mx-auto max-w-5xl px-4">
+      <WorkBoard kind="item" items={items} source={itemsSource} posted={posted} />
+    </div>
+  </section>
+
+  <section class="pb-vh-2">
+    <div class="mx-auto max-w-4xl px-4">
+      <div class="rounded-2xl border border-line bg-card p-6 text-center">
+        <h2 class="text-2xl font-bold" style="color: var(--color-body);">
+          Want to donate items to Base Impact?
+        </h2>
+        <p class="mt-3 text-body leading-relaxed max-w-2xl mx-auto">
+          For donations to our programs (rather than peer-to-peer trades), see the wishlist and
+          donate pages.
+        </p>
+        <div class="mt-5 flex flex-wrap gap-3 justify-center">
+          <a class="btn btn-primary" href="/wishlist">
+            Donate Items
+          </a>
+          <a class="btn btn-outline" href="/donate">
+            Donate
+          </a>
+          <a class="btn btn-soft" href="/get-help">
+            Get help
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pb-vh-3">
+    <div class="mx-auto max-w-4xl px-4 text-center">
+      <h2 class="text-2xl font-bold" style="color: var(--color-body);">
+        Looking for work instead?
+      </h2>
+      <p class="text-muted mt-2 max-w-2xl mx-auto">
+        Job listings, gigs, and a profile to get matched.
+      </p>
+      <div class="mt-4 flex flex-wrap gap-3 justify-center">
+        <a class="btn btn-primary" href="/find-work">
+          Go to Find work &amp; gigs →
+        </a>
+      </div>
+    </div>
+  </section>
+</Base>
