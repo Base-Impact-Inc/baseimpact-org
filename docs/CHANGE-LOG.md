@@ -1,4 +1,16 @@
 # Change Log & Verification Record
+## 2026-12-16 — Directory badge fix (committed+pushed; deploy blocked by expired Cloudflare auth)
+
+- Fixed "Verified Unverified" display: cards with no lastVerified rendered the literal text
+  "Verified Unverified". ResourceCard now computes a `verifiedLabel` ("Verified <date>" or
+  "Unverified"). Affects 8 import entries (cand-expand-033..040) and any entry missing lastVerified.
+- Commit `d6c24530`, pushed to github/main. Build passes; pre-push preflight (prettier/cspell/
+  static checks/clean tree) OK.
+- **NOT deployed to production**: `wrangler deploy` fails with "Not logged in" because the stored
+  OAuth token expired 2026-12-07 and refresh failed. Live /directory/ still shows 8x "Verified
+  Unverified" until redeployed. Needs `wrangler login` (interactive) or a valid CLOUDFLARE_API_TOKEN.
+
+
 
 Repo: `/home/eric/projects/baseimpact-org` · Production domain: `https://baseimpact.org` (only domain)
 
