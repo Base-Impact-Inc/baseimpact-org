@@ -654,6 +654,7 @@ import Base from '../layouts/Base.astro';
           <div class="ops-report-actions no-print">
             <button type="button" class="btn btn-primary" data-action="csv-attendance">Attendance CSV</button>
             <button type="button" class="btn btn-primary" data-action="csv-distribution">Distribution CSV</button>
+            <button type="button" class="btn btn-primary" data-action="csv-sheets" title="Downloads a CSV of all sessions you import into Google Sheets">Export to Google Sheets</button>
             <button type="button" class="btn btn-outline" data-action="print">Print</button>
             <button type="button" class="btn btn-ghost" data-action="export-json">Export all data (JSON)</button>
             <label class="btn btn-ghost" style="display:inline-flex;align-items:center;">Import data (JSON)<input type="file" id="import-json" accept="application/json,.json" hidden /></label>
@@ -767,6 +768,60 @@ import Base from '../layouts/Base.astro';
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      function showToast(html) {
+        let t = $('#export-toast');
+        if (!t) {
+          t = document.createElement('div');
+          t.id = 'export-toast';
+          t.setAttribute(
+            'style',
+            'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:min(92vw,540px);' +
+              'background:var(--color-card,#fff);color:var(--color-body,#111);' +
+              'border:1px solid var(--color-line,#d4d4d8);border-radius:12px;padding:14px 16px;' +
+              'box-shadow:0 10px 30px rgba(0,0,0,.18);z-index:9999;font-size:14px;line-height:1.45'
+          );
+          document.body.appendChild(t);
+        }
+        t.innerHTML = html;
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => {
+          if (t && t.parentNode) t.parentNode.removeChild(t);
+        }, 14000);
+      }
+
+      function csvAllSheet() {
+        const rows = [['Date', 'Session', 'Type', 'Record', 'Person', 'Item', 'Qty'].join(',')];
+        const sessions = [...state.sessions].sort((a, b) =>
+          String(a.date || '').localeCompare(String(b.date || ''))
+        );
+        for (const session of sessions) {
+          for (const p of session.people.filter((x) => x.checkedIn)) {
+            rows.push(
+              [session.date, session.name, session.type, 'Check-in', p.name, '', '']
+                .map(csvEsc)
+                .join(',')
+            );
+            for (const it of p.items) {
+              const item = state.items.find((i) => i.id === it.itemId);
+              rows.push(
+                [
+                  session.date,
+                  session.name,
+                  session.type,
+                  'Gift',
+                  p.name,
+                  item ? item.name : 'Item',
+                  it.qty,
+                ]
+                  .map(csvEsc)
+                  .join(',')
+              );
+            }
+          }
+        }
+        return rows.join('\n');
       }
 
       const csvEsc = (v) => {
@@ -929,6 +984,21 @@ import Base from '../layouts/Base.astro';
           if (session) download('attendance-' + session.date + '.csv', csvAttendance(session));
         } else if (action === 'csv-distribution') {
           if (session) download('distribution-' + session.date + '.csv', csvDistribution(session));
+        } else if (action === 'csv-sheets') {
+          const hasData = state.sessions.some((s) => s.people.some((p) => p.checkedIn));
+          if (!hasData) {
+            showToast('Nothing to export yet — check someone in first.');
+            return;
+          }
+          const name = 'baseimpact-export-' + todayStr() + '.csv';
+          download(name, csvAllSheet());
+          showToast(
+            '<strong>Exported all sessions to a CSV.</strong><br>' +
+              'To open it in Google Sheets: go to sheets.google.com, then <em>File → Import → Upload</em> and choose <code>' +
+              name +
+              '</code>. ' +
+              '<a href="https://sheets.google.com" target="_blank" rel="noopener noreferrer">Open Google Sheets ↗</a>'
+          );
         } else if (action === 'print') {
           window.print();
         } else if (action === 'export-json') {
