@@ -2,13 +2,15 @@
 import Base from '../layouts/Base.astro';
 import { getCollection } from 'astro:content';
 import WorkforceCta from '../components/WorkforceCta.astro';
+import { snapshotStats } from '../lib/resources/stats';
 
 /**
  * Home — rebuilt on the Launchpad section grammar:
  * hero → statistics → topics → cards → belief → stories → donation.
- * Every word of mission copy and every listing figure is preserved from the
- * original page; stories are pulled live from the posts collection so the
- * impact section can never drift from what was actually published.
+ * Every word of mission copy is preserved from the original page; listing
+ * figures are derived from the resource data (D1 when available, snapshot
+ * fallback for first paint), and stories are pulled live from the posts
+ * collection so the impact section cannot drift from what was published.
  */
 
 const pillars = [
@@ -42,11 +44,11 @@ const pillars = [
   },
 ];
 
+const snapshot = snapshotStats();
 const stats = [
-  { value: 238, suffix: '+', label: 'Resources listed' },
-  { value: 12, suffix: '', label: 'Service types' },
-  { value: 3, suffix: '', label: 'Counties covered' },
-  { value: 24, suffix: '/7', label: 'Help available' },
+  { key: 'resources', value: snapshot.resources, suffix: '+', label: 'Resources listed' },
+  { key: 'serviceTypes', value: snapshot.serviceTypes, suffix: '', label: 'Service types' },
+  { key: 'helpAvailable', value: snapshot.helpAvailable, suffix: '', label: 'Help available' },
 ];
 
 const stories = (await getCollection('posts', (p) => !p.data.draft))
@@ -151,12 +153,13 @@ const stories = (await getCollection('posts', (p) => !p.data.draft))
   <!-- ───────────────────────── STATISTICS ───────────────────────── -->
   <section class="py-vh-4" style="margin-inline: -1rem;">
     <div class="px-4 sm:px-6">
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+      <div class="grid grid-cols-2 md:grid-cols-3 gap-8">
         {stats.map((s, i) => (
           <div>
             <p class="stat-big">
-              <span class="count-up" data-count-up={s.value} data-count-suffix={s.suffix}>
-                0{s.suffix}
+              <span class="count-up" data-stat={s.key} data-suffix={s.suffix}>
+                {s.value}
+                {s.suffix}
               </span>
             </p>
             <p class="stat-label">{s.label}</p>
@@ -254,8 +257,11 @@ const stories = (await getCollection('posts', (p) => !p.data.draft))
         <span class="eyebrow">Impact in real life</span>
         <h2 class="section-title">Stories from the neighborhood</h2>
       </div>
-      <a href="/blog" class="btn btn-outline-light">
-        All stories
+      <a href="/stories" class="btn btn-outline-light">
+        Stories &amp; projects
+      </a>
+      <a href="/community" class="btn btn-soft">
+        Community &amp; events
       </a>
     </div>
 

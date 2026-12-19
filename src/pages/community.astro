@@ -1,0 +1,258 @@
+---
+import Base from '../layouts/Base.astro';
+
+const eventIdeas = [
+  {
+    title: 'Bike safety + mobile repair clinic',
+    text: 'Helmet fit, lock and light checks, tune-ups, and basic road sense — plus a simple way to get a donated bike road-ready.',
+    need: 'Mechanics or experienced volunteers, tools, and a partner site.',
+  },
+  {
+    title: 'N95 fit + water/shelter kit workshop',
+    text: 'A hands-on session on mask fit, water storage and purification, and what goes into a warm/cool emergency kit.',
+    need: 'Kits or supplies, demonstration materials, and volunteers.',
+  },
+  {
+    title: 'Inclement-weather supply drive',
+    text: 'Collect warm jackets, blankets, socks, gloves, and hygiene kits for extended stays at weather shelters and outreach events.',
+    need: 'Donation drop-off, sorting volunteers, and distribution partners.',
+  },
+  {
+    title: 'Mobile shower + resource fair',
+    text: 'Bring hygiene and a private shower to a partner site alongside food, water, shelter, job, and transportation information.',
+    need: 'Partner site, water/gray-water support, showers, and outreach staff.',
+  },
+  {
+    title: 'Neighbor pickup/delivery day',
+    text: 'A scheduled route for neighbors who cannot easily travel — dropping off supplies, hygiene items, or collected donations.',
+    need: 'Volunteer drivers/routes, a vehicle or cargo support, and a simple scheduling system.',
+  },
+  {
+    title: 'Job, transport & digital access fair',
+    text: 'Connect people to job listings, transit or bike repair, device/internet help, and benefits or housing applications in one place.',
+    need: 'Partner employers/organizations, devices, volunteers, and an accessible venue.',
+  },
+];
+
+const projects = [
+  {
+    title: 'Mobile shower & hygiene expansion',
+    status: 'Operating weekly at partner sites',
+    text: 'Pop-up showers, hygiene kits, and dignity-preserving outreach for unsheltered neighbors. We are seeking funding for a dedicated shower trailer and hot-water system to expand capacity and offer warm showers year-round.',
+    next: 'Secure funding and partner sites for a larger trailer/hot-water build.',
+    need: 'Funds, water/gray-water support, and host sites.',
+  },
+  {
+    title: 'Bike & mobility program',
+    status: 'Bike-safety clinic + donated bike donations',
+    text: 'We collect, safety-check, and repair donated bikes and run a free clinic for helmet fit, locks, lights, and road sense. The next step is to get more bikes road-ready and help neighbors reach work, training, and resources.',
+    next: 'Add lock/light/helmet kits, repair capacity, and a simple delivery/route plan.',
+    need: 'Donated bikes, mechanics/volunteers, and delivery help.',
+  },
+  {
+    title: 'Emergency readiness kits',
+    status: 'Assembling from wishlist items',
+    text: 'Air, water, shelter, and food kits for weather activations and outreach — starting with N95 masks, water, shelf-stable meals, tarps, and warm/sleeping layers.',
+    next: 'Standardize kit specs and partner distribution so the right kit goes to the right need.',
+    need: 'Funding, partner sites, and packing volunteers.',
+  },
+  {
+    title: 'Digital, job & transport help',
+    status: 'Technology access and digital skills running',
+    text: 'One-on-one and small-group help with devices, internet, housing portals, job applications, benefits, and online safety. We are adding transport and route information so people can actually get to the help.',
+    next: 'Add transport/route support and a job/transport resource fair.',
+    need: 'Devices, volunteers, and partner organizations.',
+  },
+];
+---
+
+<Base
+  title="Community, Events & Projects | Base Impact"
+  description="How Base Impact serves underserved neighbors in Brevard County: where donations and funding go, event ideas, and projects we're expanding."
+>
+  <section class="py-vh-3">
+    <div class="max-w-4xl mx-auto text-center">
+      <p class="eyebrow">Community</p>
+      <h1 class="display-4 mt-3">
+        Care that reaches people —
+        <br />
+        <span style="color: var(--color-accent);">where they are.</span>
+      </h1>
+      <p class="section-lead mt-4 mx-auto">
+        Base Impact works with neighbors and partners in Brevard County to get air, water, shelter,
+        food, mobility, and information to people who need it most — and to make events and projects
+        that expand that help.
+      </p>
+      <div class="flex flex-wrap justify-center gap-3 mt-6">
+        <a href="/wishlist" class="btn btn-primary">
+          See the wishlist
+        </a>
+        <a href="/donate" class="btn btn-outline">
+          Give funds
+        </a>
+        <a href="/volunteer" class="btn btn-soft">
+          Volunteer
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="pb-vh-2">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid gap-6 md:grid-cols-2">
+        <div class="rounded-2xl bg-card border border-line p-6 shadow-[var(--shadow-border)]">
+          <p class="eyebrow">Who we're trying to reach</p>
+          <h2 class="font-display text-xl font-semibold text-body mt-1">
+            Neighbors who can't easily get to help.
+          </h2>
+          <p class="mt-3 text-sm text-muted leading-relaxed">
+            We prioritize neighbors without a safe place to stay, reliable transportation, or a way
+            to reach work, appointments, or resources — including older adults, people with
+            disabilities, families, and people in inclement-weather or heat/cold emergencies. We
+            also support the small nonprofits, pantries, and churches that serve them.
+          </p>
+          <p class="mt-3 text-xs text-faint">
+            We don't publish recipient names or addresses. We work through partner staff and
+            volunteers who can respond with dignity and choice.
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-band p-6 text-on-fill">
+          <p class="eyebrow text-on-fill/70">Where your gift goes</p>
+          <h2 class="font-display text-xl font-semibold mt-1">
+            Survival first, then mobility and distribution.
+          </h2>
+          <ul class="mt-3 space-y-3 text-sm leading-relaxed opacity-90">
+            <li>
+              <strong>Survival gear first</strong> — air (N95 masks), water, shelter, and food. Item
+              gifts buy the listed item; fund gifts buy the quantities we confirm.
+            </li>
+            <li>
+              <strong>Mobility &amp; connection</strong> — bikes, locks/lights, repair, and help
+              reaching work, training, and resources.
+            </li>
+            <li>
+              <strong>Distribution &amp; dignity</strong> — partner/staff outreach, safety checks,
+              sizing/choice; we do not sell anything.
+            </li>
+            <li>
+              <strong>Transparency</strong> — see{' '}
+              <a href="/financials" class="underline">
+                /financials
+              </a>{' '}
+              and{' '}
+              <a href="/grants" class="underline">
+                /grants
+              </a>{' '}
+              for budget and grant reporting.
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pb-vh-2">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
+        <div>
+          <p class="eyebrow">Event ideas</p>
+          <h2 class="font-display text-2xl font-semibold text-body mt-1">
+            More ways to bring help to the neighborhood.
+          </h2>
+        </div>
+        <a href="/events" class="btn btn-outline">
+          See the calendar
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {eventIdeas.map((idea) => (
+          <article class="rounded-2xl bg-card border border-line p-5 shadow-[var(--shadow-border)] flex flex-col">
+            <h3 class="font-display text-lg font-semibold text-body">{idea.title}</h3>
+            <p class="text-sm text-muted mt-2 flex-1">{idea.text}</p>
+            <p class="mt-4 text-xs text-faint border-t border-line/60 pt-3">
+              <strong>What we need:</strong> {idea.need}
+            </p>
+          </article>
+        ))}
+      </div>
+
+      <p class="mt-4 text-xs text-faint">
+        These are ideas, not fixed dates. See{' '}
+        <a href="/events" class="text-accent underline">
+          /events
+        </a>{' '}
+        for the calendar and volunteer signup.
+      </p>
+    </div>
+  </section>
+
+  <section class="pb-vh-2">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
+        <div>
+          <p class="eyebrow">What we're expanding</p>
+          <h2 class="font-display text-2xl font-semibold text-body mt-1">
+            Projects that turn donations into access.
+          </h2>
+        </div>
+        <a href="/programs" class="btn btn-outline">
+          Explore programs
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        {projects.map((project) => (
+          <article class="rounded-2xl bg-card border border-line p-5 shadow-[var(--shadow-border)] flex flex-col">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="font-display text-lg font-semibold text-body">{project.title}</h3>
+              <span class="rounded-full bg-inset px-2 py-1 text-xs font-semibold text-muted">
+                {project.status}
+              </span>
+            </div>
+            <p class="text-sm text-muted mt-2 flex-1">{project.text}</p>
+            <div class="mt-4 space-y-1 border-t border-line/60 pt-3 text-xs text-faint">
+              <p>
+                <strong>Next step:</strong> {project.next}
+              </p>
+              <p>
+                <strong>What we need:</strong> {project.need}
+              </p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="pb-vh-3">
+    <div class="max-w-4xl mx-auto px-4 text-center">
+      <h2 class="font-display text-2xl font-semibold text-body">Help us turn care into access.</h2>
+      <p class="section-lead mt-3 mx-auto">
+        Give an item, fund a specific need, volunteer at an event, or partner with us to reach more
+        neighbors. Every gift helps people get through the next cold snap, storm, heat wave, or hard
+        week — and get where they need to go.
+      </p>
+      <div class="flex flex-wrap justify-center gap-3 mt-5">
+        <a href="/wishlist" class="btn btn-primary">
+          Donate items
+        </a>
+        <a href="/donate" class="btn btn-outline">
+          Give funds
+        </a>
+        <a href="/volunteer" class="btn btn-soft">
+          Volunteer
+        </a>
+        <a href="/partners" class="btn btn-soft">
+          Partner with us
+        </a>
+      </div>
+      <p class="mt-6 text-xs text-faint">
+        Base Impact Inc. is a Florida nonprofit corporation pursuing its own 501(c)(3) status
+        through Form 1023-EZ. The IRS determination has not yet been issued, so gifts are not
+        currently tax-deductible. Please consult your tax advisor.
+      </p>
+    </div>
+  </section>
+</Base>

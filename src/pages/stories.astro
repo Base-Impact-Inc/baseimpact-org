@@ -1,0 +1,183 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { snapshotStats } from '../lib/resources/stats';
+
+const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+const featured = posts.filter((post) => post.data.featured);
+const recent = posts.filter((post) => !post.data.featured);
+const snapshot = snapshotStats();
+
+const projects = [
+  {
+    title: 'Technology access',
+    text: 'Helping neighbors get a working device, internet service, and the confidence to use them.',
+    href: '/technology-access',
+    cta: 'See the work',
+  },
+  {
+    title: 'Digital skills & job help',
+    text: 'Walk-throughs for housing portals, job applications, benefits, and staying safe online.',
+    href: '/programs',
+    cta: 'Explore programs',
+  },
+  {
+    title: 'Tech for small nonprofits',
+    text: 'Free setup, security, and support for churches, pantries, and 1–5 person community groups.',
+    href: '/partners',
+    cta: 'Partner with us',
+  },
+  {
+    title: 'The local resource directory',
+    text: 'A practical, verified guide to food, shelter, health care, money help, and more in Brevard and neighbouring counties.',
+    href: '/directory',
+    cta: 'Browse resources',
+  },
+];
+---
+
+<Base
+  title="Stories, Work & Projects | Base Impact"
+  description="See the work Base Impact does: resource directory improvements, technology access, digital skills, and the people and partners behind them."
+>
+  <section class="py-vh-3">
+    <div class="max-w-4xl mx-auto text-center">
+      <p class="eyebrow">Our work</p>
+      <h1 class="display-4 mt-3">
+        Stories, projects,
+        <br />
+        <span style="color: var(--color-accent);">and impact.</span>
+      </h1>
+      <p class="section-lead mt-4 mx-auto">
+        Base Impact connects people to help and helps small nonprofits keep their technology
+        working. Here are the projects behind that work — and the stories that show why it matters.
+      </p>
+      <div class="flex flex-wrap justify-center gap-3 mt-6">
+        <a href="/donate" class="btn btn-primary">
+          Support the work
+        </a>
+        <a href="/grants" class="btn btn-outline">
+          Grant & funding opportunities
+        </a>
+      </div>
+      <p class="text-sm text-faint mt-4">
+        {snapshot.resources}+ resources · {snapshot.serviceTypes} service groups · 24/7 help through
+        211
+      </p>
+    </div>
+  </section>
+
+  <section class="pb-vh-2">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h2 class="font-display text-2xl font-semibold text-body mb-5">What we are building</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {projects.map((project) => (
+          <div class="rounded-2xl bg-card border border-line p-5 shadow-[var(--shadow-border)] flex flex-col">
+            <h3 class="font-display text-lg font-semibold text-body">{project.title}</h3>
+            <p class="text-sm text-muted mt-2 flex-1">{project.text}</p>
+            <a href={project.href} class="text-accent font-semibold text-sm mt-4">
+              {project.cta} →
+            </a>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="pb-vh-2">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
+        <div>
+          <p class="eyebrow">From the neighborhood</p>
+          <h2 class="font-display text-2xl font-semibold text-body mt-1">Stories</h2>
+        </div>
+        <a href="/blog" class="text-accent font-semibold text-sm">
+          All blog posts →
+        </a>
+      </div>
+
+      {featured.length > 0 && (
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+          {featured.map((post) => (
+            <a
+              href={`/blog/${post.id}`}
+              class="group rounded-2xl bg-card border border-line overflow-hidden shadow-[var(--shadow-border)] hover:shadow-lg transition-shadow"
+            >
+              {post.data.image && (
+                <img
+                  src={post.data.image}
+                  alt={post.data.title}
+                  class:list={[
+                    'w-full h-52 object-cover',
+                    post.data.imageFit === 'contain' ? 'object-contain bg-band' : 'object-cover',
+                  ]}
+                  loading="lazy"
+                />
+              )}
+              <div class="p-5">
+                <span class="text-xs font-semibold text-accent uppercase tracking-wide">
+                  Featured story
+                </span>
+                <h3 class="font-display text-lg font-semibold text-body group-hover:text-accent transition-colors mt-2">
+                  {post.data.title}
+                </h3>
+                <p class="text-sm text-muted mt-2 line-clamp-3">{post.data.description}</p>
+              </div>
+            </a>
+          ))}
+        </div>
+      )}
+
+      {recent.length > 0 && (
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {recent.slice(0, 6).map((post) => (
+            <a
+              href={`/blog/${post.id}`}
+              class="group rounded-xl bg-card border border-line p-4 hover:border-accent/40 transition-colors"
+            >
+              <h3 class="font-display text-base font-semibold text-body group-hover:text-accent transition-colors">
+                {post.data.title}
+              </h3>
+              <p class="text-sm text-muted mt-1 line-clamp-2">{post.data.description}</p>
+              <p class="text-xs text-faint mt-2">
+                {post.data.date.toLocaleDateString('en-US', {
+                  year: 'numeric',
+                  month: 'long',
+                  day: 'numeric',
+                })}
+              </p>
+            </a>
+          ))}
+        </div>
+      )}
+
+      {posts.length === 0 && <p class="text-muted">No stories yet. Check back soon.</p>}
+    </div>
+  </section>
+
+  <section class="pb-vh-3">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <h2 class="font-display text-2xl font-semibold text-body">Help us keep it going</h2>
+      <p class="text-muted mt-3 leading-relaxed">
+        Donations keep devices flowing, training free, and the resource directory current. Grants
+        help us scale the work; volunteers and partners keep it local.
+      </p>
+      <div class="flex flex-wrap justify-center gap-3 mt-5">
+        <a href="/donate" class="btn btn-primary">
+          Donate
+        </a>
+        <a href="/grants" class="btn btn-outline">
+          View grants
+        </a>
+        <a href="/community" class="btn btn-soft">
+          Community events &amp; projects
+        </a>
+        <a href="/directory" class="btn btn-soft">
+          Find help
+        </a>
+      </div>
+    </div>
+  </section>
+</Base>

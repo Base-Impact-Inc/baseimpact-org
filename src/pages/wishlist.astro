@@ -39,7 +39,7 @@ function cta(item: (typeof ITEMS)[0]) {
 
 <Base
   title="Donate Items — Base Impact"
-  description="What Base Impact needs right now — buy it on Amazon, donate a used bike, or give funds so we'll buy exactly what's needed."
+  description="What Base Impact needs for air, water, shelter, food, and mobility — buy on Amazon, donate a used bike, or give funds so we'll buy exactly what's needed."
 >
   <div class="picture-band">
     <img
@@ -60,6 +60,75 @@ function cta(item: (typeof ITEMS)[0]) {
       have nothing. The items below go straight to neighbors through Base Impact and our partners —
       so every gift arrives dry, safe, and ready to use.
     </p>
+
+    <div class="mt-6 rounded-2xl bg-band p-5 sm:p-6 border border-line">
+      <p class="eyebrow">Survival order</p>
+      <p class="mt-2 text-sm text-muted leading-relaxed">
+        <strong>Air first:</strong> you can survive minutes without air, days without water, and
+        weeks without food. N95 masks are on the list because smoke, dust, and emergency cleanup can
+        make breathing dangerous before thirst or hunger does. Shelter is next — a bad night without
+        a tent, tarp, or warm sleeping bag can turn dangerous quickly. Then mobility and connection:
+        bikes, locks, and help reaching work, appointments, and resources.
+      </p>
+    </div>
+
+    <section class="mt-6 rounded-2xl bg-fill/4 p-6 sm:p-8 border border-line">
+      <div class="grid gap-6 md:grid-cols-2">
+        <div>
+          <p class="eyebrow">Who we're trying to reach</p>
+          <h2 class="font-display text-xl font-semibold text-body mt-1">
+            Neighbors who can't easily get to help.
+          </h2>
+          <p class="mt-2 text-sm text-muted leading-relaxed">
+            We prioritize neighbors without a safe place to stay, reliable transportation, or a way
+            to reach work, appointments, or resources — including older adults, people with
+            disabilities, families, and people in inclement-weather or heat/cold emergencies. We
+            also support the small nonprofits, pantries, and churches that serve them.
+          </p>
+          <p class="mt-3 text-xs text-faint">
+            We don't publish recipient names or addresses. We work through partner staff and
+            volunteers who can respond with dignity and choice.
+          </p>
+        </div>
+        <div>
+          <p class="eyebrow">Where your gift goes</p>
+          <h2 class="font-display text-xl font-semibold text-body mt-1">
+            Survival first, then mobility and distribution.
+          </h2>
+          <ul class="mt-3 space-y-3 text-sm text-muted leading-relaxed">
+            <li>
+              <strong>Survival gear first</strong> — air (N95 masks), water, shelter, and food. Item
+              gifts buy the listed item; fund gifts buy the quantities we confirm.
+            </li>
+            <li>
+              <strong>Mobility &amp; connection</strong> — bikes, locks/lights, repair, and help
+              reaching work, training, and resources.
+            </li>
+            <li>
+              <strong>Distribution &amp; dignity</strong> — partner/staff outreach, safety checks,
+              sizing/choice; we do not sell anything.
+            </li>
+            <li>
+              <strong>Transparency</strong> — see{' '}
+              <a href="/financials" class="text-accent underline underline-offset-2">
+                /financials
+              </a>{' '}
+              and{' '}
+              <a href="/grants" class="text-accent underline underline-offset-2">
+                /grants
+              </a>{' '}
+              for budget and grant reporting.
+            </li>
+          </ul>
+        </div>
+      </div>
+      <p class="mt-5 text-sm text-muted">
+        Want event ideas or to see what we're expanding?{' '}
+        <a href="/community" class="text-accent font-semibold underline underline-offset-2">
+          Community, events &amp; projects →
+        </a>
+      </p>
+    </section>
 
     <!-- Preferred giving: funds or items so the most impact on immediate needs. -->
     <PreferredGivingNote />
@@ -246,8 +315,9 @@ function cta(item: (typeof ITEMS)[0]) {
           <h2 class="section-title">Needed items by priority</h2>
         </div>
         <p class="section-lead">
-          {totalUnits} starter packs across {ITEMS.length} items and 3 priority tiers. Every item is
-          listed with its verified product page and cost so donors can give exactly what's needed.
+          {totalUnits} starter packs across {ITEMS.length} items and 3 priority tiers. Every
+          purchasable item is listed with its verified product page and cost so donors can give
+          exactly what's needed; used bikes are arranged through contact.
         </p>
       </div>
 
@@ -295,16 +365,23 @@ function cta(item: (typeof ITEMS)[0]) {
                   <dl class="mt-4 grid grid-cols-2 gap-3 border-t border-line/60 pt-4">
                     <div>
                       <dt class="text-xs text-faint">Needed</dt>
-                      <dd class="text-sm font-semibold text-body">{item.qty} packs</dd>
+                      <dd class="text-sm font-semibold text-body">
+                        {item.qtyLabel ?? `${item.qty} ${item.qty === 1 ? 'pack' : 'packs'}`}
+                      </dd>
                     </div>
                     <div>
                       <dt class="text-xs text-faint">Unit cost</dt>
-                      <dd class="text-sm font-semibold text-body">${item.unitCost.toFixed(2)}</dd>
+                      <dd class="text-sm font-semibold text-body">
+                        {item.costLabel ?? `$${item.unitCost.toFixed(2)}`}
+                      </dd>
                     </div>
                     <div class="col-span-2">
                       <dt class="text-xs text-faint">Estimated starter cost</dt>
                       <dd class="text-sm font-semibold text-body">
-                        ${(item.unitCost * item.qty).toFixed(2)}
+                        {item.valueLabel ??
+                          (item.costLabel
+                            ? 'Donated / serviced'
+                            : `$${(item.unitCost * item.qty).toFixed(2)}`)}
                       </dd>
                     </div>
                   </dl>

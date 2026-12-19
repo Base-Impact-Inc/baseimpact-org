@@ -30,6 +30,9 @@ export interface WishlistItem {
   tier: Tier;
   unitCost: number;
   ctaKind: string;
+  qtyLabel?: string;
+  costLabel?: string;
+  valueLabel?: string;
 }
 
 export interface SourcingItem {
@@ -42,6 +45,18 @@ export interface SourcingItem {
 
 export { WISHLIST_ITEMS as ITEMS };
 export const WISHLIST_ITEMS: WishlistItem[] = [
+  {
+    id: 17,
+    category: 'Air & Breathing',
+    item: '3M 8210 N95 particulate mask, 20-pack',
+    asin: 'B008MCUZZS',
+    amazonUrl: 'https://www.amazon.com/dp/B008MCUZZS',
+    why: 'A 20-pack of NIOSH-approved N95 masks and respirators helps people breathe safer in smoke, dust, pollen, and emergency cleanup.',
+    qty: 1,
+    tier: 'critical',
+    unitCost: 19.37,
+    ctaKind: 'amazon',
+  },
   {
     id: 1,
     category: 'Water & Hydration',
@@ -234,6 +249,33 @@ export const WISHLIST_ITEMS: WishlistItem[] = [
     unitCost: 25,
     ctaKind: 'amazon',
   },
+  {
+    id: 18,
+    category: 'Mobility & Access',
+    item: 'Used adult bike (serviced)',
+    asin: 'USED-BIKE-01',
+    amazonUrl: '/contact',
+    why: 'A donated, safety-checked bike gets a neighbor to work, appointments, resources, and training without a bus fare or repair cost.',
+    qty: 1,
+    tier: 'high',
+    unitCost: 250,
+    ctaKind: 'bike',
+    qtyLabel: '1 bike',
+    costLabel: 'Donated / safety-checked',
+    valueLabel: 'Estimated value: $250',
+  },
+  {
+    id: 19,
+    category: 'Mobility & Access',
+    item: 'Kryptonite Bike Lock Bundle — U-Lock, Security Cable & Combo Lock',
+    asin: 'B0CB9TKG1Z',
+    amazonUrl: 'https://www.amazon.com/dp/B0CB9TKG1Z',
+    why: 'A U-lock, 7-foot cable, and combination lock help secure a bike at work, a bus stop, or a resource site; the cable can also anchor other gear.',
+    qty: 1,
+    tier: 'high',
+    unitCost: 49.38,
+    ctaKind: 'amazon',
+  },
 ];
 
 // Keep the public list focused and honest: a small shovel reserve, no duplicate
@@ -250,7 +292,17 @@ if (asins.size !== WISHLIST_ITEMS.length) {
 const searchable = WISHLIST_ITEMS.map((item) => `${item.item} ${item.why}`)
   .join(' ')
   .toLowerCase();
-for (const term of ['water', 'food', 'sleeping bag', 'tarp', 'hammock', 'can opener', 'mess kit']) {
+for (const term of [
+  'water',
+  'food',
+  'sleeping bag',
+  'tarp',
+  'hammock',
+  'can opener',
+  'mess kit',
+  'mask',
+  'bike',
+]) {
   if (!searchable.includes(term)) {
     throw new Error(`Wish list is missing the daily-need term "${term}".`);
   }

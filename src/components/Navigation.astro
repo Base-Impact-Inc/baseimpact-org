@@ -9,6 +9,8 @@ const findHelp = [
   { href: '/jobs-training', label: 'Jobs & Training' },
   { href: '/find-work', label: 'Find work / Profile' },
   { href: '/trade', label: 'Trade / Give' },
+  { href: '/jobs', label: 'Job Search' },
+  { href: '/lifeline', label: 'Lifeline Phone' },
 ];
 
 const about = [
@@ -24,6 +26,7 @@ const getInvolved = [
   { href: '/volunteer', label: 'Volunteer' },
   { href: '/join', label: 'Join Us' },
   { href: '/how-to-help', label: 'How to Help' },
+  { href: '/community', label: 'Community' },
   { href: '/donate', label: 'Donate' },
   { href: '/wishlist', label: 'Donate Items' },
 ];
@@ -71,13 +74,18 @@ const connect = [
 
     <div class="nav-links desktop-nav">
       <div class="nav-dropdown" data-dropdown="findhelp">
-        <button class="nav-dropdown-trigger" aria-expanded="false" aria-haspopup="true">
+        <button
+          class="nav-dropdown-trigger"
+          aria-expanded="false"
+          aria-haspopup="true"
+          id="findhelp-trigger"
+        >
           Find Help{' '}
           <svg class="dropdown-arrow" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M6 9l6 6 6-6" />
           </svg>
         </button>
-        <div class="nav-dropdown-menu">
+        <div class="nav-dropdown-menu" aria-labelledby="findhelp-trigger">
           <div class="dropdown-grid">
             {findHelp.map((s) => (
               <a href={s.href} class="dropdown-item" data-external={s['data-external']}>
@@ -89,13 +97,18 @@ const connect = [
       </div>
 
       <div class="nav-dropdown" data-dropdown="about">
-        <button class="nav-dropdown-trigger" aria-expanded="false" aria-haspopup="true">
+        <button
+          class="nav-dropdown-trigger"
+          aria-expanded="false"
+          aria-haspopup="true"
+          id="about-trigger"
+        >
           About{' '}
           <svg class="dropdown-arrow" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M6 9l6 6 6-6" />
           </svg>
         </button>
-        <div class="nav-dropdown-menu">
+        <div class="nav-dropdown-menu" aria-labelledby="about-trigger">
           <div class="dropdown-grid">
             {about.map((s) => (
               <a href={s.href} class="dropdown-item">
@@ -107,13 +120,18 @@ const connect = [
       </div>
 
       <div class="nav-dropdown" data-dropdown="involved">
-        <button class="nav-dropdown-trigger" aria-expanded="false" aria-haspopup="true">
+        <button
+          class="nav-dropdown-trigger"
+          aria-expanded="false"
+          aria-haspopup="true"
+          id="involved-trigger"
+        >
           Get Involved{' '}
           <svg class="dropdown-arrow" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M6 9l6 6 6-6" />
           </svg>
         </button>
-        <div class="nav-dropdown-menu">
+        <div class="nav-dropdown-menu" aria-labelledby="involved-trigger">
           <div class="dropdown-grid">
             {getInvolved.map((s) => (
               <a href={s.href} class="dropdown-item">
@@ -124,18 +142,23 @@ const connect = [
         </div>
       </div>
 
-      <a href="/blog" class="nav-link">
+      <a href="/stories" class="nav-link">
         Stories
       </a>
 
       <div class="nav-dropdown" data-dropdown="resources">
-        <button class="nav-dropdown-trigger" aria-expanded="false" aria-haspopup="true">
+        <button
+          class="nav-dropdown-trigger"
+          aria-expanded="false"
+          aria-haspopup="true"
+          id="resources-trigger"
+        >
           Resources{' '}
           <svg class="dropdown-arrow" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M6 9l6 6 6-6" />
           </svg>
         </button>
-        <div class="nav-dropdown-menu">
+        <div class="nav-dropdown-menu" aria-labelledby="resources-trigger">
           <div class="dropdown-grid">
             {resources.map((s) =>
               s.masked ? (
@@ -165,13 +188,18 @@ const connect = [
       </div>
 
       <div class="nav-dropdown" data-dropdown="connect">
-        <button class="nav-dropdown-trigger" aria-expanded="false" aria-haspopup="true">
+        <button
+          class="nav-dropdown-trigger"
+          aria-expanded="false"
+          aria-haspopup="true"
+          id="connect-trigger"
+        >
           Connect{' '}
           <svg class="dropdown-arrow" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M6 9l6 6 6-6" />
           </svg>
         </button>
-        <div class="nav-dropdown-menu">
+        <div class="nav-dropdown-menu" aria-labelledby="connect-trigger">
           <div class="dropdown-grid">
             {connect.map((s) => (
               <a href={s.href} class="dropdown-item">
@@ -202,14 +230,26 @@ const connect = [
       </a>
     </div>
 
-    <button class="mobile-menu-btn" aria-label="Open menu" aria-expanded="false">
+    <button
+      class="mobile-menu-btn"
+      aria-label="Open menu"
+      aria-expanded="false"
+      id="mobile-menu-btn"
+    >
       <span class="hamburger-line"></span>
       <span class="hamburger-line"></span>
       <span class="hamburger-line"></span>
     </button>
   </nav>
 
-  <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
+  <div
+    class="mobile-drawer"
+    id="mobile-drawer"
+    aria-hidden="true"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="mobile-menu-btn"
+  >
     <div class="mobile-drawer-overlay"></div>
     <div class="mobile-drawer-content">
       <div class="mobile-drawer-header">
@@ -226,7 +266,7 @@ const connect = [
         <a href="/directory" class="mobile-nav-link mobile-highlight">
           Find Help Near You
         </a>
-        <a href="/blog" class="mobile-nav-link">
+        <a href="/stories" class="mobile-nav-link">
           Stories
         </a>
         <a href="/donate" class="mobile-nav-link mobile-highlight">
@@ -248,6 +288,15 @@ const connect = [
             </a>
           ))}
         </div>
+      </div>
+
+      <div class="mobile-nav-section">
+        <a href="/jobs" class="mobile-nav-link mobile-highlight">
+          Job Search
+        </a>
+        <a href="/lifeline" class="mobile-nav-link mobile-highlight">
+          Lifeline Phone
+        </a>
       </div>
 
       <div class="mobile-nav-section">
@@ -771,11 +820,16 @@ const connect = [
       keywords: 'technology devices internet',
     },
     { title: 'Resource Guide', url: '/guide', keywords: 'guide help' },
-    { title: 'Stories', url: '/blog', keywords: 'blog stories' },
+    { title: 'Stories', url: '/stories', keywords: 'stories projects' },
     { title: 'About', url: '/about', keywords: 'about company' },
     { title: 'Contact', url: '/contact', keywords: 'contact email phone' },
     { title: 'Donate', url: '/donate', keywords: 'donate give' },
     { title: 'Donate Items', url: '/wishlist', keywords: 'wishlist donate items' },
+    {
+      title: 'Community, Events & Projects',
+      url: '/community',
+      keywords: 'community events projects underserved donations funding',
+    },
     {
       title: 'Find Work & Gigs',
       url: '/find-work',
@@ -787,6 +841,14 @@ const connect = [
       keywords: 'trade give barter items marketplace',
     },
     { title: 'Volunteer', url: '/volunteer', keywords: 'volunteer help' },
+    { title: 'Job Search', url: '/jobs/signup', keywords: 'jobs employment work signup' },
+    { title: 'Job Matches', url: '/jobs/matches', keywords: 'jobs matches employment work' },
+    { title: 'Job Resources', url: '/jobs/resources', keywords: 'jobs resources training boards' },
+    {
+      title: 'Lifeline Phone Program',
+      url: '/lifeline',
+      keywords: 'lifeline phone free discounted service',
+    },
   ];
 
   // Keep Tab cycling inside a dialog-like container while it is open.
