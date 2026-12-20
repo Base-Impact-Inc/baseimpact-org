@@ -1,0 +1,105 @@
+import { test, expect } from '@playwright/test';
+
+const ROUTES = [
+  '/',
+  '/directory',
+  '/jobs-training',
+  '/id-and-phone',
+  '/privacy',
+  '/terms',
+  '/contact',
+  '/get-help',
+  '/donate',
+];
+
+test.describe('production routes and metadata', () => {
+  for (const route of ROUTES) {
+    test(`${route} returns 200`, async ({ page }) => {
+      const res = await page.goto(route);
+      expect(res?.status()).toBe(200);
+    });
+  }
+
+  test('legal pages have unique titles and descriptions', async ({ page }) => {
+    for (const [route, title] of [
+      ['/privacy', 'Privacy Policy | Base Impact'],
+      ['/terms', 'Terms of Use'],
+      ['/contact', 'Contact Base Impact'],
+    ]) {
+      await page.goto(route);
+      await expect(page).toHaveTitle(new RegExp(title));
+      const description = await page.locator('meta[name="description"]').getAttribute('content');
+      expect(description, route).toBeTruthy();
+      expect(description.length).toBeGreaterThan(40);
+    }
+  });
+
+  test('navigation no longer links to retired /jobs or /lifeline routes', async ({ page }) => {
+    await page.goto('/');
+    const links = await page.$$eval('a[href]', (as) =>
+      as.map((a) => a.getAttribute('href')).filter(Boolean)
+    );
+    expect(links).not.toContain('/jobs');
+    expect(links).not.toContain('/lifeline');
+    expect(links).toContain('/jobs-training');
+    expect(links).toContain('/id-and-phone');
+  });
+
+  test('/search redirects to the directory with query params preserved', async ({ page }) => {
+    const target = '/search?q=food&zip=32955&radius=10&category=work';
+    const res = await page.request.get(target, { maxRedirects: 0 });
+    // The edge may normalize the redirect status; 301 and 307 both work.
+    expect([301, 307]).toContain(res.status());
+    expect(res.headers().location).toContain('/directory?');
+    expect(res.headers().location).toContain('q=food');
+    expect(res.headers().location).toContain('zip=32955');
+
+    await page.goto(target);
+    expect(new URL(page.url()).pathname).toBe('/directory');
+  });
+
+  test('directory filters against live data', async ({ page }) => {
+    await page.goto('/directory');
+    await page.locator('#search-input').fill('food');
+    await expect.poll(async () => page.locator('.resource-item:visible').count()).toBeGreaterThan(0);
+    await expect(page.locator('#empty-state')).toBeHidden();
+  });
+
+  test('directory uses a valid landing region for its pagination', async ({ page }) => {
+    await page.goto('/directory');
+    await expect(page.locator('[role="region"][aria-label="Resources"]').first()).toBeVisible();
+    await expect(page.locator('[role="feed"]')).toHaveCount(0);
+  });
+
+  test('get-help emergency label meets contrast', async ({ page }) => {
+    await page.goto('/get-help');
+    const label = page.locator('span', { hasText: 'Immediate danger' }).first();
+    await expect(label).toBeVisible();
+    const color = await label.evaluate((el) => getComputedStyle(el).color);
+    expect(color).not.toBe('rgb(220, 53, 69)');
+  });
+
+  test('donate email link is underlined', async ({ page }) => {
+    await page.goto('/donate');
+    const link = page.locator('a[href="mailto:donations@baseimpact.org"]');
+    await expect(link).toBeVisible();
+    const textDecoration = await link.evaluate((el) => getComputedStyle(el).textDecorationLine);
+    expect(textDecoration).toContain('underline');
+  });
+});
+
+test('every internal link on the homepage resolves', async ({ page }) => {
+  await page.goto('/');
+  const hrefs = await page.$$eval('a[href]', (as) =>
+    as
+      .map((a) => a.getAttribute('href'))
+      .filter((h) => Boolean(h) && h.startsWith('/') && !h.startsWith('//'))
+  );
+  const paths = [...new Set(hrefs.map((h) => h.split('#')[0].split('?')[0]))];
+  expect(paths.length).toBeGreaterThan(10);
+
+  for (const path of paths) {
+    const res = await page.request.get(path, { maxRedirects: 0 });
+    expect(res.status() < 400, `${path} returned ${res.status()}`).toBe(true);
+  }
+});

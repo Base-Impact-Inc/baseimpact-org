@@ -27,6 +27,7 @@
   const useLocationBtn = $('use-location-btn');
   const radiusSelect = $('radius-select');
   const stateFilter = $('state-filter');
+  const countyFilter = $('county-filter');
   const openNowCheckbox = $('open-now');
   const distanceModeSelect = $('distance-mode');
   const locationStatus = $('location-status');
@@ -41,8 +42,8 @@
   // Group filters: the group header filters every category in its group.
   const GROUP_CHILDREN = {
     essentials: ['food', 'shelter', 'health'],
-    support: ['money', 'gas', 'basics', 'technology', 'education', 'work'],
-    'crisis-saved': ['crisis', 'legal'],
+    support: ['money', 'gas', 'basics', 'technology', 'education', 'work', 'family', 'veterans'],
+    'crisis-saved': ['crisis', 'legal', 'mental'],
   };
 
   // --- Map legend chips ---
@@ -149,6 +150,7 @@
     activeGroup = requestedFilter;
   }
   let activeState = 'all';
+  let activeCounty = 'all';
   let query = '';
   let openOnly = false;
   let location = null;
@@ -393,13 +395,15 @@
       !query || name.includes(query) || desc.includes(query) || tags.includes(query);
     const matchesOpen = !openOnly || isOpen;
     const matchesState = activeState === 'all' || itemState === activeState;
+    const itemCounty = item.dataset.county || '';
+    const matchesCounty = activeCounty === 'all' || itemCounty === activeCounty;
 
     let distance = 9999;
     if (location) {
       distance = itemDistance(item);
       if (radius > 0 && distance > radius) return false;
     }
-    return matchesGroup && matchesSearch && matchesOpen && matchesState;
+    return matchesGroup && matchesSearch && matchesOpen && matchesState && matchesCounty;
   }
 
   // --- Sort ---
@@ -628,6 +632,12 @@
     render();
   });
 
+  // --- County filter ---
+  countyFilter?.addEventListener('change', () => {
+    activeCounty = countyFilter.value || 'all';
+    render();
+  });
+
   // --- Radius ---
   radiusSelect?.addEventListener('change', () => {
     radius = parseInt(radiusSelect.value || '0', 10) || 0;
@@ -828,6 +838,7 @@
   function clearAllFilters() {
     activeGroup = 'all';
     activeState = 'all';
+    activeCounty = 'all';
     openOnly = false;
     radius = 0;
     query = '';
@@ -836,7 +847,7 @@
     sessionStorage.removeItem(RADIUS_KEY);
 
     syncChips();
-    syncSelectors([stateFilter], 'all');
+    syncSelectors([stateFilter, countyFilter], 'all');
     syncSelectors([radiusSelect], '0');
     syncCheckboxes([openNowCheckbox], false);
     if (searchInput) {

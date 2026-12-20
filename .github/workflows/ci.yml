@@ -18,7 +18,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           # Astro requires Node >= 22.23.4
-          node-version: '22'
+          node-version: '24'
           cache: 'npm'
 
       - name: Install dependencies
@@ -26,6 +26,35 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  d1-tests:
+    name: D1 Directory Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run snapshot directory tests
+        run: npm run test:directory
+
+      - name: Run smoke and link checks
+        run: npm run test:smoke
+
+      - name: Run D1-backed directory tests
+        run: npm run test:directory:d1
 
   accessibility:
     name: Accessibility Audit
@@ -38,23 +67,17 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
           cache: 'npm'
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Build
-        run: npm run build
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
 
-      - name: Serve production build
-        run: |
-          nohup python3 -m http.server 4321 --bind 127.0.0.1 --directory dist/client >/tmp/serve.log 2>&1 &
-          sleep 3
-
-      - name: Run axe-core accessibility audit
-        continue-on-error: true
-        run: npx --yes @axe-core/cli http://127.0.0.1:4321 --save
+      - name: Run WCAG 2.1 AA smoke tests
+        run: npm run test:a11y
 
   security:
     name: Security Audit
@@ -66,12 +89,11 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
           cache: 'npm'
 
       - name: Install dependencies
         run: npm ci
 
       - name: Run npm audit
-        continue-on-error: true
         run: npm audit --audit-level=high

@@ -1,0 +1,101 @@
+---
+// Job-Connect Matches Page
+// Shows job matches based on user's talent profile
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Your Job Matches — Base Impact</title>
+    <meta name="description" content="View job matches based on your registered talents and skills" />
+    <link rel="stylesheet" href="/assets/css/style.css" />
+  </head>
+  <body>
+    <nav>
+      <a href="/">< Home</a>
+      <a href="/jobs">Jobs</a>
+      <a href="/resources">Resources</a>
+    </nav>
+
+    <main class="max-w-2xl mx-auto py-12">
+      <h1 class="text-3xl font-bold mb-6">Your Job Matches</h1>
+
+      <p class="text-gray-600 mb-8 text-lg">
+        Based on the talents and skills you registered, here are job opportunities that match your profile.
+      </p>
+
+      <div id="matchesLoading" class="hidden">
+        <p>Loading matches...</p>
+      </div>
+
+      <div id="matchesEmpty" class="hidden">
+        <p>No matches at this time. Check back later or <a href="/jobs/resources">explore resources</a> for training opportunities.</p>
+      </div>
+
+      <div id="matchesContent" class="hidden">
+        <div class="grid gap-6" id="matchesGrid"></div>
+      </div>
+
+      <div class="mt-8">
+        <button
+          onclick="refreshMatches()"
+          class="px-4 py-2 bg-primary text-white rounded-md hover:bg-primary-dark transition-colors"
+        >
+          Refresh Matches
+        </button>
+      </div>
+
+      <div class="mt-8">
+        <a href="/jobs/resources" class="text-primary hover:underline">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l9 8-1-8z" />
+            <line x1="13" y1="2" x2="13" y2="22" />
+            <line x1="3" y1="14" x2="11" y2="14" />
+          </svg>
+          Explore Resources & Training
+        </a>
+      </div>
+    </main>
+
+    <footer class="mt-12 text-center text-sm text-gray-500">
+      <p>Base Impact Inc. • Nonprofit • Job matching for Brevard County</p>
+    </footer>
+
+    <script>
+      // Simple matches loader - in production would fetch from API
+      async function loadMatches() {
+        const loading = document.getElementById('matchesLoading');
+        const empty = document.getElementById('matchesEmpty');
+        const content = document.getElementById('matchesContent');
+        const grid = document.getElementById('matchesGrid');
+
+        loading.classList.add('hidden');
+        empty.classList.add('hidden');
+        content.classList.add('hidden');
+
+        // Simulate API fetch
+        await new Promise(resolve => setTimeout(resolve, 1000));
+
+        // In production, would fetch: /api/talents/matches?email=...
+        // For now, show placeholder
+        grid.innerHTML = `
+          <div class="bg-white rounded-lg p-6 shadow-md">
+            <h3 class="text-xl font-bold mb-3">No matches yet</h3>
+            <p class="text-gray-600">Check back later as new opportunities are posted.</p>
+          </div>
+        `;
+
+        content.classList.remove('hidden');
+      }
+
+      function refreshMatches() {
+        loadMatches();
+      }
+
+      // Initial load
+      loadMatches();
+    </script>
+  </body>
+</html>

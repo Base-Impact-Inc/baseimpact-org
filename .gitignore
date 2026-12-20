@@ -52,3 +52,5 @@ assets/
 !public/assets/
 !public/assets/**
 dist.old*
+/test-results/
+/playwright-report/

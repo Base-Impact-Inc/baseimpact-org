@@ -3,9 +3,38 @@ import Base from '../layouts/Base.astro';
 ---
 
 <Base
-  title="About Base Impact"
+  title="About Base Impact | Nonprofit Tech & Community Support Brevard County"
   description="Base Impact Inc. — a Florida nonprofit corporation helping neighbors get connected and small nonprofits keep their technology working."
 >
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What is Base Impact?",
+        "text": "Base Impact Inc. is a Florida nonprofit corporation based in Brevard County that helps neighbors get connected with devices, internet, and digital skills, and helps small local nonprofits keep their technology working."
+      },
+      {
+        "@type": "Question",
+        "name": "How can I volunteer with Base Impact?",
+        "text": "You can volunteer with Base Impact by visiting the 'Get Involved' page on our website to see current opportunities in Brevard County, or contact us directly through the contact form."
+      },
+      {
+        "@type": "Question",
+        "name": "How can I donate to Base Impact?",
+        "text": "You can donate to Base Impact via the 'Donate' page on our website. Your support helps provide devices, internet access, and technology support to neighbors and nonprofits in need."
+      },
+      {
+        "@type": "Question",
+        "name": "Where is Base Impact located?",
+        "text": "Base Impact is based in Brevard County, Florida, with operations serving the Mims and Scottsmoor communities and the broader Brevard County area."
+      }
+    ]
+  }
+  </script>
+</Base>
   <div class="picture-band">
     <img
       src="/assets/brevard-homeless-coc-meeting.jpg"

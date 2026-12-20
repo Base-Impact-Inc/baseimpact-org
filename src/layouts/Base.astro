@@ -8,6 +8,7 @@ interface Props {
   description?: string;
   canonical?: string;
   ogImage?: string;
+  preloadImage?: string;
   noIndex?: boolean;
 }
 
@@ -16,6 +17,7 @@ const {
   description = 'Find food, shelter, health, housing, and recovery resources. Technology help for communities.',
   canonical,
   ogImage = '/og-image.png',
+  preloadImage,
   noIndex = false,
 } = Astro.props;
 
@@ -45,6 +47,14 @@ const ogImageUrl = ogImage.startsWith('http') ? ogImage : `${siteUrl}${ogImage}`
       type="font/woff2"
       crossorigin
     />
+    {preloadImage && (
+      <link
+        rel="preload"
+        as="image"
+        href={preloadImage}
+        fetchpriority="high"
+      />
+    )}
 
     <!-- SEO -->
     <title>{title}</title>
@@ -187,5 +197,37 @@ const ogImageUrl = ogImage.startsWith('http') ? ogImage : `${siteUrl}${ogImage}`
 
     <!-- Free browser voice/text helper for Base Impact (Twilio Function backend) -->
     <script defer src="/voice-widget.js?v=2"></script>
+
+    <!-- Refresh any data-stat blocks from D1; keeps first paint static/no-JS
+         usable while live counts replace them as soon as the API responds. -->
+    <script>
+      async function refreshStats() {
+        try {
+          const response = await fetch('/api/stats', { headers: { accept: 'application/json' } });
+          if (!response.ok) return;
+          const stats = await response.json();
+          const values = {
+            resources: `${stats.resources}+`,
+            serviceTypes: String(stats.serviceTypes),
+            counties: String(stats.counties),
+            helpAvailable: String(stats.helpAvailable),
+          };
+          for (const [key, value] of Object.entries(values)) {
+            document.querySelectorAll(`[data-stat="${key}"]`).forEach((el) => {
+              el.textContent = value;
+            });
+          }
+        } catch {
+          // Keep the build-time snapshot values if the stats API is unavailable.
+        }
+      }
+
+      const initStats = () => refreshStats();
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initStats, { once: true });
+      } else {
+        initStats();
+      }
+    </script>
   </body>
 </html>

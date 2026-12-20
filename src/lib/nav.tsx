@@ -13,6 +13,7 @@ export type Path =
   | '/guide'
   | '/volunteer'
   | '/impact'
+  | '/jobs'
   | '/join'
   | '/contact'
   | '/privacy'
@@ -20,7 +21,8 @@ export type Path =
   | '/socials'
   | '/log'
   | '/connect'
-  | '/wishlist';
+  | '/wishlist'
+  | '/lifeline';
 
 const PATHS: Path[] = [
   '/',
@@ -33,6 +35,7 @@ const PATHS: Path[] = [
   '/guide',
   '/volunteer',
   '/impact',
+  '/jobs',
   '/join',
   '/contact',
   '/privacy',
@@ -41,6 +44,7 @@ const PATHS: Path[] = [
   '/log',
   '/connect',
   '/wishlist',
+  '/lifeline',
 ];
 
 function readPath(): Path {
@@ -55,10 +59,9 @@ type NavState = {
   syncFromWindow: () => void;
 };
 
-/**
- * The store is created here rather than with zustand's `create()` so that this
+/** The store is created here rather than with zustand's `create()` so that this
  * module keeps a reference to the underlying store API object.
- *
+
  * `create()` builds the store internally and then does
  * `Object.assign(useBoundStore, api)` — copying the API methods onto the hook. That
  * copy is useless for prerendering: React's `getServerSnapshot` closure calls
@@ -92,9 +95,7 @@ export const useNav: NavHook = Object.assign(
   navStore
 );
 
-/**
- * Point the router at a specific route for the duration of a server render.
- *
+/** Point the router at a specific route for the duration of a server render.
  * Two separate things have to line up, which is why this touches the store twice:
  *
  *   - `getState()` — used by `useNav.getState()` and by the client-side subscription.

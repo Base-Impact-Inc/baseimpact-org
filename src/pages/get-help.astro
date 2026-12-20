@@ -27,7 +27,7 @@ import Base from '../layouts/Base.astro';
         class="rounded-2xl border p-5"
         style="border-color:var(--color-critical); background:var(--color-tint-critical); color:var(--color-critical);"
       >
-        <span class="block text-xs font-bold uppercase tracking-widest opacity-80">
+        <span class="block text-xs font-bold uppercase tracking-widest" style="color:#f87171">
           Immediate danger
         </span>
         <span class="mt-2 block font-display text-3xl font-semibold">911</span>
@@ -331,6 +331,66 @@ import Base from '../layouts/Base.astro';
       >
         Technology access help
       </a>
+    </section>
+
+    <!-- Common questions -->
+    <section class="mt-12" aria-labelledby="faq-heading">
+      <h2 id="faq-heading" class="font-display text-xl font-semibold text-body">
+        Common questions
+      </h2>
+      <div class="mt-3 divide-y divide-line rounded-2xl border border-line bg-card">
+        <details class="group p-4 sm:p-5">
+          <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 font-semibold text-body">
+            Is the resource directory free?
+            <svg class="size-4 shrink-0 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </summary>
+          <p class="mt-2 text-sm text-muted">
+            Yes. Searching the directory and using 211 is free. Some programs may have their own
+            requirements or fees, so call the program directly if you are unsure.
+          </p>
+        </details>
+        <details class="group p-4 sm:p-5">
+          <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 font-semibold text-body">
+            Do I need to bring identification?
+            <svg class="size-4 shrink-0 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </summary>
+          <p class="mt-2 text-sm text-muted">
+            Requirements vary by program and by what you are asking for. Some programs ask for
+            proof of address or identity; others do not. Call ahead or check the program's listing.
+            The 211 line itself does not require a Social Security number; some programs may.
+          </p>
+        </details>
+        <details class="group p-4 sm:p-5">
+          <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 font-semibold text-body">
+            How current is the information?
+            <svg class="size-4 shrink-0 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </summary>
+          <p class="mt-2 text-sm text-muted">
+            Listings show a verified date. Hours, addresses, and phone numbers can still change.
+            If something looks wrong, use "Report an issue" on the listing or contact us so we can
+            update it.
+          </p>
+        </details>
+        <details class="group p-4 sm:p-5">
+          <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 font-semibold text-body">
+            What if I need help right now?
+            <svg class="size-4 shrink-0 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </summary>
+          <p class="mt-2 text-sm text-muted">
+            If you or someone else is in immediate danger, call 911. For crisis support or suicidal
+            thoughts, call or text 988. For help finding food, shelter, or other resources, call
+            211 or use the directory.
+          </p>
+        </details>
+      </div>
     </section>
 
     <!-- What this page is not -->

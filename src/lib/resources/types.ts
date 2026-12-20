@@ -44,7 +44,10 @@ export type HelpGroup =
   | 'technology'
   | 'education'
   | 'work'
-  | 'legal';
+  | 'legal'
+  | 'family'
+  | 'mental'
+  | 'veterans';
 
 export type HelpService = 'Food' | 'Faith' | 'Charity';
 

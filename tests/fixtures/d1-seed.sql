@@ -1,0 +1,26 @@
+INSERT OR REPLACE INTO resources (
+  id, name, category, address, lat, lng, phone, website, service_url, source_url,
+  description, hours_text, schedule, tags, partner_type, capacity_status, help_group,
+  services, county, last_verified, mobile_only
+) VALUES
+('ci-1', 'CI D1 Food Pantry', 'Food Banks', '1 Test St, Titusville, FL 32796',
+  28.6, -80.8, '(321) 555-0101', 'https://example.com/ci-food', NULL, NULL,
+  'Test food pantry seeded for D1 CI.', 'Call for hours', '{}', '["Food"]',
+  'Community Partner', 'Open & Ready', 'food', '["Food"]', 'Brevard', '2026-01-01', 0),
+('ci-2', 'CI D1 Shelter', 'Shelters & Housing', '2 Test St, Melbourne, FL 32901',
+  28.08, -80.6, '', NULL, NULL, NULL,
+  'Test shelter seeded for D1 CI.', 'Call for hours', '{}', '["Shelter"]',
+  'Community Partner', 'Open & Ready', 'shelter', '["Shelter"]', 'Volusia', '2026-01-01', 0),
+('ci-3', 'CI D1 Money Help', 'Charity Free Services', '3 Test St, Titusville, FL 32780',
+  28.61, -80.81, '(321) 555-0103', NULL, NULL, NULL,
+  'Test money-help seeding for D1 CI.', 'Call for hours', '{}', '["Money"]',
+  'Community Partner', 'Open & Ready', 'money', '["Money"]', 'Brevard', '2026-01-01', 0),
+('ci-4', 'CI D1 Health Center', 'Charity Free Services', '4 Test St, Cocoa, FL 32922',
+  28.35, -80.74, '(321) 555-0104', NULL, NULL, NULL,
+  'Test health center seeded for D1 CI.', 'Call for hours', '{}', '["Health"]',
+  'Community Partner', 'Open & Ready', 'health', '["Health"]', 'Volusia', '2026-01-01', 0),
+('ci-5', 'CI D1 Only Pantry', 'Food Banks', '5 Test St, Rockledge, FL 32956',
+  28.32, -80.73, '(321) 555-0105', NULL, NULL, NULL,
+  'Unique D1-only row used to prove the directory reads the database.',
+  'Call for hours', '{}', '["Food"]', 'Community Partner', 'Open & Ready', 'food',
+  '["Food"]', 'Brevard', '2026-01-01', 0);

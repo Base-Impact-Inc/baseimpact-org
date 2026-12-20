@@ -60,6 +60,9 @@ const COPY: Record<string, Record<string, string>> = {
     education: 'Education',
     work: 'Work & Jobs',
     legal: 'Legal Aid',
+    family: 'Family & Children',
+    mental: 'Mental Health',
+    veterans: 'Veterans',
     openNow: 'Only show open now',
     list: 'List',
     map: 'Map',
@@ -140,6 +143,9 @@ const COPY: Record<string, Record<string, string>> = {
     education: 'Educación',
     work: 'Trabajo',
     legal: 'Ayuda legal',
+    family: 'Familia & niños',
+    mental: 'Salud mental',
+    veterans: 'Veteranos',
     openNow: 'Mostrar solo abiertos ahora',
     list: 'Lista',
     map: 'Mapa',
@@ -197,9 +203,9 @@ const chipGroups = [
   {
     id: 'support',
     label: t.support,
-    groups: ['money', 'gas', 'basics', 'technology', 'education', 'work'],
+    groups: ['money', 'gas', 'basics', 'technology', 'education', 'work', 'family', 'veterans'],
   },
-  { id: 'crisis-saved', label: t.crisisSaved, groups: ['crisis', 'legal'] },
+  { id: 'crisis-saved', label: t.crisisSaved, groups: ['crisis', 'legal', 'mental'] },
 ];
 
 // Flat group list for mobile sheet (all groups)
@@ -214,6 +220,9 @@ const allGroups = [
   'technology',
   'education',
   'work',
+  'family',
+  'mental',
+  'veterans',
   'crisis',
   'legal',
   'saved',
@@ -520,6 +529,8 @@ const states = Array.from(
   new Set(resources.map((r) => r.state).filter(Boolean))
 ).sort() as string[];
 
+const counties = Array.from(new Set(resources.map((r) => r.county).filter(Boolean))).sort();
+
 // Build search suggestions from resource names and tags
 const searchTerms = Array.from(
   new Set(resources.flatMap((r) => [r.name, ...r.tags, r.category, r.group]))
@@ -735,7 +746,7 @@ const mapData = JSON.stringify(cardData);
         </div>
 
         <!-- Row 2: Radius + State + Open Now -->
-        <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4 md:items-end mt-4">
+        <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-5 md:items-end mt-4">
           <div>
             <label for="radius-select" class="sr-only">
               {t.anyDistance}
@@ -775,6 +786,21 @@ const mapData = JSON.stringify(cardData);
               <option value="all">All states</option>
               {states.map((s) => (
                 <option value={s}>{s}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label for="county-filter" class="sr-only">
+              County
+            </label>
+            <select
+              id="county-filter"
+              class="w-full rounded-xl border-line px-3 py-3"
+              style="background: var(--color-page); color: var(--color-body);"
+            >
+              <option value="all">All counties</option>
+              {counties.map((county) => (
+                <option value={county}>{county}</option>
               ))}
             </select>
           </div>
@@ -1009,7 +1035,7 @@ const mapData = JSON.stringify(cardData);
   <!-- Desktop: Full-width list with toggleable map view -->
   <div class="directory-main">
     <!-- List Panel (full width) -->
-    <div class="directory-list-panel" role="feed" aria-label="Resources">
+    <div class="directory-list-panel" role="region" aria-label="Resources">
       <div class="grid gap-4 grid-cols-1 w-full" id="resource-grid">
         {resources.map((r) => (
           <div
@@ -1024,6 +1050,7 @@ const mapData = JSON.stringify(cardData);
             data-lng={r.lng}
             data-city={(r.city || '').toLowerCase()}
             data-state={(r.state || '').toUpperCase()}
+            data-county={r.county}
           >
             <ResourceCard resource={r} />
           </div>

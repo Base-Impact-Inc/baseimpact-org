@@ -19,6 +19,11 @@
     "feed:generate": "node scripts/generate-resource-feed.mjs",
     "feed:check": "node scripts/check-feed.mjs",
     "test:resources": "node --test scripts/sync scripts/sources/adapters.test.mjs",
+    "test:directory": "playwright test tests/directory.spec.mjs",
+    "test:smoke": "playwright test tests/smoke.spec.mjs",
+    "test:a11y": "playwright test tests/a11y.spec.mjs",
+    "deploy": "npm run build && npx wrangler deploy",
+    "test:directory:d1": "bash scripts/test-d1.sh",
     "sync:resources": "node scripts/sync-resources.mjs --source baseimpact --out build/resource-sync.json --report build/resource-sync-report.json"
   },
   "dependencies": {
@@ -33,6 +38,8 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.1",
     "cspell": "10.6.0",
     "playwright": "^1.65.1",
     "prettier": "3.10.1",

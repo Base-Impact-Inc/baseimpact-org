@@ -15,7 +15,8 @@
  * The hero image of a blog post uses the same pattern.
  */
 import StatusBadge from './StatusBadge.astro';
-import { telHref, directionsHref, domainOf, isPlaceholder } from '@/lib/resources/links';
+import { telHref, directionsHref, isPlaceholder } from '@/lib/resources/links';
+import { serviceTerms, taxonomy211 } from '../lib/resources/taxonomy';
 
 interface Props {
   resource: any;
@@ -42,9 +43,11 @@ const hasDistance = resource.distanceMiles > 0 && resource.distanceMiles < 9999;
 const distText = hasDistance ? `${resource.distanceMiles.toFixed(1)} mi` : 'No map';
 
 const isOpen = resource.nextAvail?.status === 'OPEN';
-const statusLabel = resource.nextAvail?.label || '';
 
 const descPreview = (resource.description || '').split('.').find(Boolean) || '';
+const derivedServices = serviceTerms(resource);
+const organizationServices = resource.services ?? [];
+const taxonomyLabel = taxonomy211(resource);
 const verifiedDate = resource.lastVerified
   ? new Date(resource.lastVerified).toLocaleDateString('en-US', {
       month: 'short',
@@ -190,6 +193,91 @@ const photoCandidate = resource.photo || resource.image || '';
         <p style="white-space: pre-line;">{resource.notes}</p>
       </details>
     )}
+
+    <!-- Full details: service taxonomy, eligibility, documents, access, cost, provenance -->
+    <details class="resource-card-full" data-full-details>
+      <summary>Full details</summary>
+      <dl class="resource-card-details">
+        <div>
+          <dt>Service type</dt>
+          <dd>{derivedServices.join(' · ')}</dd>
+        </div>
+        <div>
+          <dt>211 category</dt>
+          <dd>{taxonomyLabel}</dd>
+        </div>
+        {organizationServices.length > 0 && (
+          <div>
+            <dt>Organization services</dt>
+            <dd>{organizationServices.join(' · ')}</dd>
+          </div>
+        )}
+        {resource.eligibility && (
+          <div>
+            <dt>Who qualifies</dt>
+            <dd>{resource.eligibility}</dd>
+          </div>
+        )}
+        {resource.documents && (
+          <div>
+            <dt>What to bring</dt>
+            <dd>{resource.documents}</dd>
+          </div>
+        )}
+        {resource.languages && resource.languages.length > 0 && (
+          <div>
+            <dt>Languages</dt>
+            <dd>{resource.languages.join(', ')}</dd>
+          </div>
+        )}
+        {resource.accessibility && (
+          <div>
+            <dt>Accessibility</dt>
+            <dd>{resource.accessibility}</dd>
+          </div>
+        )}
+        {resource.cost && (
+          <div>
+            <dt>Cost</dt>
+            <dd>{resource.cost}</dd>
+          </div>
+        )}
+        {resource.coverage && (
+          <div>
+            <dt>Coverage</dt>
+            <dd>{resource.coverage}</dd>
+          </div>
+        )}
+        {resource.provider && (
+          <div>
+            <dt>Provider</dt>
+            <dd>{resource.provider}</dd>
+          </div>
+        )}
+        {resource.contactMethod && (
+          <div>
+            <dt>Start with</dt>
+            <dd>{resource.contactMethod}</dd>
+          </div>
+        )}
+        {resource.sourceUrl && (
+          <div>
+            <dt>Source listing</dt>
+            <dd>
+              <a href={resource.sourceUrl} target="_blank" rel="noreferrer" class="text-link">
+                Open source page
+              </a>
+            </dd>
+          </div>
+        )}
+        {resource.importedSource && (
+          <div>
+            <dt>Imported from</dt>
+            <dd>{resource.importedSource}</dd>
+          </div>
+        )}
+      </dl>
+    </details>
   </div>
 
   <!-- Primary actions -->
@@ -276,7 +364,7 @@ const photoCandidate = resource.photo || resource.image || '';
   <!-- Footer: status + report + verified -->
   <footer class="resource-card-footer">
     <div class="resource-card-footer-left">
-      {resource.nextAvail && <StatusBadge avail={resource.nextAvail} class="status-badge" />}
+{resource.nextAvail && <StatusBadge avail={resource.nextAvail} className="status-badge" />}
       <span class="resource-card-verified">{verifiedLabel}</span>
     </div>
     <button
@@ -535,6 +623,65 @@ const photoCandidate = resource.photo || resource.image || '';
     font-size: 0.75rem;
     color: var(--color-muted);
     line-height: 1.5;
+  }
+
+  .resource-card-full {
+    margin-top: 1rem;
+  }
+  .resource-card-full summary {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    cursor: pointer;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--color-faint);
+    list-style: none;
+  }
+  .resource-card-full summary::-webkit-details-marker {
+    display: none;
+  }
+  .resource-card-full summary::after {
+    content: '▾';
+    font-size: 0.5em;
+    transition: transform 0.2s var(--ease-out-expo);
+  }
+  .resource-card-full[open] summary::after {
+    transform: rotate(180deg);
+  }
+  .resource-card-details {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+  .resource-card-details div {
+    display: grid;
+    grid-template-columns: 8.5rem 1fr;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    line-height: 1.45;
+  }
+  .resource-card-details dt {
+    font-size: 0.625rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-faint);
+  }
+  .resource-card-details dd {
+    color: var(--color-muted);
+    overflow-wrap: anywhere;
+  }
+  .resource-card-details a {
+    color: var(--color-link);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  @media (max-width: 400px) {
+    .resource-card-details div {
+      grid-template-columns: 1fr;
+      gap: 0.125rem;
+    }
   }
 
   .resource-card-actions {
