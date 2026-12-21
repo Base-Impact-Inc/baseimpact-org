@@ -10,6 +10,8 @@ const ROUTES = [
   '/contact',
   '/get-help',
   '/donate',
+  '/apply/',
+  '/register/',
 ];
 
 test.describe('production routes and metadata', () => {
@@ -73,13 +75,24 @@ test.describe('production routes and metadata', () => {
     }
   });
 
-  test('Lifeline page is a phone-program page, not a job page', async ({ page }) => {
-    await page.goto('/lifeline');
-    const body = (await page.locator('body').innerText()).toLowerCase();
-    expect(body).toContain('lifeline');
-    expect(body).toContain('phone');
-    expect(body).not.toContain('job search');
-  });
+  test('lifeline page is a phone-program page, not a job page', async ({ page }) => {
+      await page.goto('/lifeline');
+      const body = (await page.locator('body').innerText()).toLowerCase();
+      expect(body).toContain('lifeline');
+      expect(body).toContain('phone');
+      expect(body).not.toContain('job search');
+    });
+
+    test('apply and register pages expose the help and review paths', async ({ page }) => {
+      await page.goto('/apply');
+      await expect(page.getByRole('button', { name: /send request/i })).toBeVisible();
+      await expect(page.locator('form[action="/api/help-request"]')).toBeVisible();
+
+      await page.goto('/register');
+      await expect(page.getByRole('button', { name: /submit for review/i })).toBeVisible();
+      await expect(page.locator('form[action="/api/resource-registration"]')).toBeVisible();
+      await expect(page.getByText(/reviews every/i).first()).toBeVisible();
+    });
 
   test('directory uses a valid landing region for its pagination', async ({ page }) => {
     await page.goto('/directory');

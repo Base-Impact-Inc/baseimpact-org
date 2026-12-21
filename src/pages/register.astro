@@ -1,0 +1,353 @@
+---
+import Base from '../layouts/Base.astro';
+import TurnstileWidget from '../components/TurnstileWidget.astro';
+
+export const prerender = true;
+---
+
+<Base
+  title="Register a resource — Base Impact"
+  description="Submit a food, shelter, phone/Lifeline, technology, or job resource for Base Impact's directory. Every submission is reviewed before it goes live."
+>
+  <h1 class="font-display text-3xl font-semibold text-body mb-4">Register a resource</h1>
+  <p class="max-w-2xl text-muted leading-relaxed mb-8">
+    You run a food pantry, shelter, phone/Lifeline program, technology service, or job
+    training program? Send us the details. Base Impact reviews every provider
+    submission before publishing, so your listing is not live until a person reviews
+    and approves it.
+  </p>
+
+  <!-- Review process -->
+  <section class="mb-10 space-y-4" aria-labelledby="review-heading">
+    <h2 id="review-heading" class="font-display text-2xl font-semibold text-body">What happens after you submit</h2>
+    <ol class="list-decimal pl-5 text-muted leading-relaxed max-w-2xl space-y-2">
+      <li>A person reviews your submission for accuracy, eligibility, and contact details.</li>
+      <li>We may ask for missing hours, service area, documents, or a current website.</li>
+      <li>If it looks right, we add it to the directory and update it when things change.</li>
+    </ol>
+    <div class="rounded-2xl bg-inset p-5 space-y-3">
+      <h3 class="font-display text-lg font-semibold text-body">Why the review step?</h3>
+      <p class="text-sm text-muted leading-relaxed">
+        Neighbors rely on these listings to find food, shelter, and phone service.
+        A review helps make sure the details are current and the program is actually
+        open to the people who need it. Nothing is published automatically.
+      </p>
+    </div>
+  </section>
+
+  <!-- Application form -->
+  <section class="mb-10 rounded-2xl bg-card p-5 sm:p-6 shadow-[var(--shadow-border)]" aria-labelledby="form-heading">
+    <h2 id="form-heading" class="font-display text-2xl font-semibold text-body mb-2">Provider submission</h2>
+    <p class="text-muted leading-relaxed mb-4">
+      Fields marked with * are required. The more complete the listing, the easier it
+      is for neighbors to find you.
+    </p>
+    <form method="post" action="/api/resource-registration" class="space-y-4">
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label for="organization" class="block text-sm font-semibold text-body mb-1">
+            Organization name *
+          </label>
+          <input
+            id="organization"
+            name="organization"
+            type="text"
+            required
+            maxlength="200"
+            autocomplete="organization"
+            class="w-full rounded-lg border border-line bg-card px-3 py-3 text-body"
+          />
+        </div>
+        <div>
+          <label for="contact_name" class="block text-sm font-semibold text-body mb-1">
+            Contact name *
+          </label>
+          <input
+            id="contact_name"
+            name="contact_name"
+            type="text"
+            required
+            maxlength="200"
+            autocomplete="name"
+            class="w-full rounded-lg border border-line bg-card px-3 py-3 text-body"
+          />
+        </div>
+        <div>
+          <label for="email" class="block text-sm font-semibold text-body mb-1">
+            Email *
+          </label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            required
+            autocomplete="email"
+            maxlength="200"
+            class="w-full rounded-lg border border-line bg-card px-3 py-3 text-body"
+          />
+        </div>
+        <div>
+          <label for="phone" class="block text-sm font-semibold text-body mb-1">Phone</label>
+          <input
+            id="phone"
+            name="phone"
+            type="tel"
+            autocomplete="tel"
+            maxlength="100"
+            class="w-full rounded-lg border border-line bg-card px-3 py-3 text-body"
+          />
+        </div>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label for="service_type" class="block text-sm font-semibold text-body mb-1">
+            Service type *
+          </label>
+          <select
+            id="service_type"
+            name="service_type"
+            required
+            class="w-full rounded-lg border border-line bg-card px-3 py-3 text-body"
+          >
+            <option value="">Choose one</option>
+            <option value="food">Food / pantry / meal</option>
+            <option value="shelter">Shelter / safe place</option>
+            <option value="housing">Housing / housing support</option>
+            <option value="phone">Phone / Lifeline</option>
+            <option value="technology">Device / internet / digital skills</option>
+            <option value="jobs">Job / training</option>
+            <option value="health">Health / medical</option>
+            <option value="legal">Legal aid</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div>
+          <label for="program_name" class="block text-sm font-semibold text-body mb-1">
+            Program or service name
+          </label>
+          <input
+            id="program_name"
+            name="program_name"
+            type="text"
+            maxlength="200"
+            class="w-full rounded-lg border border-line bg-card px-3 py-3 text-body"
+            placeholder="Optional — e.g. daily hot meals"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label for="description" class="block text-sm font-semibold text-body mb-1">
+          What do you provide? *
+        </label>
+        <textarea
+          id="description"
+          name="description"
+          rows="4"
+          required
+          maxlength="4000"
+          class="w-full rounded-lg border border-line bg-card px-3 py-3 text-body"
+          placeholder="A short description of the service, who it serves, and how it helps."
+        ></textarea>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label for="eligibility" class="block text-sm font-semibold text-body mb-1">
+            Eligibility / who can use it
+          </label>
+          <textarea
+            id="eligibility"
+            name="eligibility"
+            rows="2"
+            maxlength="2000"
+            class="w-full rounded-lg border border-line bg-card px-3 py-3 text-body"
+            placeholder="Income limits, age, residency, documentation, or no requirements."
+          ></textarea>
+        </div>
+        <div>
+          <label for="documents" class="block text-sm font-semibold text-body mb-1">
+            Documents or proof needed
+          </label>
+          <textarea
+            id="documents"
+            name="documents"
+            rows="2"
+            maxlength="2000"
+            class="w-full rounded-lg border border-line bg-card px-3 py-3 text-body"
+            placeholder="ID, proof of address, income, referral — or 'none'."
+          ></textarea>
+        </div>
+      </div>
+
+      <div>
+        <label for="hours_text" class="block text-sm font-semibold text-body mb-1">
+          Hours / availability *
+        </label>
+        <textarea
+          id="hours_text"
+          name="hours_text"
+          rows="2"
+          required
+          maxlength="500"
+          class="w-full rounded-lg border border-line bg-card px-3 py-3 text-body"
+          placeholder="e.g. Mon–Fri 9am–4pm; walk-ins welcome; by appointment."
+        ></textarea>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label for="address" class="block text-sm font-semibold text-body mb-1">Street address</label>
+          <input
+            id="address"
+            name="address"
+            type="text"
+            maxlength="300"
+            class="w-full rounded-lg border border-line bg-card px-3 py-3 text-body"
+          />
+        </div>
+        <div>
+          <label for="city" class="block text-sm font-semibold text-body mb-1">City</label>
+          <input
+            id="city"
+            name="city"
+            type="text"
+            maxlength="100"
+            class="w-full rounded-lg border border-line bg-card px-3 py-3 text-body"
+          />
+        </div>
+        <div>
+          <label for="state" class="block text-sm font-semibold text-body mb-1">State</label>
+          <input
+            id="state"
+            name="state"
+            type="text"
+            value="FL"
+            maxlength="2"
+            class="w-full rounded-lg border border-line bg-card px-3 py-3 text-body"
+          />
+        </div>
+        <div>
+          <label for="zip" class="block text-sm font-semibold text-body mb-1">ZIP</label>
+          <input
+            id="zip"
+            name="zip"
+            type="text"
+            inputmode="numeric"
+            maxlength="20"
+            class="w-full rounded-lg border border-line bg-card px-3 py-3 text-body"
+          />
+        </div>
+        <div class="sm:col-span-2">
+          <label for="county" class="block text-sm font-semibold text-body mb-1">
+            County (if known)
+          </label>
+          <input
+            id="county"
+            name="county"
+            type="text"
+            maxlength="100"
+            class="w-full rounded-lg border border-line bg-card px-3 py-3 text-body"
+            placeholder="e.g. Brevard"
+          />
+        </div>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label for="services" class="block text-sm font-semibold text-body mb-1">
+            Services (comma-separated)
+          </label>
+          <input
+            id="services"
+            name="services"
+            type="text"
+            maxlength="1000"
+            class="w-full rounded-lg border border-line bg-card px-3 py-3 text-body"
+            placeholder="e.g. hot meals, groceries, diapers, case management"
+          />
+        </div>
+        <div>
+          <label for="languages" class="block text-sm font-semibold text-body mb-1">
+            Languages (comma-separated)
+          </label>
+          <input
+            id="languages"
+            name="languages"
+            type="text"
+            maxlength="500"
+            class="w-full rounded-lg border border-line bg-card px-3 py-3 text-body"
+            placeholder="e.g. English, Spanish"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label for="accessibility" class="block text-sm font-semibold text-body mb-1">
+          Accessibility or special notes
+        </label>
+        <textarea
+          id="accessibility"
+          name="accessibility"
+          rows="2"
+          maxlength="1000"
+          class="w-full rounded-lg border border-line bg-card px-3 py-3 text-body"
+          placeholder="Wheelchair access, ADA, family-friendly, no ID needed, walk-in, mobile service."
+        ></textarea>
+      </div>
+
+      <div>
+        <label for="notes" class="block text-sm font-semibold text-body mb-1">
+          Anything else? (optional)
+        </label>
+        <textarea
+          id="notes"
+          name="notes"
+          rows="2"
+          maxlength="4000"
+          class="w-full rounded-lg border border-line bg-card px-3 py-3 text-body"
+          placeholder="Current needs, application links, or details a reviewer should know."
+        ></textarea>
+      </div>
+
+      <TurnstileWidget />
+
+      <button
+        type="submit"
+        class="rounded-xl bg-fill px-6 py-3 text-base font-semibold text-on-fill hover:bg-fill-hover min-h-11"
+      >
+        Submit for review
+      </button>
+
+      <p class="text-xs text-faint">
+        By submitting, you confirm the details are current and you can be contacted.
+        Base Impact reviews submissions before publishing. Your information is used to
+        review and maintain the listing, not shared for marketing.
+      </p>
+    </form>
+  </section>
+
+  <!-- Other ways -->
+  <section class="rounded-2xl bg-band p-6 text-on-fill">
+    <h2 class="font-display text-xl font-semibold mb-2">Prefer to talk first?</h2>
+    <p class="text-sm opacity-90 mb-4">
+      Call or email us to ask about adding a program, correcting a listing, or becoming
+      a partner.
+    </p>
+    <div class="flex flex-wrap gap-3">
+      <a href="/contact" class="inline-flex min-h-11 items-center rounded-lg bg-fill px-5 py-2 text-sm font-semibold text-on-fill hover:bg-fill-hover">
+        Contact us
+      </a>
+      <a href="/partners" class="inline-flex min-h-11 items-center rounded-lg border border-line bg-card/20 px-5 py-2 text-sm font-semibold text-on-fill hover:bg-card/40">
+        Partner with us
+      </a>
+      <a href="/directory" class="inline-flex min-h-11 items-center rounded-lg border border-line bg-card/20 px-5 py-2 text-sm font-semibold text-on-fill hover:bg-card/40">
+        Browse the directory
+      </a>
+      <a href="/apply" class="inline-flex min-h-11 items-center rounded-lg border border-line bg-card/20 px-5 py-2 text-sm font-semibold text-on-fill hover:bg-card/40">
+        Apply for help
+      </a>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,218 @@
+---
+import Base from '../layouts/Base.astro';
+import TurnstileWidget from '../components/TurnstileWidget.astro';
+
+export const prerender = true;
+---
+
+<Base
+  title="Apply for help — Base Impact"
+  description="Tell Base Impact what you need help with — food, shelter, housing, phone/Lifeline, jobs, or technology. A person will follow up and help you apply."
+>
+  <div class="picture-band">
+    <img
+      src="/assets/lifepointe-warehouse-shelves.jpg"
+      alt="A volunteer and neighbor working through a needs checklist"
+      width="1920"
+      height="1280"
+      loading="eager"
+      decoding="async"
+    />
+  </div>
+
+  <h1 class="font-display text-3xl font-semibold text-body mb-4">Apply for help</h1>
+  <p class="max-w-2xl text-muted leading-relaxed mb-8">
+    Tell us what you need help with. A person at Base Impact will follow up using the
+    contact details you provide and help you apply for the right program — food,
+    shelter, housing, phone or Lifeline service, jobs, or technology. You don't need
+    everything figured out to start.
+  </p>
+
+  <!-- Pathways -->
+  <section class="mb-10 space-y-4" aria-labelledby="pathways-heading">
+    <h2 id="pathways-heading" class="font-display text-2xl font-semibold text-body">Where do you need help?</h2>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <article class="rounded-2xl bg-card p-5 shadow-[var(--shadow-border)]">
+        <h3 class="font-display text-lg font-semibold text-body mb-1">Food today</h3>
+        <p class="text-sm text-muted leading-relaxed">
+          If you need a meal or groceries right now, call <strong>211</strong> or use the
+          <a href="/directory" class="text-accent underline underline-offset-2">directory</a> to find a pantry.
+        </p>
+      </article>
+      <article class="rounded-2xl bg-card p-5 shadow-[var(--shadow-border)]">
+        <h3 class="font-display text-lg font-semibold text-body mb-1">Shelter today</h3>
+        <p class="text-sm text-muted leading-relaxed">
+          For immediate shelter or safety, call <strong>211</strong> or <strong>911</strong>.
+          The directory can also point you to shelter options.
+        </p>
+      </article>
+      <article class="rounded-2xl bg-card p-5 shadow-[var(--shadow-border)]">
+        <h3 class="font-display text-lg font-semibold text-body mb-1">Phone or Lifeline</h3>
+        <p class="text-sm text-muted leading-relaxed">
+          Get help applying for free or low-cost phone service, including the
+          <a href="/id-and-phone" class="text-accent underline underline-offset-2">Lifeline phone program</a>,
+          or request a device through
+          <a href="/technology-access" class="text-accent underline underline-offset-2">technology access</a>.
+        </p>
+      </article>
+      <article class="rounded-2xl bg-card p-5 shadow-[var(--shadow-border)]">
+        <h3 class="font-display text-lg font-semibold text-body mb-1">Housing</h3>
+        <p class="text-sm text-muted leading-relaxed">
+          If you are staying in a car, shelter, or unstable housing, tell us in the form.
+          We'll connect you to housing and basic-needs help.
+        </p>
+      </article>
+      <article class="rounded-2xl bg-card p-5 shadow-[var(--shadow-border)]">
+        <h3 class="font-display text-lg font-semibold text-body mb-1">Jobs or training</h3>
+        <p class="text-sm text-muted leading-relaxed">
+          <a href="/jobs-training" class="text-accent underline underline-offset-2">Job search and training</a>,
+          or tell us what you're trying to do in the form for hands-on help.
+        </p>
+      </article>
+      <article class="rounded-2xl bg-card p-5 shadow-[var(--shadow-border)]">
+        <h3 class="font-display text-lg font-semibold text-body mb-1">Technology or digital skills</h3>
+        <p class="text-sm text-muted leading-relaxed">
+          Need a device, internet, or help with online forms and portals?
+          <a href="/technology-access" class="text-accent underline underline-offset-2">Request tech help</a>.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <!-- What to have ready -->
+  <section class="mb-10 space-y-4" aria-labelledby="ready-heading">
+    <h2 id="ready-heading" class="font-display text-2xl font-semibold text-body">What to have ready (if you have it)</h2>
+    <p class="text-muted leading-relaxed max-w-2xl">
+      Most applications are easier with a few basics, but you can still ask for help without
+      them. A person can walk you through what each program actually requires.
+    </p>
+    <ul class="list-disc pl-5 text-muted leading-relaxed max-w-2xl space-y-1">
+      <li>Your name, a phone number or email, and your county or ZIP code.</li>
+      <li>Any ID you have — a state ID, passport, shelter letter, or case manager contact.</li>
+      <li>The service or benefit you're trying to get (food, shelter, phone, job, device).</li>
+      <li>Any application, notice, or deadline you're working on.</li>
+    </ul>
+    <p class="text-sm text-faint">
+      Don't have an ID yet? That's common. You can still submit the form; we'll help you
+      start the process. You won't be turned away for missing paperwork.
+    </p>
+  </section>
+
+  <!-- Application form -->
+  <section class="mb-10 rounded-2xl bg-card p-5 sm:p-6 shadow-[var(--shadow-border)]" aria-labelledby="form-heading">
+    <h2 id="form-heading" class="font-display text-2xl font-semibold text-body mb-2">Send a request</h2>
+    <p class="text-muted leading-relaxed mb-4">
+      This goes to a person for follow-up. It is not an emergency line. If you are in
+      immediate danger, call <strong>911</strong>.
+    </p>
+    <form method="post" action="/api/help-request" class="space-y-4">
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label for="name" class="block text-sm font-semibold text-body mb-1">Your name</label>
+          <input
+            id="name"
+            name="name"
+            type="text"
+            required
+            autocomplete="name"
+            maxlength="200"
+            class="w-full rounded-lg border border-line bg-card px-3 py-3 text-body"
+          />
+        </div>
+        <div>
+          <label for="contact" class="block text-sm font-semibold text-body mb-1">
+            Phone or email
+          </label>
+          <input
+            id="contact"
+            name="contact"
+            type="text"
+            required
+            autocomplete="tel"
+            placeholder="Best way to reach you"
+            maxlength="200"
+            class="w-full rounded-lg border border-line bg-card px-3 py-3 text-body"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label for="need_type" class="block text-sm font-semibold text-body mb-1">
+          What do you need help with?
+        </label>
+        <select
+          id="need_type"
+          name="need_type"
+          required
+          class="w-full rounded-lg border border-line bg-card px-3 py-3 text-body"
+        >
+          <option value="">Choose one</option>
+          <option value="food">Food / groceries</option>
+          <option value="shelter">Shelter / safe place</option>
+          <option value="housing">Housing / housing instability</option>
+          <option value="phone">Phone / Lifeline service</option>
+          <option value="jobs">Job / training</option>
+          <option value="technology">Device / internet / digital skills</option>
+          <option value="other">Other help</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="situation" class="block text-sm font-semibold text-body mb-1">
+          Tell us a little about your situation (optional)
+        </label>
+        <textarea
+          id="situation"
+          name="situation"
+          rows="4"
+          maxlength="4000"
+          class="w-full rounded-lg border border-line bg-card px-3 py-3 text-body"
+          placeholder="Anything that helps us help you — what you need, timing, barriers, or a deadline."
+        ></textarea>
+      </div>
+
+      <TurnstileWidget />
+
+      <button
+        type="submit"
+        class="rounded-xl bg-fill px-6 py-3 text-base font-semibold text-on-fill hover:bg-fill-hover min-h-11"
+      >
+        Send request
+      </button>
+
+      <p class="text-xs text-faint">
+        We use your details only to follow up and connect you with help. Requests are
+        reviewed by a real person. If you need help right now and are in immediate
+        danger, call 911; for crisis support, call or text 988.
+      </p>
+    </form>
+  </section>
+
+  <!-- Other ways -->
+  <section class="rounded-2xl bg-band p-6 text-on-fill">
+    <h2 class="font-display text-xl font-semibold mb-2">Other ways to get help</h2>
+    <p class="text-sm opacity-90 mb-4">
+      For immediate needs, these lines are faster than a web form:
+    </p>
+    <div class="flex flex-wrap gap-3">
+      <a href="tel:+1211" class="inline-flex min-h-11 items-center rounded-lg bg-fill px-5 py-2 text-sm font-semibold text-on-fill hover:bg-fill-hover">
+        Call 211 (community help)
+      </a>
+      <a href="tel:911" class="inline-flex min-h-11 items-center rounded-lg bg-fill px-5 py-2 text-sm font-semibold text-on-fill hover:bg-fill-hover">
+        Call 911 (emergency)
+      </a>
+      <a href="tel:988" class="inline-flex min-h-11 items-center rounded-lg border border-line bg-card/20 px-5 py-2 text-sm font-semibold text-on-fill hover:bg-card/40">
+        Call/text 988 (crisis)
+      </a>
+      <a href="/get-help" class="inline-flex min-h-11 items-center rounded-lg border border-line bg-card/20 px-5 py-2 text-sm font-semibold text-on-fill hover:bg-card/40">
+        Get help 24/7
+      </a>
+      <a href="/directory" class="inline-flex min-h-11 items-center rounded-lg border border-line bg-card/20 px-5 py-2 text-sm font-semibold text-on-fill hover:bg-card/40">
+        Browse the directory
+      </a>
+      <a href="/register" class="inline-flex min-h-11 items-center rounded-lg border border-line bg-card/20 px-5 py-2 text-sm font-semibold text-on-fill hover:bg-card/40">
+        Register a resource
+      </a>
+    </div>
+  </section>
+</Base>
