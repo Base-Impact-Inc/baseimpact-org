@@ -388,6 +388,20 @@ function cta(item: (typeof ITEMS)[0]) {
 
                   <div class="mt-4 flex flex-wrap gap-3" set:html={cta(item).html} />
 
+                  <div class="mt-3 flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      data-vote-item={item.id}
+                      class="inline-flex min-h-11 items-center rounded-full border border-line bg-card px-4 py-2 text-sm font-semibold text-body hover:bg-inset"
+                    >
+                      Vote for this item
+                    </button>
+                    <span class="text-xs text-faint">
+                      <span data-vote-count={item.id}>0</span> votes
+                    </span>
+                    <span data-vote-note={item.id} class="text-xs text-faint"></span>
+                  </div>
+
                   {item.altItem && item.altUrl && (
                     <p class="mt-3 text-xs text-faint">
                       Or:&nbsp;
@@ -413,6 +427,358 @@ function cta(item: (typeof ITEMS)[0]) {
         Bulk tiers (25 / 50 / 100 units) are on request — see the item doc for manufacturer-ready
         specs and corporate-donation fit.
       </p>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- Visitor votes, suggestions, inventory, and giveaways              -->
+    <!-- ================================================================== -->
+    <section
+      class="mt-12 rounded-2xl bg-fill/4 p-6 sm:p-8 border border-line"
+      id="visitor-feedback"
+    >
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p class="eyebrow">Visitor input</p>
+          <h2 class="section-title">Vote, suggest, and see what's moving</h2>
+        </div>
+        <span class="rounded-full bg-inset px-3 py-1 text-xs font-semibold text-muted">
+          Feedback for staff review
+        </span>
+      </div>
+
+      <p class="mt-3 max-w-3xl text-sm text-muted leading-relaxed">
+        Vote for the items you think we should prioritize, or suggest something we missed. Staff
+        review votes and suggestions before purchasing; a vote does not create an order or promise
+        of supply. Inventory counts and giveaway highlights are updated by Base Impact staff — the
+        “Needed” column is the starter tranche from this list.
+      </p>
+
+      <div class="mt-6 grid gap-6 lg:grid-cols-2">
+        <form
+          id="wishlist-suggest-form"
+          class="rounded-2xl bg-card border border-line p-5 shadow-[var(--shadow-border)]"
+        >
+          <h3 class="font-display text-lg font-semibold text-body">
+            Suggest an item or share feedback
+          </h3>
+          <p class="mt-1 text-xs text-faint">
+            Name and email are optional. We use them only to follow up if you ask.
+          </p>
+
+          <div class="mt-4 grid gap-3 sm:grid-cols-2">
+            <label class="block text-sm font-medium text-body">
+              What is this about?
+              <select
+                name="kind"
+                class="mt-1 w-full rounded-lg border border-line bg-card px-3 py-2 text-sm text-body"
+              >
+                <option value="item">Item suggestion</option>
+                <option value="website">Website / directory feedback</option>
+                <option value="feedback">General feedback</option>
+                <option value="other">Other</option>
+              </select>
+            </label>
+            <label class="block text-sm font-medium text-body">
+              Name (optional)
+              <input
+                name="name"
+                autocomplete="name"
+                maxlength="120"
+                class="mt-1 w-full rounded-lg border border-line bg-card px-3 py-2 text-sm text-body"
+              />
+            </label>
+            <label class="block text-sm font-medium text-body">
+              Email (optional)
+              <input
+                name="email"
+                type="email"
+                autocomplete="email"
+                maxlength="200"
+                class="mt-1 w-full rounded-lg border border-line bg-card px-3 py-2 text-sm text-body"
+              />
+            </label>
+            <label class="block text-sm font-medium text-body">
+              How did you hear about us? (optional)
+              <input
+                name="company"
+                autocomplete="off"
+                tabindex="-1"
+                class="hidden"
+                aria-hidden="true"
+              />
+            </label>
+          </div>
+
+          <label class="mt-3 block text-sm font-medium text-body">
+            Your message
+            <textarea
+              name="message"
+              required
+              minlength="5"
+              maxlength="2000"
+              rows="4"
+              class="mt-1 w-full rounded-lg border border-line bg-card px-3 py-2 text-sm text-body"
+              placeholder="e.g. Please add a water container for a family with four kids."
+            ></textarea>
+          </label>
+
+          <button
+            type="submit"
+            class="mt-4 inline-flex min-h-11 items-center rounded-full bg-accent px-5 py-2 text-sm font-semibold text-white hover:bg-accent-hover btn-pill"
+          >
+            Send suggestion
+          </button>
+          <p
+            data-suggestion-status
+            role="status"
+            aria-live="polite"
+            class="mt-3 text-sm text-faint"
+          ></p>
+        </form>
+
+        <div>
+          <h3 class="font-display text-lg font-semibold text-body">Inventory & giveaways</h3>
+          <p class="mt-1 text-xs text-faint">
+            Stock counts are staff-entered and change. “Not reported” means we do not have a
+            confirmed count yet — please call or contact us before relying on it.
+          </p>
+          <div
+            data-wishlist-status-loading
+            class="mt-3 rounded-xl bg-card border border-line p-4 text-sm text-muted"
+          >
+            Loading inventory and giveaways…
+          </div>
+          <div data-wishlist-status-body hidden></div>
+        </div>
+      </div>
+
+      <noscript>
+        <p class="mt-4 text-sm text-faint">
+          Voting and live inventory need JavaScript. For item suggestions or help, use the
+          <a href="/contact" class="text-accent underline">
+            contact page
+          </a>
+          .
+        </p>
+      </noscript>
+
+      <script
+        type="application/json"
+        id="wishlist-item-data"
+        set:html={JSON.stringify(ITEMS.map(({ id, item, qty }) => ({ id, item, qty })))}
+      />
+      <script>
+        (() => {
+          const itemData = document.getElementById('wishlist-item-data');
+          let items = [];
+          try {
+            items = JSON.parse(itemData?.textContent || '[]');
+          } catch {
+            items = [];
+          }
+
+          const voted = new Set();
+          try {
+            JSON.parse(localStorage.getItem('baseimpact-wishlist-votes') || '[]').forEach((id) =>
+              voted.add(Number(id))
+            );
+          } catch {
+            /* ignore private-mode storage errors */
+          }
+
+          const saveVotes = () => {
+            try {
+              localStorage.setItem('baseimpact-wishlist-votes', JSON.stringify([...voted]));
+            } catch {
+              /* ignore */
+            }
+          };
+
+          function setVote(id, count, isVoted) {
+            const countEl = document.querySelector(`[data-vote-count="${id}"]`);
+            const button = document.querySelector(`[data-vote-item="${id}"]`);
+            const note = document.querySelector(`[data-vote-note="${id}"]`);
+            if (countEl) countEl.textContent = String(count);
+            if (button) {
+              button.disabled = Boolean(isVoted);
+              button.textContent = isVoted ? 'Thanks — you voted' : 'Vote for this item';
+            }
+            if (note && isVoted && !note.textContent) note.textContent = 'Your vote is counted.';
+          }
+
+          async function loadVotes() {
+            try {
+              const res = await fetch('/api/wishlist-vote', {
+                headers: { accept: 'application/json' },
+              });
+              if (!res.ok) return;
+              const data = await res.json();
+              const counts = data.counts || {};
+              items.forEach((item) => {
+                setVote(item.id, Number(counts[item.id] || 0), voted.has(item.id));
+              });
+            } catch {
+              /* leave the zero/available state if the API is unavailable */
+            }
+          }
+
+          document.querySelectorAll('[data-vote-item]').forEach((button) => {
+            const id = Number(button.getAttribute('data-vote-item'));
+            button.addEventListener('click', async () => {
+              if (voted.has(id)) return;
+              button.disabled = true;
+              button.textContent = 'Submitting…';
+              const note = document.querySelector(`[data-vote-note="${id}"]`);
+              try {
+                const res = await fetch('/api/wishlist-vote', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ item_id: id }),
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.error || 'Could not submit vote.');
+                voted.add(id);
+                saveVotes();
+                setVote(id, Number(data.count || 0), true);
+                if (note) note.textContent = 'Thanks — your vote is counted.';
+              } catch (error) {
+                button.disabled = false;
+                button.textContent = 'Vote for this item';
+                if (note) note.textContent = error.message || 'Could not submit vote.';
+              }
+            });
+          });
+
+          const statusBody = document.querySelector('[data-wishlist-status-body]');
+          const statusLoading = document.querySelector('[data-wishlist-status-loading]');
+
+          function node(tag, className, text) {
+            const el = document.createElement(tag);
+            if (className) el.className = className;
+            if (text !== undefined && text !== null) el.textContent = String(text);
+            return el;
+          }
+
+          function renderStatus(data) {
+            if (!statusBody) return;
+            const inventory = new Map(
+              (data.inventory || []).map((row) => [Number(row.item_id), row])
+            );
+            const table = node('table', 'w-full min-w-[38rem] text-left text-sm');
+            const thead = node('thead', 'bg-inset text-xs uppercase tracking-wide text-muted');
+            const headRow = node('tr');
+            ['Item', 'Needed', 'Available', 'Given out', 'Status'].forEach((label) =>
+              headRow.append(node('th', 'px-3 py-2', label))
+            );
+            thead.append(headRow);
+
+            const tbody = node('tbody');
+            items.forEach((item) => {
+              const inv = inventory.get(item.id);
+              const needed = inv?.needed ?? item.qty;
+              const available = inv?.available ?? null;
+              const givenOut = inv?.given_out ?? 0;
+              const availableLabel =
+                available === null || available === undefined ? 'Not reported' : String(available);
+              const status =
+                available === null || available === undefined
+                  ? 'Staff update pending'
+                  : Number(available) > 0
+                    ? 'In stock'
+                    : 'Out of stock';
+              const row = node('tr');
+              [item.item, String(needed), availableLabel, String(givenOut), status].forEach(
+                (text) => row.append(node('td', 'px-3 py-2', text))
+              );
+              tbody.append(row);
+            });
+
+            const wrapper = node(
+              'div',
+              'mt-3 overflow-x-auto rounded-xl border border-line bg-card'
+            );
+            wrapper.append(table);
+
+            const note = node(
+              'p',
+              'mt-2 text-xs text-faint',
+              'Available counts are staff-entered. “Given out” is the current recorded total, not a promise of future stock.'
+            );
+            const heading = node(
+              'h4',
+              'mt-5 font-display text-base font-semibold text-body',
+              'Recently given out'
+            );
+            const list = node('ul', 'mt-2 text-sm text-muted');
+            const gifts = data.giveaways || [];
+            if (!gifts.length) {
+              list.append(node('li', null, 'No giveaway entries yet.'));
+            }
+            gifts.forEach((gift) => {
+              const li = node('li', 'border-t border-line/60 py-2 first:border-t-0 first:pt-0');
+              li.append(node('strong', 'text-body', `${gift.quantity} × ${gift.item_name}`));
+              li.append(
+                document.createTextNode(` — ${gift.recipient_area || 'Partner distribution'}`)
+              );
+              li.append(
+                node('span', 'text-faint', ` · ${gift.partner || 'Base Impact'} · ${gift.given_on}`)
+              );
+              if (gift.note) {
+                li.append(node('div', 'mt-1 text-xs text-faint', gift.note));
+              }
+              list.append(li);
+            });
+
+            statusBody.replaceChildren(wrapper, note, heading, list);
+            statusBody.hidden = false;
+            if (statusLoading) statusLoading.hidden = true;
+          }
+
+          async function loadStatus() {
+            if (!statusBody) return;
+            try {
+              const res = await fetch('/api/wishlist-status', {
+                headers: { accept: 'application/json' },
+              });
+              if (!res.ok) throw new Error('Status unavailable');
+              renderStatus(await res.json());
+            } catch {
+              if (statusLoading) {
+                statusLoading.textContent =
+                  'Inventory and giveaways are unavailable right now. Please check back soon.';
+              }
+            }
+          }
+
+          const form = document.getElementById('wishlist-suggest-form');
+          if (form) {
+            form.addEventListener('submit', async (event) => {
+              event.preventDefault();
+              const statusEl = form.querySelector('[data-suggestion-status]');
+              const data = Object.fromEntries(new FormData(form));
+              if (statusEl) statusEl.textContent = 'Sending…';
+              try {
+                const res = await fetch('/api/wishlist-suggest', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(data),
+                });
+                const payload = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(payload.error || 'Could not send suggestion.');
+                form.reset();
+                if (statusEl)
+                  statusEl.textContent =
+                    'Thanks — your suggestion was received and will be reviewed.';
+              } catch (error) {
+                if (statusEl) statusEl.textContent = error.message || 'Could not send suggestion.';
+              }
+            });
+          }
+
+          loadVotes();
+          loadStatus();
+        })();
+      </script>
     </section>
 
     <!-- ================================================================== -->
