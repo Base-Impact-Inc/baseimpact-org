@@ -65,6 +65,22 @@ test.describe('production routes and metadata', () => {
     await expect(page.locator('#empty-state')).toBeHidden();
   });
 
+  test('job pages do not present Lifeline as job help', async ({ page }) => {
+    for (const route of ['/jobs', '/jobs/resources']) {
+      await page.goto(route);
+      const body = await page.locator('body').innerText();
+      expect(body.toLowerCase(), route).not.toContain('lifeline');
+    }
+  });
+
+  test('Lifeline page is a phone-program page, not a job page', async ({ page }) => {
+    await page.goto('/lifeline');
+    const body = (await page.locator('body').innerText()).toLowerCase();
+    expect(body).toContain('lifeline');
+    expect(body).toContain('phone');
+    expect(body).not.toContain('job search');
+  });
+
   test('directory uses a valid landing region for its pagination', async ({ page }) => {
     await page.goto('/directory');
     await expect(page.locator('[role="region"][aria-label="Resources"]').first()).toBeVisible();
