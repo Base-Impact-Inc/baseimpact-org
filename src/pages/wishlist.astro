@@ -692,6 +692,8 @@ function cta(item: (typeof ITEMS)[0]) {
               );
               tbody.append(row);
             });
+            table.append(thead);
+            table.append(tbody);
 
             const wrapper = node(
               'div',
