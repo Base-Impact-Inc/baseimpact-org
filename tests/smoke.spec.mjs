@@ -230,11 +230,13 @@ test('sitemap URLs all resolve', async ({ request }) => {
   const workers = Array.from({ length: 8 }, async () => {
     while (next < urls.length) {
       const i = next++;
-      statuses[i] = (await request.get(urls[i], { maxRedirects: 1 })).status();
+      // No redirects: a sitemap should list canonical URLs only. A 3xx here
+      // means a retired/duplicate post is still published.
+      statuses[i] = (await request.get(urls[i], { maxRedirects: 0 })).status();
     }
   });
   await Promise.all(workers);
 
   const bad = urls.filter((_, i) => statuses[i] !== 200);
-  expect(bad, `non-200 sitemap URLs: ${bad.join(', ')}`).toEqual([]);
+  expect(bad, `non-200 or redirecting sitemap URLs: ${bad.join(', ')}`).toEqual([]);
 });
