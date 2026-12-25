@@ -206,3 +206,24 @@ test('every internal link on the homepage resolves', async ({ page }) => {
     expect(res.status() < 400, `${path} returned ${res.status()}`).toBe(true);
   }
 });
+
+test('sitemap URLs all resolve', async ({ request }) => {
+  test.setTimeout(60_000);
+  const res = await request.get('/sitemap-0.xml');
+  expect(res.status()).toBe(200);
+  const urls = [...(await res.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  expect(urls.length).toBeGreaterThan(50);
+
+  const statuses = new Array(urls.length);
+  let next = 0;
+  const workers = Array.from({ length: 8 }, async () => {
+    while (next < urls.length) {
+      const i = next++;
+      statuses[i] = (await request.get(urls[i], { maxRedirects: 1 })).status();
+    }
+  });
+  await Promise.all(workers);
+
+  const bad = urls.filter((_, i) => statuses[i] !== 200);
+  expect(bad, `non-200 sitemap URLs: ${bad.join(', ')}`).toEqual([]);
+});
