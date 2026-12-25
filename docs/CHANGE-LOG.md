@@ -529,6 +529,8 @@ suite test.
   Bounded batches of 8 so one slow page cannot stall the run; 300 s per-test timeout; falls
   back to `/sitemap-0.xml` when only a urlset is served (e.g. `astro dev`).
 - `package.json`: `test:links` → `playwright test tests/links.spec.mjs`.
+- `.github/workflows/ci.yml`: the `d1-tests` job now runs `npm run test:links` after
+  `npm run test:smoke`, so the check is a merge gate rather than a local habit.
 - No production change: no deploy was needed or made.
 
 **Verification:**
