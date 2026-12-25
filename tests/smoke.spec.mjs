@@ -83,6 +83,25 @@ test.describe('production routes and metadata', () => {
     }
   });
 
+  test('directory shell is served from the Worker cache after the first render', async ({ page }) => {
+    // The directory SSR renders every card and can exceed the Worker CPU limit.
+    // The middleware caches the HTML for 60s; a warm request must be a HIT and
+    // a cold request must still render rather than 503.
+    let sawSuccess = false;
+    let sawHit = false;
+    for (let i = 0; i < 8; i++) {
+      const res = await page.goto('/directory/');
+      const cache = res?.headers()['x-directory-cache'];
+      if (res?.status() === 200) {
+        sawSuccess = true;
+        if (cache === 'HIT') sawHit = true;
+      }
+      if (sawHit) break;
+    }
+    expect(sawSuccess, 'directory should render or serve a cached shell').toBe(true);
+    expect(sawHit, 'directory shell should be cached after the first render').toBe(true);
+  });
+
   test('directory filters against live data', async ({ page }) => {
     await page.goto('/directory');
     await page.locator('#search-input').fill('food');

@@ -15,10 +15,33 @@ function d1(sql) {
   return parsed?.[0]?.results ?? [];
 }
 
+// Rate-limit counters are keyed by IP + action. The recurring check posts to
+// production, so each run must remove the counters it inserts or the 5/hour cap
+// is consumed by test traffic and real submissions get throttled. The marker IP
+// is the test runner's, so deleting that IP/action's counters is test cleanup.
+const RATE_ACTIONS = {
+  help: 'help_request',
+  resource: 'resource_registration',
+};
+
+function newestRateLimit(action) {
+  const rows = d1(
+    `SELECT ip_hash FROM rate_limits WHERE action = '${action}' ORDER BY rowid DESC LIMIT 1;`
+  );
+  return rows[0] ?? null;
+}
+
+function clearRunRateLimits(action, ipHash) {
+  if (!ipHash) return;
+  d1(`DELETE FROM rate_limits WHERE action = '${action}' AND ip_hash = '${ipHash}';`);
+}
+
 test('help request without Turnstile secret is accepted, pending, not published, and reviewable', async ({
   request,
 }) => {
   const name = `TDD Help ${Date.now()}`;
+  const action = RATE_ACTIONS.help;
+  let ipHash = null;
   try {
     const res = await request.post(`${BASE}/api/help-request`, {
       data: {
@@ -32,6 +55,7 @@ test('help request without Turnstile secret is accepted, pending, not published,
 
     expect(res.status()).toBe(200);
     expect((await res.json()).ok).toBe(true);
+    ipHash = newestRateLimit(action)?.ip_hash;
 
     const rows = d1(`SELECT id, status FROM help_requests WHERE name = '${name}';`);
     expect(rows).toHaveLength(1);
@@ -49,6 +73,7 @@ test('help request without Turnstile secret is accepted, pending, not published,
     expect(review).toContain(name);
   } finally {
     d1(`DELETE FROM help_requests WHERE name = '${name}';`);
+    clearRunRateLimits(action, ipHash);
   }
 });
 
@@ -56,6 +81,8 @@ test('resource registration without Turnstile secret is pending, not published, 
   request,
 }) => {
   const organization = `TDD Provider ${Date.now()}`;
+  const action = RATE_ACTIONS.resource;
+  let ipHash = null;
   try {
     const res = await request.post(`${BASE}/api/resource-registration`, {
       data: {
@@ -85,6 +112,7 @@ test('resource registration without Turnstile secret is pending, not published, 
 
     expect(res.status()).toBe(201);
     expect((await res.json()).status).toBe('pending');
+    ipHash = newestRateLimit(action)?.ip_hash;
 
     const rows = d1(
       `SELECT id, status FROM resource_submissions WHERE organization = '${organization}';`
@@ -103,5 +131,6 @@ test('resource registration without Turnstile secret is pending, not published, 
     expect(review).toContain(organization);
   } finally {
     d1(`DELETE FROM resource_submissions WHERE organization = '${organization}';`);
+    clearRunRateLimits(action, ipHash);
   }
 });

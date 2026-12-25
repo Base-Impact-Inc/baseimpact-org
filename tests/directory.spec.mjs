@@ -20,6 +20,12 @@ const crisisChip = (page) =>
   page.locator('button[data-group="crisis"]:not(.chip-group-title)').first();
 
 test.describe('directory filtering', () => {
+  // The site service worker answers /api/geocode from the network itself, which
+  // bypasses Playwright route mocks. Block it so the mocked origin below is
+  // actually used, and use a zip matching that origin (Melbourne) rather than
+  // 32960 (Vero Beach, outside the dense coverage area).
+  test.use({ serviceWorkers: 'block' });
+
   test('category filter hides non-matching cards', async ({ page }) => {
     await page.goto('/directory');
     await expect(page.locator('.resource-item').first()).toBeVisible();
@@ -61,7 +67,7 @@ test.describe('directory filtering', () => {
     await page.goto('/directory');
     await expect(page.locator('.resource-item').first()).toBeVisible();
 
-    await page.locator('#zip-input').fill('32960');
+    await page.locator('#zip-input').fill('32940');
     await page.locator('#zip-input').press('Enter');
     await page.waitForFunction(() => {
       try {
@@ -74,6 +80,8 @@ test.describe('directory filtering', () => {
     const location = await page.evaluate(() =>
       JSON.parse(sessionStorage.getItem('baseimpact-location'))
     );
+    expect(location.lat, 'mocked geocode latitude').toBeCloseTo(ORIGIN.lat, 2);
+    expect(location.lng, 'mocked geocode longitude').toBeCloseTo(ORIGIN.lng, 2);
     await expect(page.locator('#location-status')).toContainText('Showing results near');
     await expect.poll(async () => (await cardStats(page)).total).toBeGreaterThan(0);
 
