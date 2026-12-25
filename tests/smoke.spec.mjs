@@ -60,6 +60,25 @@ test.describe('production routes and metadata', () => {
     expect(new URL(page.url()).pathname).toBe('/directory');
   });
 
+  test('security headers are present and the analytics origin is allowlisted', async ({ page }) => {
+    const res = await page.goto('/');
+    expect(res?.status()).toBe(200);
+    const headers = res.headers();
+
+    expect(headers['strict-transport-security']).toContain('max-age=31536000');
+    expect(headers['x-frame-options']).toBe('DENY');
+    expect(headers['x-content-type-options']).toBe('nosniff');
+    expect(headers['referrer-policy']).toBe('strict-origin-when-cross-origin');
+
+    const csp = headers['content-security-policy-report-only'] ?? '';
+    expect(csp).toContain("frame-ancestors 'none'");
+    expect(csp).toContain("object-src 'none'");
+    // The Cloudflare Web Analytics beacon talks to cloudflareinsights.com/cdn-cgi/rum.
+    // If this origin is missing, the console logs a CORS error and page views drop.
+    expect(csp).toContain('https://cloudflareinsights.com');
+    expect(csp).toContain('https://static.cloudflareinsights.com');
+  });
+
   test('directory filters against live data', async ({ page }) => {
     await page.goto('/directory');
     await page.locator('#search-input').fill('food');
