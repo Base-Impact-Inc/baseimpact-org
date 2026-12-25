@@ -487,3 +487,29 @@ No known gap remains in the restore path. `git push origin main` is blocked by t
 approval gate; the merge is fast-forwarded locally and waits for a human push (or
 `approvals.cron_mode: approve`). The new `device-local` CI job is committed but has not
 run in GitHub Actions yet, for the same reason.
+
+### 2026-12-25 — review script surfaces open reports and data-hygiene rows (read-only)
+
+Observed: the recurring check still relied on a manual list from the previous run for the
+8 never-verified and 14 no-phone rows, and the script did not show open resource reports,
+so report #1 (anonymous, undetailed, opened 2026-11-13) could go unnoticed.
+
+| #   | Change                                                                                               | Files                       |
+| --- | ----------------------------------------------------------------------------------------------------- | --------------------------- |
+| 1   | `review-submissions.mjs` now also lists open `resource_reports` and read-only IDs/counts for never-verified and no-phone resources; `--json` includes `data_hygiene`. It writes nothing. | `scripts/review-submissions.mjs` |
+| 2   | Change-log record for the recurring check                                                             | `docs/CHANGE-LOG.md`        |
+
+Script output after the change: 0 pending help, 0 pending submissions, 8 never verified
+(`cand-expand-033`–`040`), 14 no phone (13 with a website), 1 open report (#1 `res-1`
+`[other]` since 2026-11-13, no details/email).
+
+Full suite after the change: **57/57** (smoke 27, a11y 14, directory 13, operations 1,
+intake 2). `npm audit` 0 (prod + dev). No production D1 writes; the intake test inserts
+and removes its own rows and rate-limit counters.
+
+Mobile `/directory/` Lighthouse, 3 runs (mobile, performance category): perf
+0.88/0.90/0.86 (median 0.88), LCP 1723/1717/1730 ms, TBT 428/391/512 ms, CLS ≤ 0.003.
+TBT variance is run-to-run; the 2.1 MB SSR document with 229 server-rendered cards
+(JS hides 217) remains the dominant cost, and server-side pagination is still the only
+expected fix. No code change was made for it this run because filtering operates on all
+DOM nodes, so a partial render would change filter behavior.

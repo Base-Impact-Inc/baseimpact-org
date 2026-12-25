@@ -70,8 +70,44 @@ const submissions = rows(
    ORDER BY created_at ASC, id ASC;`
 );
 
+// Read-only data-hygiene views. These never change a record; they make the
+// recurring check surface rows that still need human verification (never
+// verified, no phone, or an open resource report).
+const neverVerified = rows(
+  `SELECT id, name, category FROM resources
+   WHERE last_verified IS NULL OR trim(last_verified) = ''
+   ORDER BY id ASC;`
+);
+
+const noPhone = rows(
+  `SELECT id, name, website FROM resources
+   WHERE phone IS NULL OR trim(phone) = ''
+   ORDER BY id ASC;`
+);
+
+const openReports = rows(
+  `SELECT id, resource_id, resource_name, issue_type, details, email, status, created_at
+   FROM resource_reports
+   WHERE status = 'open'
+   ORDER BY id ASC;`
+);
+
 if (wantJson) {
-  console.log(JSON.stringify({ help_requests: help, resource_submissions: submissions }, null, 2));
+  console.log(
+    JSON.stringify(
+      {
+        help_requests: help,
+        resource_submissions: submissions,
+        data_hygiene: {
+          never_verified: neverVerified,
+          no_phone: noPhone,
+          open_reports: openReports,
+        },
+      },
+      null,
+      2
+    )
+  );
   process.exit(0);
 }
 
@@ -88,6 +124,24 @@ for (const row of submissions) {
   );
   console.log(
     `    ${row.address ? `${row.address}, ${row.city || ''} ${row.state || ''} ${row.zip || ''}` : 'Mobile / address TBD'} · ${row.email}`
+  );
+}
+
+console.log(`\nData hygiene (read-only — verify before publishing):`);
+console.log(
+  `  Never verified (last_verified empty): ${neverVerified.length}` +
+    (neverVerified.length ? ` — ${neverVerified.map((r) => r.id).join(', ')}` : '')
+);
+const noPhoneWithWebsite = noPhone.filter((r) => r.website).length;
+console.log(
+  `  No phone: ${noPhone.length} (${noPhoneWithWebsite} with a website)` +
+    (noPhone.length ? ` — ${noPhone.map((r) => r.id).join(', ')}` : '')
+);
+console.log(`  Open resource reports: ${openReports.length}`);
+for (const row of openReports) {
+  console.log(
+    `  #${row.id} ${row.resource_id} [${row.issue_type}] since ${row.created_at}` +
+      (row.details || row.email ? '' : ' — no details or email; needs reporter contact')
   );
 }
 
