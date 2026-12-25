@@ -461,3 +461,23 @@ Headless Chrome verification of the exact reported flow (no page errors):
 some invented phone numbers and addresses. They were seeded into **local D1 only** (commands
 did not use `--remote`), so nothing fabricated is live. Before importing to production, verify
 each row against the provider page. Do not publish these as verified resources as-is.
+
+### 2026-12-25 — /operations export/import round trip covered by an automated test
+
+Reported/observed: the distribution runbook told staff to verify a JSON restore before
+relying on it, but no test exercised the export → wipe → import path.
+
+| #   | Change                                                                                          | Files                                        |
+| --- | ----------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| 1   | New `tests/operations.spec.mjs` + `npm run test:operations`: create session, check in two people, give 2 items, export JSON, wipe via lock → clear-all, import, restore; asserts the backup carries no PIN material and the attendance CSV is header + 2 rows | `tests/operations.spec.mjs`, `package.json` |
+| 2   | Runbook updated with the verified behavior: import replaces (does not merge), strips the PIN, needs a new PIN, and only renders on the Report tab when a session exists; clear-all lives on the lock screen | `docs/distribution-runbook.md` |
+
+Verified (live, production base URL): smoke 27/27, a11y 14/14, directory 13/13,
+operations 1/1, intake 2/2 — 57/57. `npm audit` 0 (prod + dev).
+Mobile `/directory/` Lighthouse 3 runs: perf 0.90/0.88/0.91 (median 0.90), LCP
+2925/2576/2567 ms (median ~2577), TBT 180/327/236 ms (median ~236), CLS ≤ 0.003.
+No site-code change, so no redeploy; production remains version `3a1265ef-8d85-47c8-b589-92de9dad21dc`.
+
+Known behavior gap (not changed this run): after a full wipe, import is unreachable until
+a session exists because the control renders only on the Report tab with a session. Recommend
+moving Import/Export to a persistent data menu so restore works from a clean device.

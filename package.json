@@ -17,6 +17,7 @@
     "db:import-third-party": "node scripts/import-third-party.mjs",
     "db:import-findhelp": "node scripts/import-third-party.mjs",
     "test:directory": "playwright test tests/directory.spec.mjs",
+    "test:operations": "playwright test tests/operations.spec.mjs",
     "test:smoke": "playwright test tests/smoke.spec.mjs",
     "test:a11y": "playwright test tests/a11y.spec.mjs",
     "test:intake": "playwright test tests/intake.spec.mjs",

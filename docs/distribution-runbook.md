@@ -46,10 +46,16 @@ to other visitors. This runbook covers the MVP and the path to a shared, multi-s
 4. Compare the attendance count with the paper/whatever sign-in source, and the distribution
    totals with inventory or weights. Note any discrepancy on the event record.
 5. On a shared device, tap **Lock** when finished. **Clear all data** erases this device's
-   data; only do it after the exports are saved and verified.
+   data; only do it after the exports are saved and verified. Note: the clear-all control
+   lives on the lock screen (tap **Lock** first), not in the check-in view.
 6. To move data to another device or restore, use **Import data (JSON)** with the exported
-   file. Import replaces/augments according to the tool's current behavior — verify a test
-   restore before relying on it for real records.
+   file. Verified 2026-12-25 (`tests/operations.spec.mjs`): import **replaces** the device's
+   sessions/people/items with the backup's — it does not merge — and it strips the PIN, so
+   you must set a new PIN before the records appear. The import control is on the **Report**
+   tab and only renders when a session exists, so after a full wipe you must create a
+   throwaway session, open **Report**, import, then set a new PIN. The JSON backup never
+   contains PIN material. The round trip is covered by `tests/operations.spec.mjs`;
+   re-run it after any change to export or import.
 
 ## Data handling and retention
 
