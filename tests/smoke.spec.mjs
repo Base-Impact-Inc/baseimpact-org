@@ -61,22 +61,26 @@ test.describe('production routes and metadata', () => {
   });
 
   test('security headers are present and the analytics origin is allowlisted', async ({ page }) => {
-    const res = await page.goto('/');
-    expect(res?.status()).toBe(200);
-    const headers = res.headers();
+    // '/' is a prerendered page served from public/_headers; '/directory/' is
+    // SSR and gets its CSP from src/middleware.ts. Both must carry the fix.
+    for (const route of ['/', '/directory/']) {
+      const res = await page.goto(route);
+      expect(res?.status(), route).toBe(200);
+      const headers = res.headers();
 
-    expect(headers['strict-transport-security']).toContain('max-age=31536000');
-    expect(headers['x-frame-options']).toBe('DENY');
-    expect(headers['x-content-type-options']).toBe('nosniff');
-    expect(headers['referrer-policy']).toBe('strict-origin-when-cross-origin');
+      expect(headers['strict-transport-security'], route).toContain('max-age=31536000');
+      expect(headers['x-frame-options'], route).toBe('DENY');
+      expect(headers['x-content-type-options'], route).toBe('nosniff');
+      expect(headers['referrer-policy'], route).toBe('strict-origin-when-cross-origin');
 
-    const csp = headers['content-security-policy-report-only'] ?? '';
-    expect(csp).toContain("frame-ancestors 'none'");
-    expect(csp).toContain("object-src 'none'");
-    // The Cloudflare Web Analytics beacon talks to cloudflareinsights.com/cdn-cgi/rum.
-    // If this origin is missing, the console logs a CORS error and page views drop.
-    expect(csp).toContain('https://cloudflareinsights.com');
-    expect(csp).toContain('https://static.cloudflareinsights.com');
+      const csp = headers['content-security-policy-report-only'] ?? '';
+      expect(csp, route).toContain("frame-ancestors 'none'");
+      expect(csp, route).toContain("object-src 'none'");
+      // The Cloudflare Web Analytics beacon talks to cloudflareinsights.com/cdn-cgi/rum.
+      // If this origin is missing, the console logs a CORS error and page views drop.
+      expect(csp, route).toContain('https://cloudflareinsights.com');
+      expect(csp, route).toContain('https://static.cloudflareinsights.com');
+    }
   });
 
   test('directory filters against live data', async ({ page }) => {
