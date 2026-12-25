@@ -48,11 +48,11 @@ const liveJobs = liveData?.jobs || [];
 const liveUpdated = liveData?.fetchedAt ? new Date(liveData.fetchedAt).toLocaleString() : '';
 const ready = liveJobs.length + jobs.length + trainings.length > 0;
 
-const esc = (s: unknown) =>
-  String(s ?? '').replace(
-    /[&<>"']/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string
-  );
+// Astro HTML-escapes every expression and attribute value, so `esc` is a
+// pass-through kept so call sites read clearly. Applying real escaping here
+// would double-encode (& -> &amp; -> &amp;amp;) and corrupt URLs whose query
+// strings contain &, as seen on the live Workforce Hub cards.
+const esc = (s: unknown) => String(s ?? '');
 
 const workTypeLabel = (t: unknown) => {
   const map: Record<string, string> = {

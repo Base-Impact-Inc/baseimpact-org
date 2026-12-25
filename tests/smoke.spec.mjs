@@ -301,3 +301,19 @@ test('legacy job pages render, load their stylesheet, and have no broken links',
     }
   }
 });
+test('jobs page does not double-encode ampersands (Astro escapes expressions)', async ({ request }) => {
+  // Regression: an HTML-escape helper was applied on top of Astro's own
+  // interpolation escaping, producing `&amp;amp;` in skill tags and, worse,
+  // `&amp;amp;company=...` inside apply URLs (which break the query string).
+  // Astro already escapes expressions, so `esc` must stay a pass-through.
+  const html = await (await request.get('/jobs-training/')).text();
+
+  expect(html, 'no double-encoded ampersands').not.toContain('&amp;amp;');
+  expect(html, 'no double-encoded angle brackets').not.toContain('&amp;lt;');
+  expect(html, 'no double-encoded quotes').not.toContain('&quot;amp;');
+
+  const urls = [...html.matchAll(/href="(https?:\/[^"]*)"/g)].map((m) => m[1]);
+  const withAmp = urls.filter((u) => u.includes('&amp;'));
+  expect(withAmp.length, 'expected at least one apply URL with query params').toBeGreaterThan(0);
+  for (const url of withAmp) expect(url, `double-encoded URL: ${url}`).not.toContain('&amp;amp;');
+});
