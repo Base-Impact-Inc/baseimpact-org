@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
 
+const PROD = /baseimpact\.org/.test(process.env.BASE_URL ?? '');
+
 const ROUTES = [
   '/',
   '/directory',
@@ -84,6 +86,7 @@ test.describe('production routes and metadata', () => {
   });
 
   test('directory shell is served from the Worker cache after the first render', async ({ page }) => {
+    test.skip(!PROD, 'Worker cache headers are only present on the deployed Worker');
     // The directory SSR renders every card and can exceed the Worker CPU limit.
     // The middleware caches the HTML for 60s; a warm request must be a HIT and
     // a cold request must still render rather than 503.
@@ -147,6 +150,13 @@ test.describe('production routes and metadata', () => {
       const hasFallback = (await card.getByText(/Apply through the network/).count()) > 0;
       expect(hasLink || hasFallback, `job card ${i} should offer an apply action`).toBeTruthy();
     }
+
+    // The live feed carries transit and SNAP flags; verify the page surfaces them
+    // rather than dropping the data. (The feed is live, so this also guards the
+    // render path against silently ignoring new job fields.)
+    const liveSection = page.locator('section').filter({ has: page.locator('#live-jobs-heading') });
+    await expect(liveSection.getByText(/Transit:/).first()).toBeVisible();
+    await expect(liveSection.getByText(/SNAP-eligible/).first()).toBeVisible();
   });
 
   test('lifeline page is a phone-program page, not a job page', async ({ page }) => {
@@ -208,6 +218,7 @@ test('every internal link on the homepage resolves', async ({ page }) => {
 });
 
 test('sitemap URLs all resolve', async ({ request }) => {
+  test.skip(!PROD, 'Sitemap is generated in the build artifact, not the dev server');
   test.setTimeout(60_000);
   const res = await request.get('/sitemap-0.xml');
   expect(res.status()).toBe(200);

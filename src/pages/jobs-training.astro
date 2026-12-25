@@ -71,6 +71,11 @@ const line = (...parts: unknown[]) =>
     .map((p) => String(p ?? '').trim())
     .filter(Boolean)
     .join(' · ');
+
+const transitText = (j: any) =>
+  typeof j?.transitNote === 'string' && j.transitNote.trim() ? j.transitNote.trim() : '';
+
+const snapLabel = (j: any) => (j?.snapQualifying === true ? 'SNAP-eligible' : '');
 ---
 
 <Base
@@ -85,7 +90,8 @@ const line = (...parts: unknown[]) =>
       </h1>
       <p class="section-lead mx-auto mt-4" style="text-align:center;">
         Live roles and skill-building trainings from our network — with the skills each one needs,
-        so you can see the path from where you are to where you want to be.
+        so you can see the path from where you are to where you want to be. Transit access and
+        SNAP eligibility are shown when the employer reports them.
       </p>
     </div>
   </section>
@@ -139,6 +145,16 @@ const line = (...parts: unknown[]) =>
                 <p class="text-sm mt-1" style="color: var(--color-muted, #6b6860);">
                   {esc(j.paySummary)}
                 </p>
+              )}
+              {transitText(j) && (
+                <p class="text-xs mt-1" style="color: var(--color-muted, #6b6860);">
+                  <span class="font-medium">Transit:</span> {esc(transitText(j))}
+                </p>
+              )}
+              {snapLabel(j) && (
+                <span class="badge mt-2" style="font-size:11px;">
+                  {esc(snapLabel(j))}
+                </span>
               )}
               {Array.isArray(j.requiredSkills) && j.requiredSkills.length > 0 && (
                 <div class="flex flex-wrap gap-1 mt-3">
