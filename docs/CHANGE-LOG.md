@@ -1,12 +1,19 @@
 # Change Log & Verification Record
 
-Repo: `/home/eric/projects/baseimpact-org` · Production domain: `https://baseimpact.org` (only domain)
+Repo: `/home/ubuntu/baseimpact-org` · Production domain: `https://baseimpact.org` (only domain)
 
-> **Deployment status (2026-12-16):** All commits below are pushed to `github/main`. Production
-> deploy is currently BLOCKED — the stored Cloudflare OAuth tokens expired and refresh fails, so
-> `wrangler deploy` returns "Not logged in". The live site still reflects the last successful
-> deploy. To publish: run `wrangler login` (interactive) or set a valid `CLOUDFLARE_API_TOKEN`
-> (Workers + D1 + Pages scopes), then `npx wrangler deploy`.
+> **Deployment status (2026-12-25):** Live via `cf deploy` with Astro 7.5.3 / @astrojs/cloudflare 15. Latest version `e7a5fe8a-5673-4242-92fe-c480b1abefee` (OG images); upgrade deploy `908198de-aa7b-4e7c-8dea-2aad2c0ae258`. The 2026-12-16 OAuth warning is obsolete; `cf deploy` uses the existing wrangler auth. To redeploy: `npm run deploy`.
+
+## 2026-12-25 — Astro 7.5.3 / Cloudflare 15 upgrade + hardening (committed+pushed; version e7a5fe8a-5673-4242-92fe-c480b1abefee)
+
+- Upgraded Astro 7.5.2 -> 7.5.3, @astrojs/cloudflare 14.4.11 -> 15.0.0; added overrides for domutils/css-what/css-select; `npm audit` 0; no downgrades/force.
+- Migrated to `cloudflare.config.ts` + `cf deploy`; `wrangler.jsonc` retains D1/KV bindings for CLI/tooling (no migrations_dir/assets.directory).
+- Global headers: HSTS, CSP report-only, XFO, RP, PP via `public/_headers` + `src/middleware.ts`; verified on `/`, `/directory/`, `/technology-access/`.
+- Migrations: renamed `0009_help_requests` -> `0011`, `0010_resource_submissions` -> `0012`; backfilled remote `d1_migrations`.
+- Legacy roots: `/jobs/` -> `/jobs-training/`, `/lifeline/` -> `/id-and-phone/`; sitemap excludes roots; subpages remain.
+- Directory radius test timing wait fixed; 12/12; smoke 22/22; a11y 8/8; Lighthouse 1.00/LCP 1.6/TBT 60/CLS 0.
+- Page-specific OG images for apply/register/directory/get-help/donate.
+- Data caveat: 8 candidate imports remain Unverified; 5 non-mobile have no phone (4 with websites). No invented data; verify via CLI/211.
 
 ## 2026-12-16 — Directory badge fix (committed+pushed; deploy blocked)
 
@@ -24,18 +31,6 @@ Repo: `/home/eric/projects/baseimpact-org` · Production domain: `https://baseim
 - Verified that the previously-suspicious number 407-900-5558 is REAL (matches the findhelp source;
   900-5558 is not the reserved fictional 555-01xx range), so it was kept — not stripped.
 - Commit `4b291d52` (amended after prettier). Build + preflight pass.
-
-
-ta-quality fixes (committed+pushed; deploy still blocked by expired Cloudflare auth)
-
-- **Placeholder data no longer renders as live actions.** `src/lib/resources/links.ts` gains
-  `isPlaceholder()` which treats literal "no data" strings ("See website", "Get Directions",
-  "N/A", "None", "Unknown", "Call for address", "Address unavailable") as missing.
-  `ResourceCard` now normalizes phone/address through it, so those values no longer produce a
-  broken `tel:` link or a bogus Google Maps destination. The previously-flagged "fake" number
-  407-900-5558 was verified against the findhelp source and is real (900-5558, not the reserved
-  fictional 555-01xx range), so it was kept.
-- Commit `4b291d52` (amended). Build + prettier/cspell/static preflight pass.
 
 
 

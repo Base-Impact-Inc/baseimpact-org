@@ -1,6 +1,6 @@
 ---
 title: 'Community Technology Day'
-image: /assets/device-repair-tech.jpg
+image: /assets/device-repair-tech.webp
 caption: 'Volunteers helping neighbors set up refurbished tablets at the Titusville Civic Center.'
 date: 2026-10-15
 location: 'Titusville Civic Center'

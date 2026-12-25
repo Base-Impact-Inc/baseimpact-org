@@ -22,29 +22,36 @@
     "test:directory": "playwright test tests/directory.spec.mjs",
     "test:smoke": "playwright test tests/smoke.spec.mjs",
     "test:a11y": "playwright test tests/a11y.spec.mjs",
-    "deploy": "npm run build && npx wrangler deploy",
+    "deploy": "npm run build && npx cf deploy",
     "test:directory:d1": "bash scripts/test-d1.sh",
     "sync:resources": "node scripts/sync-resources.mjs --source baseimpact --out build/resource-sync.json --report build/resource-sync-report.json"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "^14.4.9",
+    "@astrojs/cloudflare": "^15.0.0",
     "@astrojs/sitemap": "^3.7.6",
     "@fullcalendar/core": "^6.1.22",
     "@fullcalendar/daygrid": "^6.1.22",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "astro": "^7.4.13",
+    "astro": "^7.5.3",
     "wrangler": "^4.171.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@axe-core/playwright": "^4.14.1",
+    "@cloudflare/vite-plugin": "^2.0.0",
     "@playwright/test": "^1.65.1",
+    "cf": "^1.4.0",
     "cspell": "10.6.0",
     "playwright": "^1.65.1",
     "prettier": "3.10.1",
     "prettier-plugin-astro": "1.1.2",
     "typescript": "^6.0.3"
+  },
+  "overrides": {
+    "domutils": "^4.1.2",
+    "css-what": "^8.1.0",
+    "css-select": "^7.0.0"
   },
   "description": "Open-source crisis resource directory & nonprofit tech platform for Brevard/Volusia/Orange counties, FL",
   "keywords": [

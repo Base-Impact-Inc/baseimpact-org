@@ -2,7 +2,7 @@
 title: 'A Local AI Lab for the Neighbors We Serve'
 description: 'Base Impact is seeking AI-capable laptops, workstations, and servers so volunteers can help with forms, research, nonprofit websites, small business support, and local AI skills training — privately, on-device. Here is the ask.'
 date: 2026-11-27
-image: /assets/laptop-neat-desk.jpg
+image: /assets/laptop-neat-desk.webp
 categories: ['Community News']
 tags:
   [

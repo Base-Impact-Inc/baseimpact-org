@@ -75,6 +75,7 @@ test.describe('directory filtering', () => {
       JSON.parse(sessionStorage.getItem('baseimpact-location'))
     );
     await expect(page.locator('#location-status')).toContainText('Showing results near');
+    await expect.poll(async () => (await cardStats(page)).total).toBeGreaterThan(0);
 
     await page.locator('#radius-select').selectOption('5');
     await expect
@@ -203,12 +204,12 @@ test.describe('stories', () => {
 test.describe('data-derived stats', () => {
   test('impact and grants use the same snapshot counts', async ({ page }) => {
     await page.goto('/impact');
-    await expect(page.locator('body')).toContainText('228+');
+    await expect(page.locator('body')).toContainText('229+');
     await expect(page.locator('body')).not.toContainText('Counties covered');
     await expect(page.locator('body')).not.toContainText('Brevard, Orange, Seminole, Volusia');
 
     await page.goto('/grants');
-    await expect(page.locator('body')).toContainText('228+');
+    await expect(page.locator('body')).toContainText('229+');
     await expect(page.locator('body')).not.toContainText('Counties with resource data');
   });
 });
@@ -220,7 +221,7 @@ test.describe('no-JS', () => {
     await page.goto('/');
 
     const values = await page.locator('.stat-big .count-up').allTextContents();
-    expect(values.map((value) => value.trim())).toEqual(['228+', '14', '24/7']);
+    expect(values.map((value) => value.trim())).toEqual(['229+', '14', '24/7']);
 
     await context.close();
   });

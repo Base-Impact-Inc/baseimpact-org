@@ -2,7 +2,7 @@
 title: 'Welcome to Base Impact'
 description: 'Introducing Base Impact Inc. — a nonprofit bringing technology help to communities.'
 date: 2026-11-02
-image: /assets/brevard-homeless-coc-meeting.jpg
+image: /assets/brevard-homeless-coc-meeting.webp
 categories: ['Community News']
 tags: ['announcement', 'nonprofit']
 featured: true

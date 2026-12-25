@@ -2,12 +2,12 @@
 title: 'Inclement Weather Shelter Training Day with LifePointe Ministries'
 description: "How Base Impact and LifePointe's CREW 29 team trained for cot setup, hospitality, and volunteer shifts at Titusville's inclement weather shelter — and why preparation matters when a cold night arrives."
 date: 2026-09-19
-image: /assets/lifepointe-cold-weather-cots.jpg
+image: /assets/lifepointe-cold-weather-cots.webp
 images:
-  - src: /assets/lifepointe-cold-weather-cots.jpg
+  - src: /assets/lifepointe-cold-weather-cots.webp
     alt: 'Volunteers gathered around green folding cots inside a church hall during inclement-weather shelter training.'
     caption: 'The training crew gathered around the cots.'
-  - src: /assets/lifepointe-cold-weather-shelter-cots-2026-09-19.jpg
+  - src: /assets/lifepointe-cold-weather-shelter-cots-2026-09-19.webp
     alt: 'A woman in a lime-green shirt gestures as she speaks to a group of volunteers gathered around green cots.'
     caption: 'Demonstrating cot setup for the CREW 29 team.'
 categories: ['Impact Stories']
@@ -30,7 +30,7 @@ That kind of demand is why training days matter. A shelter is only as ready as t
 
 The training-day flyer spelled out the purpose plainly: learn how the shelter operates, ask questions, and find a role before the weather turns.
 
-![Cots set up for the inclement weather shelter training day](/assets/lifepointe-cold-weather-cots.jpg)
+![Cots set up for the inclement weather shelter training day](/assets/lifepointe-cold-weather-cots.webp)
 
 ## CREW 29: the team behind the work
 

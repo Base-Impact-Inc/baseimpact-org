@@ -2,30 +2,30 @@
 title: 'Days at the Weather Shelter: Serving Neighbors Through Rain and Flooding'
 description: 'A few days spent alongside LifePointe Ministries as its Titusville weather shelter opened for neighbors during heavy rain and flooding.'
 date: 2026-11-18
-image: /assets/iws-shelter-1.jpg
+image: /assets/iws-shelter-1.webp
 images:
-  - src: /assets/iws-shelter-1.jpg
+  - src: /assets/iws-shelter-1.webp
     alt: 'Dimly lit church fellowship hall set up as a temporary weather shelter, with rows of folding tables and chairs.'
     caption: 'The fellowship hall converted into the overnight weather shelter.'
-  - src: /assets/iws-shelter-2.jpg
+  - src: /assets/iws-shelter-2.webp
     alt: 'First-person view from a cot in the shelter; a staff member sits at a desk working on a laptop.'
     caption: 'Staff keeping the shelter running through the night.'
-  - src: /assets/iws-shelter-3.jpg
+  - src: /assets/iws-shelter-3.webp
     alt: 'A volunteer at an intake table with paperwork and hygiene supplies while cots and a cross are visible behind.'
     caption: 'Check-in and intake at the shelter door.'
-  - src: /assets/iws-shelter-4.jpg
+  - src: /assets/iws-shelter-4.webp
     alt: 'Rows of made-up cots in a dim church multipurpose room, with folding tables stocked with sanitation supplies.'
     caption: 'Cots made up and sanitation supplies staged for residents.'
-  - src: /assets/iws-shelter-5.jpg
+  - src: /assets/iws-shelter-5.webp
     alt: 'A man in a green lanyard and an older woman with blonde hair take a selfie near a kitchen prep area.'
     caption: 'Team member and a resident welcome, before the night shift.'
-  - src: /assets/iws-shelter-6.jpg
+  - src: /assets/iws-shelter-6.webp
     alt: 'Breakfast spread on a table with a croissant sandwich, pastry, clementine, coffee, and juice.'
     caption: 'Breakfast service for overnight guests.'
-  - src: /assets/iws-shelter-7.jpg
+  - src: /assets/iws-shelter-7.webp
     alt: 'A man in a baseball cap and a woman in a lime-green t-shirt smile in a kitchen with stainless steel sinks.'
     caption: 'Volunteers in the shelter kitchen.'
-  - src: /assets/iws-shelter-8.jpg
+  - src: /assets/iws-shelter-8.webp
     alt: 'Two men smile together near a sign reading GATHER HERE WITH grateful hearts inside the shelter.'
     caption: 'The shelter team before the morning handover.'
 categories: ['Impact Stories']
@@ -64,35 +64,35 @@ The shelter was opened independently of Brevard County government. County offici
 
 <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3 my-8">
   <figure class="rounded-xl bg-card overflow-hidden shadow-[var(--shadow-border)]">
-    <img src="/assets/iws-shelter-1.jpg" alt="Volunteers preparing the shelter space with cots and supplies" loading="lazy" decoding="async" width="800" height="600" />
+    <img src="/assets/iws-shelter-1.webp" alt="Volunteers preparing the shelter space with cots and supplies" loading="lazy" decoding="async" width="800" height="600" />
     <figcaption class="p-4 text-sm text-muted">Volunteers preparing the shelter space with cots and supplies</figcaption>
   </figure>
   <figure class="rounded-xl bg-card overflow-hidden shadow-[var(--shadow-border)]">
-    <img src="/assets/iws-shelter-2.jpg" alt="Selfie of volunteer at the shelter" loading="lazy" decoding="async" width="800" height="600" />
+    <img src="/assets/iws-shelter-2.webp" alt="Selfie of volunteer at the shelter" loading="lazy" decoding="async" width="800" height="600" />
     <figcaption class="p-4 text-sm text-muted">Base Impact team member at the shelter</figcaption>
   </figure>
   <figure class="rounded-xl bg-card overflow-hidden shadow-[var(--shadow-border)]">
-    <img src="/assets/iws-shelter-3.jpg" alt="Shelter hall with cots set up for guests" loading="lazy" decoding="async" width="800" height="600" />
+    <img src="/assets/iws-shelter-3.webp" alt="Shelter hall with cots set up for guests" loading="lazy" decoding="async" width="800" height="600" />
     <figcaption class="p-4 text-sm text-muted">Shelter hall with cots set up for overnight guests</figcaption>
   </figure>
   <figure class="rounded-xl bg-card overflow-hidden shadow-[var(--shadow-border)]">
-    <img src="/assets/iws-shelter-4.jpg" alt="Community hall arranged for shelter guests with tables and chairs" loading="lazy" decoding="async" width="800" height="600" />
+    <img src="/assets/iws-shelter-4.webp" alt="Community hall arranged for shelter guests with tables and chairs" loading="lazy" decoding="async" width="800" height="600" />
     <figcaption class="p-4 text-sm text-muted">Community hall arranged with tables and chairs</figcaption>
   </figure>
   <figure class="rounded-xl bg-card overflow-hidden shadow-[var(--shadow-border)]">
-    <img src="/assets/iws-shelter-5.jpg" alt="Supplies and registration table at the shelter" loading="lazy" decoding="async" width="800" height="600" />
+    <img src="/assets/iws-shelter-5.webp" alt="Supplies and registration table at the shelter" loading="lazy" decoding="async" width="800" height="600" />
     <figcaption class="p-4 text-sm text-muted">Supplies and registration table</figcaption>
   </figure>
   <figure class="rounded-xl bg-card overflow-hidden shadow-[var(--shadow-border)]">
-    <img src="/assets/iws-shelter-7.jpg" alt="Shelter hall with cots set up for overnight guests" loading="lazy" decoding="async" width="800" height="600" />
+    <img src="/assets/iws-shelter-7.webp" alt="Shelter hall with cots set up for overnight guests" loading="lazy" decoding="async" width="800" height="600" />
     <figcaption class="p-4 text-sm text-muted">Shelter hall with cots set up for overnight guests</figcaption>
   </figure>
   <figure class="rounded-xl bg-card overflow-hidden shadow-[var(--shadow-border)]">
-    <img src="/assets/iws-shelter-8.jpg" alt="Breakfast served at the shelter" loading="lazy" decoding="async" width="800" height="600" />
+    <img src="/assets/iws-shelter-8.webp" alt="Breakfast served at the shelter" loading="lazy" decoding="async" width="800" height="600" />
     <figcaption class="p-4 text-sm text-muted">Hot breakfast served to guests</figcaption>
   </figure>
   <figure class="rounded-xl bg-card overflow-hidden shadow-[var(--shadow-border)]">
-    <img src="/assets/iws-shelter-6.jpg" alt="Breakfast served at the shelter" loading="lazy" decoding="async" width="800" height="600" />
+    <img src="/assets/iws-shelter-6.webp" alt="Breakfast served at the shelter" loading="lazy" decoding="async" width="800" height="600" />
     <figcaption class="p-4 text-sm text-muted">Hot breakfast served to guests</figcaption>
   </figure>
 </div>

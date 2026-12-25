@@ -1,4 +1,8 @@
 # Legacy paths that should not dead-end.
+/jobs /jobs-training/ 301
+/jobs/ /jobs-training/ 301
+/lifeline /id-and-phone/ 301
+/lifeline/ /id-and-phone/ 301
 /give /how-to-help 301
 /programs/tech-access /technology-access 301
 

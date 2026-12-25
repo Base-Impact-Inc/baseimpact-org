@@ -9,61 +9,120 @@ import Base from '../layouts/Base.astro';
   <div class="mx-auto max-w-2xl space-y-6">
     <header class="space-y-2">
       <h1 class="font-display text-3xl font-semibold">Privacy Policy</h1>
-      <p class="text-muted">Last updated: November 16, 2026</p>
+      <p class="text-muted">Last updated: December 25, 2026</p>
     </header>
 
     <section class="space-y-4 rounded-2xl bg-card p-9 shadow-[var(--shadow-border)] sm:p-8">
       <h2 class="font-display text-xl font-semibold">What we collect</h2>
       <p class="text-muted">
-        Base Impact Inc. collects information you voluntarily provide through our contact, feedback,
-        volunteer, and story forms, and through emails, texts, and phone calls to us — typically
-        your name, email address, phone number, and the message or material you send. We do not
-        maintain a separate customer database or CRM.
+        Base Impact Inc. collects information you voluntarily provide through our contact,
+        feedback, volunteer, and story forms, and through emails, texts, and phone calls to us —
+        typically your name, email address, phone number, and the message or material you send.
+      </p>
+      <ul class="list-disc pl-5 text-muted">
+        <li>
+          <strong>Help requests</strong> (the “Apply for help” form): your name, a phone number
+          or email, the type of help you need, and an optional description of your situation.
+        </li>
+        <li>
+          <strong>Resource registrations</strong> (the “Register a resource” form): organization
+          and contact details, service and program information, hours, location, eligibility,
+          documents, accessibility, and related details you submit for review.
+        </li>
+        <li>
+          <strong>Ask AI</strong>: the question you type to our automated assistant is sent to a
+          Twilio-hosted AI helper so it can generate a reply. Browser-based speech, if you use
+          it, is processed by your browser. Please do not share sensitive personal information
+          in a chat; for urgent help, call 211 or 911.
+        </li>
+        <li>
+          Technical information such as IP address, browser type, and standard server logs,
+          which Cloudflare and our analytics provider may collect as part of normal operations.
+        </li>
+      </ul>
+      <p class="text-muted">
+        We do not maintain a separate customer database or CRM beyond the review database described
+        below.
       </p>
 
       <h2 class="font-display text-xl font-semibold">How we use it</h2>
       <p class="text-muted">
-        We use your information to respond to you and to carry out our mission. As described below,
-        material you send us may also become part of the content and record of our work. We do not
-        sell your personal information to third parties for marketing purposes.
+        We use your information to respond to you, follow up on a request, connect you with help,
+        review and maintain resource listings, improve our site and services, and carry out our
+        mission. We do not sell your personal information to third parties for marketing purposes.
       </p>
+      <ul class="list-disc pl-5 text-muted">
+        <li>
+          <strong>Help requests</strong> are used to respond and connect you with support. We will
+          not publish your request, your name, or your personal details as a story or on this site
+          without your separate consent.
+        </li>
+        <li>
+          <strong>Resource registrations</strong> are used to review a program and, if approved,
+          to publish its listing. Contact details may be published as part of an approved listing
+          if you provide them for that purpose.
+        </li>
+        <li>
+          <strong>Ask AI</strong> answers questions using an automated assistant. It may process
+          the text you submit to generate a reply. It is not a substitute for calling 211 or 911
+          in an emergency, and we do not use it to market to you.
+        </li>
+        <li>
+          Material you send as a story, comment, photograph, or other content may also become part
+          of the content and record of our work, as described below.
+        </li>
+      </ul>
 
       <h2 class="font-display text-xl font-semibold">Submissions you send us</h2>
       <p class="text-muted">
-        When you send us a story, comment, email, photograph, image, video, request, or any other
-        material — by phone, text, email, or a form on this website — you give Base Impact
-        permission to use it. We may use it as content on this site and in our communications, as
-        proof or documentation of needs we have seen, as ideas and notes for our work, and to
-        describe the services we provide or help with.
+        When you send a story, comment, photograph, image, video, or other content — by phone,
+        text, email, or a form — you give Base Impact permission to use it. We may use it as
+        content on this site and in our communications, as proof or documentation of needs we
+        have seen, as ideas and notes for our work, and to describe the services we provide or
+        help with. We may edit, shorten, reformat, or publish it, and may change names or
+        identifying details when appropriate to protect privacy.
       </p>
       <p class="text-muted">
-        In particular, we may turn what you send us into a story or blog post: we can write about
-        the requests you send us and how we helped, the events, people, and situations you tell us
-        about, and publish any photos, images, messages, or emails you send alongside them. Your
-        messages, photos, emails, and requests may become the basis for the stories we tell about
-        our work, with names or identifying details changed when we think it is appropriate to
-        protect privacy.
+        <strong>Help requests are different.</strong> We treat your help request as confidential.
+        We will not publish your request, your name, or your personal details as a story or on
+        this site without your separate consent. If you want your request or experience shared,
+        we will ask you first and explain what would be published.
       </p>
       <p class="text-muted">
-        This permission is broad: it includes the right to keep, copy, edit, shorten, reformat,
-        publish, display, and share the material, in whole or in part, in any medium, for as long as
-        we need it, without payment to you. It applies to stories, comments, emails, pictures,
-        requests, and anything else you send to our phone numbers, email addresses, or website
-        forms.
+        This permission applies to stories, comments, photographs, and other content you choose
+        to share — not to confidential help requests or provider contact information that you
+        ask us to keep private.
       </p>
 
-      <h2 class="font-display text-xl font-semibold">Data storage</h2>
+      <h2 class="font-display text-xl font-semibold">Data storage and retention</h2>
       <p class="text-muted">
-        Form submissions and messages are sent to our email inbox. We keep them as long as needed to
-        respond, provide services, or document our work, and then review them periodically.
+        Help requests and resource registrations are stored in our review database on Cloudflare
+        D1, and some messages may also arrive in our email inbox. Access is limited to Base Impact
+        staff who need it to respond, review, or maintain listings.
+      </p>
+      <p class="text-muted">
+        We keep help requests for up to 12 months, or until the need is resolved and follow-up is
+        complete, then delete or de-identify them when they are no longer needed. Provider
+        submissions are kept while a listing is under review or active, and are deleted if a
+        listing is not approved or is no longer maintained, subject to any legal or financial
+        retention requirement. Stories and published content are kept as long as they are published.
+        We review records periodically and delete or de-identify information when it is no longer
+        needed.
+      </p>
+      <p class="text-muted">
+        You may ask to access, correct, or delete your personal information, or to withdraw consent
+        to story use. Contact us and we will respond within a reasonable time and take reasonable
+        steps to act. Some records may need to be retained for legal, accounting, or safety reasons.
       </p>
 
       <h2 class="font-display text-xl font-semibold">Third-party services</h2>
       <p class="text-muted">
-        This site uses Cloudflare for hosting and security and loads Cloudflare Web Analytics for
-        aggregate traffic statistics. Those services may collect standard server logs (IP address,
-        browser type, timestamps) as part of their normal operations. We do not control their data
-        practices.
+        This site uses Cloudflare for hosting, security, and aggregate Web Analytics, and Twilio to
+        host the automated “Ask AI” helper. These services may collect standard server logs
+        (IP address, browser type, timestamps) or process the text you submit to the AI helper as
+        part of their normal operations. We do not control their data practices. Browser-based
+        speech, if used, is processed by your browser. Our AI helper is an automated tool, not a
+        person; for urgent help, call 211 or 911.
       </p>
 
       <h2 class="font-display text-xl font-semibold">Children's privacy</h2>
@@ -74,8 +133,8 @@ import Base from '../layouts/Base.astro';
 
       <h2 class="font-display text-xl font-semibold">Changes</h2>
       <p class="text-muted">
-        We may update this policy as our organization grows. Changes will be posted on this page
-        with an updated date.
+        We may update this policy as our organization grows or our tools change. Changes will be
+        posted on this page with an updated date.
       </p>
 
       <h2 class="font-display text-xl font-semibold">Contact</h2>
@@ -90,7 +149,8 @@ import Base from '../layouts/Base.astro';
 
     <p class="text-xs text-muted">
       Base Impact Inc. is a Florida nonprofit corporation. This site does not collect payment
-      information. We do not accept donations.
+      information; donations are processed by our donation partner. 501(c)(3) tax-exempt status
+      is pending, and donations are not currently tax-deductible. Please consult your tax advisor.
     </p>
   </div>
 </Base>

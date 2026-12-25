@@ -18,28 +18,28 @@ const pillars = [
     title: 'Technology access',
     body: 'Helping neighbors get a working device and internet service. Learn to use them.',
     href: '/technology-access',
-    img: '/assets/device-repair-tech.jpg',
+    img: '/assets/device-repair-tech.webp',
     alt: 'Hands repairing a laptop at a community tech session',
   },
   {
     title: 'Digital skills & job help',
     body: 'Walk-throughs for housing portals, job applications, benefits, and staying safe online.',
     href: '/programs',
-    img: '/assets/tech-help-digital-skills.jpg',
+    img: '/assets/tech-help-digital-skills.webp',
     alt: 'One-on-one digital skills coaching at a keyboard',
   },
   {
     title: 'Tech for small nonprofits',
     body: 'Free setup, security, and support for churches, pantries, and 1–5 person community groups.',
     href: '/partners',
-    img: '/assets/tech-support-session.jpg',
+    img: '/assets/tech-support-session.webp',
     alt: 'Volunteer helping a small nonprofit with its technology',
   },
   {
     title: 'Local resource guide',
     body: 'A simpler, local starting point. Food, shelter, showers, and more.',
     href: '/guide',
-    img: '/assets/food-pantry-volunteers.jpg',
+    img: '/assets/food-pantry-volunteers.webp',
     alt: 'Volunteers organizing food at a local pantry',
   },
 ];
@@ -56,12 +56,12 @@ const stories = (await getCollection('posts', (p) => !p.data.draft))
   .slice(0, 3);
 ---
 
-<Base title="Base Impact. Find help, get connected." preloadImage="/assets/lifepointe-warehouse-shelves.jpg">
+<Base title="Base Impact. Find help, get connected." preloadImage="/assets/lifepointe-warehouse-shelves-1600.webp">
   <!-- ───────────────────────── HERO ───────────────────────── -->
   <section class="lp-hero rounded-5" style="margin-inline: -1rem;">
     <div
       class="lp-hero-bg"
-      style="background-image: url('/assets/lifepointe-warehouse-shelves.jpg');"
+      style="background-image: url('/assets/lifepointe-warehouse-shelves-1600.webp');"
       role="img"
       aria-label="Nonprofit warehouse racking being built for supply storage"
     ></div>

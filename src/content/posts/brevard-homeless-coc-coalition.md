@@ -2,7 +2,7 @@
 title: 'Joining the Brevard Homeless Coalition (CoC)'
 description: 'Base Impact joined the Brevard Homeless Continuum of Care in October 2026 — and was at the table by the November general membership meeting, helping shape the year ahead.'
 date: 2026-10-29
-image: /assets/brevard-homeless-coc-general-meeting-2026-11-04.jpg
+image: /assets/brevard-homeless-coc-general-meeting-2026-11-04.webp
 categories: ['Community News']
 tags: ['coalition', 'homelessness', 'partnership', 'Brevard County', 'CoC']
 featured: false

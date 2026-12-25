@@ -250,6 +250,7 @@ export const IMPORT_SERVICES_EXPANDED: Resource[] = [
     tags: ['goods', 'free'],
     partnerType: 'Paralyzed Veterans of America- Florida Gulf Coast Chapter',
     capacityStatus: 'OPEN',
+    services: ['Veteran benefits', 'Peer support', 'Disability advocacy'],
     group: 'basics',
     county: 'Seminole',
     city: 'Sanford',
