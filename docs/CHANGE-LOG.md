@@ -513,3 +513,64 @@ TBT variance is run-to-run; the 2.1 MB SSR document with 229 server-rendered car
 (JS hides 217) remains the dominant cost, and server-side pagination is still the only
 expected fix. No code change was made for it this run because filtering operates on all
 DOM nodes, so a partial render would change filter behavior.
+
+### 2026-12-25 — internal link regression test across the whole sitemap (tests only; no deploy)
+
+**Gap observed:** the smoke suite proved that every sitemap URL returns 200 and that the
+homepage's own links resolve, but nothing walked the *other* pages. A route rename that
+left a stale href on `/about/`, `/workforce/` or any blog post would ship undetected —
+the only page-level link check was the ad-hoc `smoke-directory-mobile.mjs` helper, not a
+suite test.
+
+**What changed:**
+- `tests/links.spec.mjs` (new): follows `/sitemap-index.xml` → each child sitemap → every
+  `<loc>` (70 pages), extracts every same-origin `href` (keeping the query string, dropping
+  `mailto:`/`tel:`/`javascript:`/fragments), then requests each distinct target and asserts 200.
+  Bounded batches of 8 so one slow page cannot stall the run; 300 s per-test timeout; falls
+  back to `/sitemap-0.xml` when only a urlset is served (e.g. `astro dev`).
+- `package.json`: `test:links` → `playwright test tests/links.spec.mjs`.
+- No production change: no deploy was needed or made.
+
+**Verification:**
+- `npm run build` passes.
+- Full suite **58/58** — smoke **27/27**, a11y **14/14** (includes the operations export
+  test), directory **13/13**, intake **2/2** (its own rows and rate-limit counters cleaned
+  up), operations **1/1**, links **1/1**.
+- The new test is not vacuous: the same crawler reports **219 distinct internal targets**
+  across the 70 sitemap pages, and a control URL (`/this-page-does-not-exist-xyz/`) returns
+  **404**, so a broken link would fail it.
+- D1 after the intake run: 229 resources, **0** pending help, **0** pending submissions —
+  no test rows left.
+- `npm audit` 0 (prod + dev). Headers/redirects/sitemap unchanged and good.
+
+**Payload analysis (why performance is still 0.82–0.88 cold):** `/directory/` is a
+**2,198,978-byte** SSR document containing 229 cards plus a **201,430-char**
+`#resource-data` JSON array (used by the map) and **16,376** `data-astro-cid-*` scoped-CSS
+markers emitted by the Astro compiler for the component's `<script>` — that last one is
+required, not waste, and the first two are both needed (DOM data for filters, JSON for the
+map). Mobile Lighthouse with a cache-busting URL (cold, 3 runs): perf **0.88 / 0.88 / 0.82**,
+LCP **3026 / 2649 / 2571 ms**, TBT **185 / 270 / 506 ms**, CLS ≤ 0.003. With the Worker's
+60 s HTML shell cache warm: perf **0.93**, LCP **746 ms**, TBT **301 ms**. So the gap is
+first-visit payload, and server-side pagination/incremental render remains the only
+structural fix — a partial render would change filter behavior, which is why it was not
+attempted.
+
+**Git/blocker:** committed on `hermes/link-audit-test`, fast-forwarded to local `main`.
+`git push origin main` is still blocked by the cron approval gate (no user present; not
+retried by another route), so the new `test:links` job has not run in GitHub Actions yet
+and Dependabot cannot be re-checked until a human pushes.
+
+**Recommendations:** (1) server-side directory pagination/incremental render — still the
+real cold-cache LCP/TBT fix; (2) consider a CI Lighthouse canary (perf ≥ 0.80, LCP ≤ 3.5 s)
+so the 0.82–0.88 band is tracked instead of measured by hand, accepting some flakiness; (3)
+verify the 8 `cand-expand-033`–`040` and 14 no-phone rows via CLI/211 and the review queue;
+(4) the one open report (#1 `res-1`) needs human review; (5) set `TURNSTILE_SECRET` or keep
+/documenting the review-gated fallback; (6) optionally configure `CRM_OPPORTUNITIES_URL` +
+Access tokens if the CRM feed is wanted instead of the Workforce Hub; (7) after the human
+push, re-run Actions and GitHub Dependabot.
+
+**Previous tasks:** still helpful — directory SSR pagination, the 8 + 14 data verifications,
+report #1, push/Dependabot confirmation, Turnstile/CRM options, stable performance
+measurement (now with cold/warm numbers). Retired — "move Import/Export to a persistent
+menu" (done, covered by `tests/operations.spec.mjs`); the ad-hoc
+`smoke-directory-mobile.mjs` link helper is now redundant with `test:links`.

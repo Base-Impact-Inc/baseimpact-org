@@ -21,6 +21,7 @@
     "test:smoke": "playwright test tests/smoke.spec.mjs",
     "test:a11y": "playwright test tests/a11y.spec.mjs",
     "test:intake": "playwright test tests/intake.spec.mjs",
+    "test:links": "playwright test tests/links.spec.mjs",
     "test:directory:d1": "bash scripts/test-d1.sh",
     "deploy": "npm run build && npx cf deploy"
   },
