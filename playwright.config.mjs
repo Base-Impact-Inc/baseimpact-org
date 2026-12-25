@@ -13,10 +13,14 @@ export default defineConfig({
     viewport: { width: 1280, height: 900 },
     trace: 'on-first-retry',
   },
+  // The sitemap is a build artifact. `npm run test:links` builds and serves the
+  // production preview; other suites can keep using the dev server.
   webServer: process.env.BASE_URL
     ? undefined
     : {
-        command: 'npm run dev -- --port 4321 --strictPort',
+        command: process.env.BUILD_PREVIEW
+          ? 'npm run preview -- --port 4321 --strictPort'
+          : 'npm run dev -- --port 4321 --strictPort',
         url: 'http://localhost:4321',
         reuseExistingServer: !process.env.CI,
         timeout: 120_000,

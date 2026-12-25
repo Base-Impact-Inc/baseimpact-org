@@ -797,25 +797,58 @@ menu" (done, covered by `tests/operations.spec.mjs`); the ad-hoc
 
 **What changed:**
 
-- `package.json` / `package-lock.json` (commit `3a359d5`, branch `chore/deps-2026-12-25`): updated patched/minor tooling only — `@astrojs/sitemap` 3.7.7 → 3.7.8, `playwright`/`@playwright/test` 1.65.x → 1.66.1, `@types/react` 19.3.3 → 19.3.4, `wrangler` 4.171.0 → 4.177.0. Aligned the `@cloudflare/vite-plugin` range with the installed 2.2.3 (the lock root had drifted to `^2.0.0` while package.json/installed were 2.2.3) and pruned 35 stale top-level transitive entries from the old `cloudflare` tree; no new top-level packages and no downgrades. No site, Worker, test fixture, or D1 change; no deploy (push is approval-gated).
+- `package.json` / `package-lock.json` (commit `3a359d5`, branch `chore/deps-2026-12-25`): patched/minor tooling only — `@astrojs/sitemap` 3.7.7 → 3.7.8, `playwright`/`@playwright/test` 1.65.x → 1.66.1, `@types/react` 19.3.3 → 19.3.4, `wrangler` 4.171.0 → 4.177.0. Aligned the `@cloudflare/vite-plugin` range with the installed 2.2.3 and pruned 35 stale top-level transitive entries from the old `cloudflare` tree; no new top-level packages, no downgrades. No site, Worker, test fixture, or D1 change; no deploy (push is approval-gated).
 - `docs/CHANGE-LOG.md`: this record.
-- Environment note: Playwright 1.66.1 needs its browser rebuilt once (`npx playwright install chromium`, headless shell v1260); the previous 1.65 binary was not compatible.
+- Environment note: Playwright 1.66.1 needed a one-time browser install (`chromium-headless-shell` v1260); the 1.65 binary was not compatible.
 
 **Verification:**
 
 - `npm run build` passes with the new lock (Astro 7.5.3 / Cloudflare 15 unchanged).
 - Full suite against production **60/60** — smoke 29/29, a11y 14/14, directory 13/13, intake 2/2, links 1/1, operations 1/1. `npm run test:directory:d1` **4/4**.
 - `npm audit` **0** (prod + dev).
-- Mobile Lighthouse (single run; 3-run medians previously): home **0.99 / LCP 1700 / TBT 70 / CLS 0**; directory **0.88 / 1700 / TBT 430 / CLS 0.001** — both within the runner budget. Directory remains the known 2.2 MB SSR band, not claimed as improved.
+- Mobile Lighthouse (single run): home **0.99 / LCP 1700 / TBT 70 / CLS 0**; directory **0.88 / 1700 / TBT 430 / CLS 0.001** — both within budget. Directory remains the known 2.2 MB SSR band, not claimed as improved.
 - `/api/stats`: 229 resources, 14 service types, 24/7, `database`; D1 remote 229, 0 pending help, 0 pending submissions, 0 test rows, 1 open report (`res-1`), 8 never-verified, 14 no-phone. No data edits.
 - Headers/redirects/sitemap unchanged and good: HSTS, CSP report-only, XFO/DENY, RP/PP on `/`, `/directory/`, `/technology-access/`; `/jobs/`→`/jobs-training/`, `/lifeline/`→`/id-and-phone/`, `/search/`→`/directory`; sitemap 70 URLs all 200, retired roots absent.
-- `/jobs-training/`: 110 open roles from the Workforce Hub, 18 rendered with "Showing 18 of 110" and a "See all live jobs" link; `CRM_OPPORTUNITIES_URL` unset so the optional CRM feed is unused; `/workforce` and `/find-work` return 200.
-- `/wishlist/`: 20 items; `/api/wishlist-status` returns 19 inventory rows (all `available: null` — staff counts pending) and 1 giveaway. Operational data only, no edits.
+- `/jobs-training/`: 110 open roles from the Workforce Hub, 18 rendered with "Showing 18 of 110"; `CRM_OPPORTUNITIES_URL` unset. `/workforce` and `/find-work` return 200.
+- `/wishlist/`: 20 items; `/api/wishlist-status` returns 19 inventory rows (all `available: null` — staff counts pending) plus 1 giveaway. Operational data only, no edits.
 - `/operations`: device-local MVP; export/import round-trip test passes; `docs/distribution-runbook.md` current.
 - Turnstile: production still has no `TURNSTILE_SECRET`; the review-gated fallback is the live behavior (intake 2/2).
 
 **Git/blocker:** committed as `3a359d5` plus this record on `chore/deps-2026-12-25`, fast-forward merged to local `main` (now **50 commits ahead of `origin/main`**). `git push origin main` is blocked by the cron approval gate (no user present; not retried by another route), so the push and any deploy are waiting for a human. Worker unchanged at `ec595286-49dd-48f5-b83a-81743fc5fc2f`.
 
-**Recommendations:** (1) human-push `main` (50 commits), re-run Actions/Dependabot, then `npm run deploy` if you want the patched toolchain in production; (2) work the worksheet — verify the 8 candidates and 14 no-phone rows via CLI/official sites, checking duplicates first, no invented data; follow up on `res-tech-6` (502); treat `res-findhelp-1` as a bot-challenge false alarm; (3) resolve or document-close report #1 (`res-1`, needs reporter contact); (4) have staff enter wishlist stock counts (all `available: null`) or confirm the inventory table is intentionally unstocked; (5) set `TURNSTILE_SECRET` or keep/document the review-gated fallback; (6) server-side directory pagination/incremental render remains the only expected fix for the directory TBT/LCP band; (7) optionally configure `CRM_OPPORTUNITIES_URL` + Access tokens only if the CRM feed is wanted instead of the Workforce Hub.
+**Recommendations:** (1) human-push `main` (50 commits), re-run Actions/Dependabot, then `npm run deploy` if you want the patched toolchain in production; (2) work the worksheet — verify the 8 candidates and 14 no-phone rows via CLI/official sites, checking duplicates first, no invented data; follow up on `res-tech-6` (502); treat `res-findhelp-1` as a bot-challenge false alarm; (3) resolve or document-close report #1; (4) have staff enter wishlist stock counts (all `available: null`) or confirm the inventory table is intentionally unstocked; (5) set `TURNSTILE_SECRET` or keep/document the review-gated fallback; (6) server-side directory pagination/incremental render remains the only expected fix for the directory TBT/LCP band; (7) optionally configure `CRM_OPPORTUNITIES_URL` + Access tokens only if the CRM feed is wanted instead of the Workforce Hub.
 
 **Previous tasks:** still helpful — human push + deploy of the dependency bump, the data-hygiene worksheet, report #1, Turnstile/CRM options, directory SSR pagination, wishlist stock counts. Retired — the wishlist item verification (verified and deployed); the jobs double-encode defect (fixed and regression-tested); the stale deployment-header claim (superseded by `ec595286`); the separate per-row data backlog (consolidated in the worksheet); the "careersource pages 403 to curl" note (superseded by browser-UA 200s); the distribution-runbook gap (runbook is current); the Playwright 1.65 browser binary (superseded by the 1.66.1 install).
+
+## 2026-12-25 (twenty-second) — links suite now runs the build/preview; local full suite green
+
+**What changed:**
+
+- `tests/links.spec.mjs`: the sitemap is a build artifact, so the suite now uses `/sitemap-0.xml` or `/sitemap.xml` as fallbacks and, if neither can be read, throws an actionable error naming the URLs/statuses and pointing at `npm run test:links` (build + preview) or a `BASE_URL` for a built/preview URL. Previously a bare `astro dev` run produced the confusing "Expected > 20, Received 0".
+- `package.json`: `test:links` now runs `npm run build && BUILD_PREVIEW=1 npx playwright test tests/links.spec.mjs`.
+- `playwright.config.mjs`: when `BUILD_PREVIEW=1`, the webServer serves `astro preview` instead of `astro dev`; other suites still use the dev server. No site, Worker, D1, or data change.
+- `docs/CHANGE-LOG.md`: this record.
+
+**Verification:**
+
+- `npm run build` passes.
+- `npm run test:links` (build + preview): **1/1** passed (sitemap 70 URLs, every internal link resolves).
+- Full suite against production `BASE_URL=https://baseimpact.org npm run test:all`: **60/60** — smoke 29/29, a11y 14/14, directory 13/13, intake 2/2, links 1/1, operations 1/1.
+- Local `npm run test:all` (no `BASE_URL`): **58/58 passed, 0 failed** — smoke 26/26 (3 sitemap tests skip by design on the dev server), a11y 14/14, directory 13/13, intake 2/2, links 1/1 (build + preview), operations 1/1.
+- `npm run test:directory:d1`: **4/4**.
+- `npm audit`: **0** (prod + dev).
+- Mobile Lighthouse (single run): home **0.96 / LCP 1600 / TBT 210 / CLS 0**; directory **0.87 / 1700 / TBT 490 / CLS 0** — both within budget. Directory remains the known 2.2 MB SSR band, not claimed as improved.
+- `/api/stats`: 229 resources, 14 service types, 24/7, `database`; D1 remote 229, 0 pending help, 0 pending submissions, 0 test rows, 1 open report (`res-1`), 8 never-verified, 14 no-phone. No data edits.
+- Headers/redirects/sitemap unchanged and good: HSTS, CSP report-only, XFO/DENY, RP/PP on `/`, `/directory/`, `/technology-access/`; `/jobs/`→`/jobs-training/`, `/lifeline/`→`/id-and-phone/`, `/search/`→`/directory`; sitemap 70 URLs all 200, retired roots absent.
+- `/jobs-training/`: 110 open roles from the Workforce Hub, 18 rendered with "Showing 18 of 110"; `CRM_OPPORTUNITIES_URL` unset. `/workforce` and `/find-work` 200.
+- `/wishlist/`: 20 items; `/api/wishlist-status` 19 inventory rows (all `available: null`) + 1 giveaway. Operational data only, no edits.
+- `/operations`: device-local MVP; export/import round-trip passes; `docs/distribution-runbook.md` current.
+- Turnstile: production still has no `TURNSTILE_SECRET`; review-gated fallback is the live behavior (intake 2/2).
+
+**Git/blocker:** committed on `test/links-preview-2026-12-25`, fast-forward merged to local `main`. `git push origin main` is blocked by the cron approval gate (no user present; not retried by another route), so the push waits for a human. Local `main` is **51 commits ahead of `origin/main`**; Worker unchanged at `ec595286-49dd-48f5-b83a-81743fc5fc2f`.
+
+**Recommendations:** (1) human-push `main` (51 commits), re-run Actions/Dependabot; (2) work the worksheet — verify the 8 candidates and 14 no-phone rows via CLI/official sites, checking duplicates first, no invented data; follow up on `res-tech-6` (502); treat `res-findhelp-1` as a bot-challenge false alarm; (3) resolve or document-close report #1 (`res-1`, needs reporter contact); (4) have staff enter wishlist stock counts (all `available: null`) or confirm the inventory table is intentionally unstocked; (5) set `TURNSTILE_SECRET` or keep/document the review-gated fallback; (6) server-side directory pagination/incremental render remains the only expected fix for the directory TBT/LCP band; (7) optionally configure `CRM_OPPORTUNITIES_URL` + Access tokens only if the CRM feed is wanted instead of the Workforce Hub.
+
+**Previous tasks:** still helpful — human push/Dependabot confirmation, the data-hygiene worksheet, report #1, Turnstile/CRM options, directory SSR pagination, wishlist stock counts. Retired — the wishlist item verification (verified and deployed); the jobs double-encode defect (fixed and regression-tested); the stale deployment-header claim (superseded by `ec595286`); the separate per-row data backlog (consolidated in the worksheet); the "careersource pages 403 to curl" note (superseded by browser-UA 200s); the distribution-runbook gap (runbook is current); the Playwright 1.65 browser binary (superseded by the 1.66.1 install); the bare-dev links failure (fixed by building/previewing for that suite).
+
+
