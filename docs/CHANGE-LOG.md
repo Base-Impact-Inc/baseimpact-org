@@ -15,7 +15,7 @@ Repo: `/home/ubuntu/baseimpact-org` · Production domain: `https://baseimpact.or
 
 **Verification (live):** full suite **52/52** — smoke 26/26 (new transit/SNAP assertions, Worker cache MISS→HIT, all 71 sitemap URLs 200), a11y 12/12, directory 12/12, intake 2/2 (test rows and rate-limit counters cleaned up in `finally`). D1: 229 resources, 0 help requests, 0 submissions, review queue empty. `npm audit` 0.
 
-**Git/blocker:** committed `c112f03` on `hermes/run-2026-12-25-jobs-transit`, ff-merged to local `main` (12 commits ahead of `origin/main` including this docs record). `git push origin main` is blocked by the cron approval gate (no user present); not retried by another route. The live Worker is deployed and serving the change; the GitHub push/Dependabot check waits for a human go-ahead (or `approvals.cron_mode: approve`).
+**Git/blocker:** committed `c112f03` on `hermes/run-2026-12-25-jobs-transit`, ff-merged to local `main` (ahead of `origin/main`; push blocked). `git push origin main` is blocked by the cron approval gate (no user present); not retried by another route. The live Worker is deployed and serving the change; the GitHub push/Dependabot check waits for a human go-ahead (or `approvals.cron_mode: approve`).
 
 **Recommendations:** (1) directory pagination/incremental render remains the real TBT/LCP fix; (2) verify the 8 `cand-expand-*` rows and 5 non-mobile no-phone rows via CLI/211; (3) optionally configure `CRM_OPPORTUNITIES_URL` + Access tokens; (4) set `TURNSTILE_SECRET` or keep/document the review-gated fallback; (5) re-check GitHub Dependabot after the push.
 
