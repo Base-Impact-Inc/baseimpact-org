@@ -4,6 +4,23 @@ Repo: `/home/ubuntu/baseimpact-org` · Production domain: `https://baseimpact.or
 
 > **Deployment status (2026-12-25):** Live via `cf deploy` with Astro 7.5.3 / @astrojs/cloudflare 15. Latest live version `fa9cb298-cd2f-4fe1-9a6a-77966e47315b` (directory CPU cache + service-worker header fix). Earlier: `021e692c-f220-475f-8049-a0039ce139ec` (directory cache), `9445edca-2b08-4499-ada4-4787d907a7f1` (CSP analytics origin), `e7a5fe8a-5673-4242-92fe-c480b1abefee` (OG images), upgrade deploy `908198de-aa7b-4e7c-8dea-2aad2c0ae258`. To redeploy: `npm run deploy`.
 
+## 2026-12-25 (second) — Re-verification of the 8 unpushed commits; live fixes confirmed, push blocked by cron gate
+
+**Scope:** re-ran the full suite and every recurring check after the 8 local commits (`22e16d9`…`db05649`: CSP dual-route, SW v6 directory bypass, `/directory/` 60s cache, geocode mock, intake rate-limit cleanup, jobs-feed/a11y coverage). No runtime change was made this run.
+
+**Verified live (no deploy needed — the runtime fixes are already serving):**
+- `public/sw.js` v6 with the `/directory/` navigation bypass; `/directory/` returns `x-directory-cache: MISS` then `HIT` on repeat; CSP includes `cloudflareinsights.com` on both `/` (static `_headers`) and `/directory/` (SSR middleware).
+- Build (`npm run build`): passes. Markers present in the built worker (`.cloudflare/output/v1/workers/default/bundle/virtual_astro_middleware.mjs`, `assets/sw.js` v6). `dist/` is empty in this checkout; the adapter builds to `.cloudflare/output`, and `npm run deploy` is the release path.
+- Full live suite: **51/51** — smoke 25/25, a11y 12/12, directory 12/12, intake 2/2. `npm audit`: 0 (dev and prod).
+- Headers/redirects/sitemap: HSTS, CSP report-only, XFO/RP/PP on `/` and `/directory/`; `/jobs/`→`/jobs-training/`, `/lifeline/`→`/id-and-phone/`, `/search/`→`/directory` all 301. Sitemap: 71 URLs in `sitemap-0.xml`; `/jobs/matches/`, `/jobs/resources/`, `/jobs/signup/` are live 200 subpages (not retired roots).
+- `/api/stats`: 229 resources, 14 service types, source `database`. D1 remote: 229 resources, 0 help requests, 0 resource submissions (review queue empty). 8 `cand-expand-*` rows still unverified; 14 rows have no phone (5 non-mobile per the prior audit, 4 with websites) — no data invented or changed.
+- CRM/job feed: `/jobs-training/` SSR-fetches the Workforce Hub: **110 live roles**, 18 cards + “See all live jobs”, apply action on every card (110/110 apply URLs). `CRM_OPPORTUNITIES_URL` unset (optional CRM feed unused). `/workforce/`, `/find-work/`, `/operations/` CTAs present; `/operations/` remains the device-local check-in/distribution MVP with CSV export.
+- Mobile Lighthouse (this run, simulate throttling): home **0.97, LCP 2.49s, TBT 0, CLS 0.0005**; `/directory/` **0.91, LCP 2.71s, TBT 172ms, CLS 0.0009**. The directory TBT improved vs 570ms; home LCP is still ~2.5s in cold runs. The hero image (`lifepointe-warehouse-shelves-1600.webp`, 57KB) is requested in ~85ms, so LCP is not image-byte bound — treat the home LCP number as run-to-run variance and keep pagination/incremental render as the directory fix.
+
+**Git/blocker:** `git push origin main` is blocked by the cron approval gate (no user present); not retried by another route. Local `main` is 9 commits ahead after this docs record. Push/Dependabot check waits for a human go-ahead (or `approvals.cron_mode: approve`).
+
+**Recommendations:** (1) directory pagination/incremental render (the real TBT/LCP fix); (2) verify the 8 `cand-expand-*` rows and 5 non-mobile no-phone rows via CLI/211, then the review queue; (3) optionally configure `CRM_OPPORTUNITIES_URL` + Access tokens; (4) set `TURNSTILE_SECRET` or keep/document the review-gated fallback; (5) re-check GitHub Dependabot after the push.
+
 ## 2026-12-25 — Test coverage: live jobs feed regression + a11y for jobs/operations/workforce/find-work (51/51; no deploy needed)
 
 **What changed (tests/docs only; no runtime artifact change):**
