@@ -473,6 +473,7 @@ control was unreachable until a session existed.
 | 1   | New `tests/operations.spec.mjs` + `npm run test:operations`: create session, check in two people, give 2 items, export JSON, wipe via lock → clear-all, import, restore; asserts the backup carries no PIN material and the attendance CSV is header + 2 rows | `tests/operations.spec.mjs`, `package.json` |
 | 2   | Export/import moved out of the session-scoped Report actions into a persistent **Backup / restore** card, so a restore works from a clean device with no session open; test updated to restore with no placeholder session | `src/pages/operations.astro`, `tests/operations.spec.mjs` |
 | 3   | Runbook records verified behavior: import replaces (does not merge), strips the PIN, requires a new PIN, and the backup never contains PIN material; clear-all lives on the lock screen | `docs/distribution-runbook.md` |
+| 4   | Add a `device-local` CI job running `npm run test:operations`, so the round trip is a merge gate | `.github/workflows/ci.yml` |
 
 Deployed: Worker version `d780ab28-9d05-4d36-9c03-bfb1682368b7` (`npm run deploy`: build +
 `cf deploy`). Verified live against `https://baseimpact.org`: smoke 27/27, a11y 14/14,
@@ -484,4 +485,5 @@ pagination is still the only expected fix).
 
 No known gap remains in the restore path. `git push origin main` is blocked by the cron
 approval gate; the merge is fast-forwarded locally and waits for a human push (or
-`approvals.cron_mode: approve`).
+`approvals.cron_mode: approve`). The new `device-local` CI job is committed but has not
+run in GitHub Actions yet, for the same reason.
