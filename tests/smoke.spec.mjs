@@ -241,6 +241,34 @@ test('sitemap URLs all resolve', async ({ request }) => {
   expect(bad, `non-200 or redirecting sitemap URLs: ${bad.join(', ')}`).toEqual([]);
 });
 
+test('sitemap excludes retired roots', async ({ request }) => {
+  test.skip(!PROD, 'Sitemap is generated in the build artifact, not the dev server');
+  test.setTimeout(30_000);
+
+  const indexRes = await request.get('/sitemap-index.xml');
+  expect(indexRes.status(), '/sitemap-index.xml should return 200').toBe(200);
+  const children = [...(await indexRes.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(
+    (m) => m[1]
+  );
+  expect(children.length).toBeGreaterThan(0);
+
+  const paths = new Set();
+  for (const child of children) {
+    const res = await request.get(child);
+    expect(res.status(), `${child} should return 200`).toBe(200);
+    const xml = await res.text();
+    if (xml.includes('<sitemapindex')) continue;
+    for (const m of xml.matchAll(/<loc>([^<]+)<\/loc>/g)) paths.add(new URL(m[1]).pathname);
+  }
+
+  // Legacy job/lifeline/search roots redirect; their sub-pages stay public.
+  // Assert the retired roots themselves are absent, so a future 200 at /jobs/
+  // cannot sneak back into the sitemap.
+  const retired = new Set(['/jobs/', '/jobs', '/lifeline/', '/lifeline', '/search/', '/search']);
+  const leaked = [...paths].filter((p) => retired.has(p));
+  expect(leaked, `retired roots still in sitemap: ${leaked.join(', ')}`).toEqual([]);
+});
+
 test('legacy job pages render, load their stylesheet, and have no broken links', async ({ page, request }) => {
   // These pre-migration pages are standalone HTML referencing a shared stylesheet.
   // The stylesheet used to 404 (unstyled pages); it now lives at
