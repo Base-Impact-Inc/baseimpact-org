@@ -276,6 +276,18 @@ export const WISHLIST_ITEMS: WishlistItem[] = [
     unitCost: 49.38,
     ctaKind: 'amazon',
   },
+  {
+    id: 20,
+    category: 'Safety & Communication',
+    item: 'NOAA Weather Radio AM/FM (AA battery) — PRUNUS J161',
+    asin: 'B0CMQKGVF2',
+    amazonUrl: 'https://www.amazon.com/dp/B0CMQKGVF2',
+    why: 'A cheap AM/FM/NOAA weather radio keeps neighbors informed of alerts and weather when cell/internet service is down; AA batteries are easy to stock and replace.',
+    qty: 1,
+    tier: 'high',
+    unitCost: 23.99,
+    ctaKind: 'amazon',
+  },
 ];
 
 // Keep the public list focused and honest: a small shovel reserve, no duplicate
