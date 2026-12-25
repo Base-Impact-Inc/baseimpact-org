@@ -15,6 +15,34 @@ Repo: `/home/ubuntu/baseimpact-org` · Production domain: `https://baseimpact.or
 - Page-specific OG images for apply/register/directory/get-help/donate.
 - Data caveat: 8 candidate imports remain Unverified; 5 non-mobile have no phone (4 with websites). No invented data; verify via CLI/211.
 
+## 2026-12-25 — Cloudflare Web Analytics origin fixed in CSP (committed on hermes/csp-analytics-origin; deploy version 9445edca-2b08-4499-ada4-4787d907a7f1; push to main pending approval)
+
+- **Root cause found:** `src/middleware.ts` and `public/_headers` each defined the CSP. The
+  middleware was fixed to allow `https://cloudflareinsights.com` (the beacon's real endpoint,
+  `/cdn-cgi/rum`), but `public/_headers` — which serves prerendered pages `/` and `/get-help/` —
+  kept the old value. So SSR routes (`/directory/`, `/api/stats`) were fixed while static routes
+  stayed broken: console CORS error + dropped page views.
+- Fix: added `https://cloudflareinsights.com` to `script-src` and `connect-src` in both files.
+- Smoke test extended to assert the CSP on **both** `/` (static/`_headers`) and `/directory/`
+  (SSR/middleware) so the two definitions can't drift apart. Regression: 23/23 smoke.
+- Also removed four dead package.json scripts (`feed:generate`, `feed:check`,
+  `test:resources`, `sync:resources`) that point at files existing only on the unmerged
+  `feat/nonprofit-resource-hub` / `sync/live-2026-12-07` branches and failed with
+  "Could not find". Implementations remain on those branches.
+- Live verification: `/`, `/get-help/`, `/privacy/`, `/directory/`, `/jobs-training/` all serve
+  the new CSP. Lighthouse home: perf 100, a11y 100, SEO 100, LCP 1.7s, TBT 60ms, CLS 0;
+  console errors 0 (was 1), best practices 73 -> 77. `/directory/` mobile: perf 87,
+  LCP 1.7s, TBT 480ms, CLS 0 (10 long tasks — initial 229-card render; see recommendation).
+- Full suite live: smoke 23, a11y 8, directory 12, intake 2 — all pass.
+- `npm audit`: 0 vulnerabilities.
+
+### Past-session tasks checked for reapplication
+
+- CSP/_headers drift: not a past-session patch, but the same class of bug as the earlier
+  header work — the lesson is to keep one source of truth or test both paths (done above).
+- The four dead scripts should not be "fixed" by restoring files from `feat/nonprofit-resource-hub`
+  until that branch is merged; doing so would drag in unmerged resource-hub work.
+
 ## 2026-12-16 — Directory badge fix (committed+pushed; deploy blocked)
 
 - Fixed "Verified Unverified" display: cards with no `lastVerified` rendered the literal text
