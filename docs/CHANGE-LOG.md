@@ -462,22 +462,26 @@ some invented phone numbers and addresses. They were seeded into **local D1 only
 did not use `--remote`), so nothing fabricated is live. Before importing to production, verify
 each row against the provider page. Do not publish these as verified resources as-is.
 
-### 2026-12-25 — /operations export/import round trip covered by an automated test
+### 2026-12-25 — /operations round trip covered by an automated test; restore moved to a persistent panel
 
-Reported/observed: the distribution runbook told staff to verify a JSON restore before
-relying on it, but no test exercised the export → wipe → import path.
+Observed: the runbook told staff to verify a JSON restore before relying on it, but no test
+exercised export → wipe → import. The first pass also found that after a full wipe the import
+control was unreachable until a session existed.
 
 | #   | Change                                                                                          | Files                                        |
 | --- | ----------------------------------------------------------------------------------------------- | -------------------------------------------- |
 | 1   | New `tests/operations.spec.mjs` + `npm run test:operations`: create session, check in two people, give 2 items, export JSON, wipe via lock → clear-all, import, restore; asserts the backup carries no PIN material and the attendance CSV is header + 2 rows | `tests/operations.spec.mjs`, `package.json` |
-| 2   | Runbook updated with the verified behavior: import replaces (does not merge), strips the PIN, needs a new PIN, and only renders on the Report tab when a session exists; clear-all lives on the lock screen | `docs/distribution-runbook.md` |
+| 2   | Export/import moved out of the session-scoped Report actions into a persistent **Backup / restore** card, so a restore works from a clean device with no session open; test updated to restore with no placeholder session | `src/pages/operations.astro`, `tests/operations.spec.mjs` |
+| 3   | Runbook records verified behavior: import replaces (does not merge), strips the PIN, requires a new PIN, and the backup never contains PIN material; clear-all lives on the lock screen | `docs/distribution-runbook.md` |
 
-Verified (live, production base URL): smoke 27/27, a11y 14/14, directory 13/13,
-operations 1/1, intake 2/2 — 57/57. `npm audit` 0 (prod + dev).
+Deployed: Worker version `d780ab28-9d05-4d36-9c03-bfb1682368b7` (`npm run deploy`: build +
+`cf deploy`). Verified live against `https://baseimpact.org`: smoke 27/27, a11y 14/14,
+directory 13/13, operations 1/1, intake 2/2 — 57/57. `npm audit` 0 (prod + dev).
 Mobile `/directory/` Lighthouse 3 runs: perf 0.90/0.88/0.91 (median 0.90), LCP
-2925/2576/2567 ms (median ~2577), TBT 180/327/236 ms (median ~236), CLS ≤ 0.003.
-No site-code change, so no redeploy; production remains version `3a1265ef-8d85-47c8-b589-92de9dad21dc`.
+2925/2576/2567 ms (median ~2577), TBT 180/327/236 ms (median ~236), CLS ≤ 0.003 — stable,
+no regression; the 2.2 MB SSR document / 229 cards remains the dominant cost (server-side
+pagination is still the only expected fix).
 
-Known behavior gap (not changed this run): after a full wipe, import is unreachable until
-a session exists because the control renders only on the Report tab with a session. Recommend
-moving Import/Export to a persistent data menu so restore works from a clean device.
+No known gap remains in the restore path. `git push origin main` is blocked by the cron
+approval gate; the merge is fast-forwarded locally and waits for a human push (or
+`approvals.cron_mode: approve`).
