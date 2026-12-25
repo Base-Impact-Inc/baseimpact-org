@@ -18,6 +18,7 @@ Repo: `/home/ubuntu/baseimpact-org` · Production domain: `https://baseimpact.or
 - Full suite **54/54** — smoke 26/26 (including the new no-redirect sitemap assertion), a11y **13/13**, directory **13/13**, intake 2/2 (test rows/rate-limit counters cleaned up).
 - `npm audit` 0 (prod and dev).
 - Pre-deploy build check on `astro preview`: same 70-URL sitemap, 0 bad, so the strengthened assertion was validated before deploy.
+- Mobile `/directory/` Lighthouse, 3 consecutive runs: performance **0.91 / 0.90 / 0.92**, accessibility **1.00** all three, SEO **1.00** all three, best practices 0.75 all three (informational insights only). `label-content-name-mismatch` score 1 (passing) in the first run. TBT 119 / 213 / 156 ms, LCP 2931 / 2671 / 2668 ms, CLS 0.0009 / 0 / 0. **Honest caveat:** this is a different metric shape from the prior 419–653 ms TBT band — TBT is lower but LCP is higher (~2.7–2.9 s vs ~1.73 s), so these runs do not isolate a clean performance win and are within run-to-run/environment variance. The page's heavy SSR document is still the dominant cost; the a11y/draft change is not a performance change.
 
 **Git/blocker:** committed `d6b2d03` on `hermes/sitemap-canonical-dup`, ff-merged to local `main` (now **18 commits ahead** of `origin/main`). `git push origin main` is blocked by the cron approval gate (no user present; not retried by another route) — the GitHub push/Dependabot check waits for a human go-ahead (or `approvals.cron_mode: approve`). Live Worker is deployed and serving the fix.
 
