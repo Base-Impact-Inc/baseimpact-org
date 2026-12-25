@@ -22,6 +22,7 @@
     "test:directory": "playwright test tests/directory.spec.mjs",
     "test:smoke": "playwright test tests/smoke.spec.mjs",
     "test:a11y": "playwright test tests/a11y.spec.mjs",
+    "test:intake": "playwright test tests/intake.spec.mjs",
     "deploy": "npm run build && npx cf deploy",
     "test:directory:d1": "bash scripts/test-d1.sh",
     "sync:resources": "node scripts/sync-resources.mjs --source baseimpact --out build/resource-sync.json --report build/resource-sync-report.json"

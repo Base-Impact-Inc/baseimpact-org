@@ -172,14 +172,9 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     const db = cf.baseimpact_verify;
     if (!db) return fail(request, 'Server error. Please try again later.', 500);
 
-    if (!cf.TURNSTILE_SECRET) {
-      return fail(
-        request,
-        'Spam protection is not configured yet. Please call 211 or use /contact instead.',
-        503
-      );
-    }
-
+    // Turnstile is optional in fallback mode. Without a secret we accept the
+    // submission for manual review instead of failing closed. Set TURNSTILE_SECRET
+    // to enforce bot checking; the review queue still covers unverified rows.
     const clientIp = clientAddress || request.headers.get('cf-connecting-ip') || 'unknown';
 
     if (cf.TURNSTILE_SECRET && !(await checkTurnstile(token, cf.TURNSTILE_SECRET, clientIp))) {
