@@ -4,6 +4,25 @@ Repo: `/home/ubuntu/baseimpact-org` · Production domain: `https://baseimpact.or
 
 > **Deployment status (2026-12-25):** Live via `cf deploy` with Astro 7.5.3 / @astrojs/cloudflare 15. Latest live version `3a1265ef-8d85-47c8-b589-92de9dad21dc` (legacy job page stylesheet + broken-link fix). Previous: `417dfd01-0689-4b93-8f62-2e4c5b6ad9e8` (duplicate CoC post drafted + sitemap no-redirect test). `fa4e3f90-470e-4cb9-87d9-38f92c7daef1` (filter toggle accessible-name fix), `936eed47-68c2-494e-b086-0124ae280c30` (directory no-reappend render), `e27f7ffb-b174-48ad-a10c-14b0c2371373` (jobs transit/SNAP cards), `fa9cb298-cd2f-4fe1-9a6a-77966e47315b` (directory CPU cache + service-worker header fix), `021e692c-f220-475f-8049-a0039ce139ec` (directory cache), `9445edca-2b08-4499-ada4-4787d907a7f1` (CSP analytics origin), `e7a5fe8a-5673-4242-92fe-c480b1abefee` (OG images), upgrade deploy `908198de-aa7b-4e7c-8dea-2aad2c0ae258`. To redeploy: `npm run deploy`. The 2026-12-25 eighth run (legacy job page stylesheet + broken-link fix) is **deployed** as `3a1265ef-8d85-47c8-b589-92de9dad21dc`; the 2026-12-25 seventh run (operations runbook + regression test) is docs/tests only and was not deployed.
 
+## 2026-12-25 (fourteenth) — reproducible mobile Lighthouse runner (tooling; no deploy)
+
+**What changed:**
+- `scripts/lighthouse-runner.mjs` (new) + `npm run perf:lighthouse`. Chrome 139+ no longer opens a debugging port with `--remote-debugging-port=0`, so Lighthouse's built-in launcher dies on Chrome for Testing 159/160 with "waiting for dynamic debugging port". The runner starts Chrome for Testing 159 (Playwright's Chromium) on a fixed localhost port (9333) and passes `--port` to Lighthouse, then runs 3 runs (median) against the production homepage and `/directory/` with budgets: performance ≥ 0.85, LCP ≤ 3.5 s, TBT ≤ 900 ms, CLS ≤ 0.05. It exits non-zero on budget failure. `package.json` gained `perf:lighthouse`.
+- No site, data, or dependency change.
+
+**Verification:**
+- `npm run build` passes.
+- Full suite **63/63** — smoke 28/28, a11y 14/14, directory 13/13, intake 2/2, links 1/1, operations 1/1, d1 4/4.
+- Mobile Lighthouse (runner, 3-run median): homepage **0.99, LCP 1600 ms, TBT 100 ms, CLS 0**; `/directory/` **0.89, LCP 1700 ms, TBT 430 ms, CLS 0.003**. Both within budget. This replaces the previous "Lighthouse cannot start" blocker; the directory number stays in the known 0.88–0.92 / 350–650 ms TBT band and is not claimed as an improvement.
+- `/api/stats`: 229 resources, 14 service types, 24/7, `database`. D1: 229 resources, 0 pending help, 0 pending provider submissions, 0 test rows, 1 real open report (#1 `res-1`, left for human review). `/jobs/`→`/jobs-training/`, `/lifeline/`→`/id-and-phone/`, `/search/`→`/directory` 301s and headers (HSTS, CSP report-only, XFO/RP/PP) unchanged; sitemap 70 URLs, all 200.
+- Commit `d544dca` on `hermes/lighthouse-runner`, fast-forward merged to local `main` (39 commits ahead of `origin/main` at that point; 40 after this docs commit).
+
+**Git/blocker:** `git push origin main` is still blocked by the cron approval gate; not retried by another route. A human push is needed to propagate and re-run Actions/Dependabot. No deploy was made — the Worker is unchanged since `3a1265ef` and live serves the prior fixes.
+
+**Recommendations:** (1) human-push the 39 commits; (2) server-side directory pagination/incremental render — still the only expected fix for the directory TBT/LCP band; (3) keep `perf:lighthouse` in the recurring check (it now runs unattended) and consider a 3-run median CI canary; (4) verify the 8 `cand-expand-033`–`040` rows and 14 no-phone rows (13 with websites) via CLI/211 and the review queue — no data invented; (5) resolve/document-close report #1; (6) set `TURNSTILE_SECRET` or keep/document the review-gated fallback; (7) configure `CRM_OPPORTUNITIES_URL` + Access tokens only if the CRM feed is wanted instead of the Workforce Hub.
+
+**Previous tasks:** still helpful — push/Dependabot confirmation, CI D1 red (fixed locally, unpropagated), directory SSR pagination, the data verifications, report #1, Turnstile/CRM options, Lighthouse runner repair (now done — this entry replaces that recommendation). Retired — persistent Import/Export menu and ad-hoc mobile smoke helper.
+
 ## 2026-12-25 (thirteenth) — D1 local worker runner fixed (CI D1 job was red)
 
 **What changed:**
