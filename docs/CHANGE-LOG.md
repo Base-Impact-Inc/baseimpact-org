@@ -2,7 +2,28 @@
 
 Repo: `/home/ubuntu/baseimpact-org` · Production domain: `https://baseimpact.org` (only domain)
 
-> **Deployment status (2026-12-25):** Live via `cf deploy` with Astro 7.5.3 / @astrojs/cloudflare 15. Latest live version `fa4e3f90-470e-4cb9-87d9-38f92c7daef1` (filter toggle accessible-name fix). Previous: `936eed47-68c2-494e-b086-0124ae280c30` (directory no-reappend render), `e27f7ffb-b174-48ad-a10c-14b0c2371373` (jobs transit/SNAP cards), `fa9cb298-cd2f-4fe1-9a6a-77966e47315b` (directory CPU cache + service-worker header fix), `021e692c-f220-475f-8049-a0039ce139ec` (directory cache), `9445edca-2b08-4499-ada4-4787d907a7f1` (CSP analytics origin), `e7a5fe8a-5673-4242-92fe-c480b1abefee` (OG images), upgrade deploy `908198de-aa7b-4e7c-8dea-2aad2c0ae258`. To redeploy: `npm run deploy`.
+> **Deployment status (2026-12-25):** Live via `cf deploy` with Astro 7.5.3 / @astrojs/cloudflare 15. Latest live version `417dfd01-0689-4b93-8f62-2e4c5b6ad9e8` (duplicate CoC post drafted + sitemap no-redirect test). Previous: `fa4e3f90-470e-4cb9-87d9-38f92c7daef1` (filter toggle accessible-name fix), `936eed47-68c2-494e-b086-0124ae280c30` (directory no-reappend render), `e27f7ffb-b174-48ad-a10c-14b0c2371373` (jobs transit/SNAP cards), `fa9cb298-cd2f-4fe1-9a6a-77966e47315b` (directory CPU cache + service-worker header fix), `021e692c-f220-475f-8049-a0039ce139ec` (directory cache), `9445edca-2b08-4499-ada4-4787d907a7f1` (CSP analytics origin), `e7a5fe8a-5673-4242-92fe-c480b1abefee` (OG images), upgrade deploy `908198de-aa7b-4e7c-8dea-2aad2c0ae258`. To redeploy: `npm run deploy`.
+
+## 2026-12-25 (sixth) — Duplicate blog post drafted; sitemap rejects redirects (live 417dfd01; 54/54)
+
+**What changed:**
+- `src/content/posts/coc-general-meeting-2026-11-04.md`: `draft: false` → `draft: true`. This post was fully merged into `/blog/brevard-homeless-coc-coalition` on 2026-11-18 (its own header note says "Kept as a draft for history"), but the frontmatter still published it. Result: a duplicate URL that 301s to the canonical post, listed in the sitemap alongside it, and potentially competing in search. The canonical post already contains everything the duplicate did (CoC membership, what the CoC does, the Nov 4 2026 meeting, the 2027 calendar Feb 3 / May 5 / Aug 4 / Nov 3, sources). The 301 in `public/_redirects` is unchanged, so inbound links keep their equity.
+- `tests/smoke.spec.mjs` (`sitemap URLs all resolve`): changed the per-URL request from `maxRedirects: 1` to `maxRedirects: 0` and the assertion from "not 200" to "exactly 200, no redirect". The old test followed the 301 and saw 200, which is why the duplicate shipped. This now fails if any sitemap URL redirects or non-200s.
+
+**Deployed:** `npm run build && npx cf deploy` → version `417dfd01-0689-4b93-8f62-2e4c5b6ad9e8`.
+
+**Verification (live):**
+- `/sitemap-0.xml`: 70 URLs, **0** non-200/redirecting (checked with `redirect: 'manual'`). Old slug absent; canonical present.
+- `/blog/coc-general-meeting-2026-11-04/` → 301 → `/blog/brevard-homeless-coc-coalition/` (200). Inbound links preserved; duplicate removed from sitemap/search.
+- Full suite **54/54** — smoke 26/26 (including the new no-redirect sitemap assertion), a11y **13/13**, directory **13/13**, intake 2/2 (test rows/rate-limit counters cleaned up).
+- `npm audit` 0 (prod and dev).
+- Pre-deploy build check on `astro preview`: same 70-URL sitemap, 0 bad, so the strengthened assertion was validated before deploy.
+
+**Git/blocker:** committed `d6b2d03` on `hermes/sitemap-canonical-dup`, ff-merged to local `main` (now **18 commits ahead** of `origin/main`). `git push origin main` is blocked by the cron approval gate (no user present; not retried by another route) — the GitHub push/Dependabot check waits for a human go-ahead (or `approvals.cron_mode: approve`). Live Worker is deployed and serving the fix.
+
+**Recommendations:** (1) server-side directory pagination/incremental render — still the only expected fix for the ~420–650ms mobile TBT band; (2) verify the 8 `cand-expand-021`–`040` rows (`last_verified` is null) and the 5 non-mobile no-phone rows (`res-8`, `res-20`, `res-24`, `res-27`, `res-70`; 4 have websites) via CLI/211 and the review queue — no data invented or changed; (3) the one open `resource_reports` row (`id 1`, `res-1` = United Brevard County Food Pantry, issue_type `other`, no details/email) is a real report, not a test row — it needs a human review, not deletion; (4) optionally configure `CRM_OPPORTUNITIES_URL` + Access tokens; (5) set `TURNSTILE_SECRET` or keep/document the review-gated fallback; (6) re-check GitHub Dependabot after the push; (7) run the directory mobile Lighthouse audit 3× and take the median given TBT variance.
+
+**Previous tasks:** still helpful/open — directory SSR pagination (confirmed as the real TBT fix), push/Dependabot confirmation, the 8 + 5 data-verification rows, Turnstile/CRM options, stable performance measurement. Already live/covered — this duplicate-post/draft fix and the sitemap no-redirect regression, plus the prior accessible-name fix, no-reappend render, transit/SNAP cards, CSP analytics origin, cache/SW fixes, geocode mock/intake rate-limit stability. Retired: nothing; the resource-hub branch should still wait until it merges.
 
 ## 2026-12-25 (fifth) — Filter toggle accessible name (WCAG 2.5.3) (live fa4e3f90; 54/54)
 
