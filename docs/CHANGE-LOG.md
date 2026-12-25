@@ -2,7 +2,7 @@
 
 Repo: `/home/ubuntu/baseimpact-org` · Production domain: `https://baseimpact.org` (only domain)
 
-> **Deployment status (2026-12-25):** Live via `cf deploy` with Astro 7.5.3 / @astrojs/cloudflare 15. Latest live version `d780ab28-9d05-4d36-9c03-bfb1682368b7` (operations round trip + persistent restore panel; it includes the eighth run's `3a1265ef-8d85-47c8-b589-92de9dad21dc` and every prior source fix). Previous: `417dfd01-0689-4b93-8f62-2e4c5b6ad9e8` (duplicate CoC post drafted + sitemap no-redirect test). `fa4e3f90-470e-4cb9-87d9-38f92c7daef1` (filter toggle accessible-name fix), `936eed47-68c2-494e-b086-0124ae280c30` (directory no-reappend render), `e27f7ffb-b174-48ad-a10c-14b0c2371373` (jobs transit/SNAP cards), `fa9cb298-cd2f-4fe1-9a6a-77966e47315b` (directory CPU cache + service-worker header fix), `021e692c-f220-475f-8049-a0039ce139ec` (directory cache), `9445edca-2b08-4499-ada4-4787d907a7f1` (CSP analytics origin), `e7a5fe8a-5673-4242-92fe-c480b1abefee` (OG images), upgrade deploy `908198de-aa7b-4e7c-8dea-2aad2c0ae258`. To redeploy: `npm run deploy`. Commits after d780ab28 (ninth–fourteenth runs) are docs/tests/tooling only, with no site source change, so the Worker is unchanged since d780ab28; the eighth run's `3a1265ef` is included in d780ab28.
+> **Deployment status (2026-12-25):** Live via `cf deploy` with Astro 7.5.3 / @astrojs/cloudflare 15. Latest live version `cbe94014-dc8f-4d98-bc94-bc52014d56f1` (jobs page double-encode fix + regression test; source commit `4d05f38`). Before that: `d780ab28-9d05-4d36-9c03-bfb1682368b7` (operations round trip + persistent restore panel; it includes the eighth run's `3a1265ef-8d85-47c8-b589-92de9dad21dc` and every prior source fix). Previous: `417dfd01-0689-4b93-8f62-2e4c5b6ad9e8` (duplicate CoC post drafted + sitemap no-redirect test). `fa4e3f90-470e-4cb9-87d9-38f92c7daef1` (filter toggle accessible-name fix), `936eed47-68c2-494e-b086-0124ae280c30` (directory no-reappend render), `e27f7ffb-b174-48ad-a10c-14b0c2371373` (jobs transit/SNAP cards), `fa9cb298-cd2f-4fe1-9a6a-77966e47315b` (directory CPU cache + service-worker header fix), `021e692c-f220-475f-8049-a0039ce139ec` (directory cache), `9445edca-2b08-4499-ada4-4787d907a7f1` (CSP analytics origin), `e7a5fe8a-5673-4242-92fe-c480b1abefee` (OG images), upgrade deploy `908198de-aa7b-4e7c-8dea-2aad2c0ae258`. To redeploy: `npm run deploy`. The eighth run's `3a1265ef` is included in d780ab28; `4d05f38` (fifteenth run) is the first source change deployed after d780ab28.
 
 ## 2026-12-25 (fifteenth) — full verification, docs header corrected (no deploy)
 
@@ -666,3 +666,29 @@ report #1, push/Dependabot confirmation, Turnstile/CRM options, stable performan
 measurement (now with cold/warm numbers). Retired — "move Import/Export to a persistent
 menu" (done, covered by `tests/operations.spec.mjs`); the ad-hoc
 `smoke-directory-mobile.mjs` link helper is now redundant with `test:links`.
+
+## 2026-12-25 (sixteenth) — jobs page double-encode fix, deployed (cbe94014)
+
+**What changed:**
+- `src/pages/jobs-training.astro`: `esc()` was doing real HTML escaping on top of Astro's own interpolation/attribute escaping, producing `&amp;amp;` in skill tags and, worse, `&amp;amp;company=...` inside apply URLs — which corrupted the query string on Workforce Hub apply links (SuccessFactors cards). `esc` is now a documented pass-through (Astro escapes) and the comment records the failure mode so it is not re-introduced.
+- `tests/smoke.spec.mjs`: new regression test asserting no `&amp;amp;`/`&amp;lt;`/`&quot;amp;` on `/jobs-training/`, and that every apply URL with a query string carries exactly one escape (at least one such URL must exist).
+- `docs/CHANGE-LOG.md`: corrected the deployment header and recorded this run.
+
+**Verification:**
+- `npm run build` passes.
+- Regression test **fails on the pre-fix build** (old Worker bundle: `&amp;amp;` present, 71 occurrences) and **passes on the fixed build** — confirmed both directions before deploying.
+- Deployed `cbe94014-dc8f-4d98-bc94-bc52014d56f1` via `npm run deploy` (build + `cf deploy`).
+- Production `/jobs-training/` (cache-busted): 0 double-encoded ampersands, 0 double-encoded angle brackets, `Clerical & Data Entry` renders correctly, and 10 apply URLs with query strings are single-escaped (e.g. `career8.successfactors.com/...&amp;company=brevardcou&amp;career_job_req_id=...`).
+- Full suite against production **60/60** — smoke 29/29 (includes the new test), a11y 14/14, directory 13/13, intake 2/2, links 1/1, operations 1/1.
+- `npm run test:directory:d1` **4/4** green after the deploy.
+- `/api/stats`: 229 resources, 14 service types, 24/7, `database`; D1 229.
+- Headers/redirects/sitemap unchanged (HSTS, CSP report-only, XFO/DENY, RP/PP; the three 301s; sitemap 70 URLs all 200, retired roots absent).
+- `/jobs-training/` still lists 110 open roles from the Workforce Hub (fetched 20:05 UTC) with apply destinations; `CRM_OPPORTUNITIES_URL` unset so the optional CRM feed is unused.
+- Turnstile: production still has no `TURNSTILE_SECRET`, so the review-gated fallback is the live behavior (intake 2/2 against production).
+- `npm audit` 0 (prod + dev) — unchanged, not re-run this cycle.
+
+**Git/blocker:** committed on `hermes/16th-jobs-escape`, fast-forward merged to local `main` as `4d05f38`. `git push origin main` is blocked by the cron approval gate (no user present; not retried by another route), so the commit is local-and-deployed but not on `origin/main`; a human push is needed to propagate and re-run Actions/Dependabot. No data was altered in production D1; the intake suite's own rows are its normal test traffic.
+
+**Recommendations:** (1) human-push `main` (now 42 commits ahead of `origin/main`) and re-run Actions/Dependabot. (2) The double-encode defect was user-visible on live cards; grep the codebase for other manual escaping helpers before Astro expressions (`grep -rn "replace(/\[&<>\]"` across `src/`) to confirm this is the only instance. (3) Server-side directory pagination/incremental render remains the only expected fix for the directory TBT/LCP band. (4) Verify the 8 candidates and 14 no-phone rows via CLI/211 and the review queue — no data invented. (5) Resolve or document-close report #1. (6) Set `TURNSTILE_SECRET` or keep/document the review-gated fallback. (7) Optionally configure `CRM_OPPORTUNITIES_URL` + Access tokens only if the CRM feed is wanted instead of the Workforce Hub.
+
+**Previous tasks:** still helpful — human push/Dependabot confirmation, the 8 + 14 data verifications, report #1, Turnstile/CRM options, directory SSR pagination. Retired — the jobs double-encode defect (fixed and covered by a regression test); the stale "live is d780ab28" header claim (superseded by `cbe94014`).
