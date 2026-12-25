@@ -2,7 +2,24 @@
 
 Repo: `/home/ubuntu/baseimpact-org` · Production domain: `https://baseimpact.org` (only domain)
 
-> **Deployment status (2026-12-25):** Live via `cf deploy` with Astro 7.5.3 / @astrojs/cloudflare 15. Latest live version `fa9cb298-cd2f-4fe1-9a6a-77966e47315b` (directory CPU cache + service-worker header fix). Earlier: `021e692c-f220-475f-8049-a0039ce139ec` (directory cache), `9445edca-2b08-4499-ada4-4787d907a7f1` (CSP analytics origin), `e7a5fe8a-5673-4242-92fe-c480b1abefee` (OG images), upgrade deploy `908198de-aa7b-4e7c-8dea-2aad2c0ae258`. To redeploy: `npm run deploy`.
+> **Deployment status (2026-12-25):** Live via `cf deploy` with Astro 7.5.3 / @astrojs/cloudflare 15. Latest live version `e27f7ffb-b174-48ad-a10c-14b0c2371373` (jobs transit/SNAP cards). Previous: `fa9cb298-cd2f-4fe1-9a6a-77966e47315b` (directory CPU cache + service-worker header fix), `021e692c-f220-475f-8049-a0039ce139ec` (directory cache), `9445edca-2b08-4499-ada4-4787d907a7f1` (CSP analytics origin), `e7a5fe8a-5673-4242-92fe-c480b1abefee` (OG images), upgrade deploy `908198de-aa7b-4e7c-8dea-2aad2c0ae258`. To redeploy: `npm run deploy`.
+
+## 2026-12-25 (third) — Jobs page shows transit access and SNAP eligibility (live e27f7ffb; 52/52)
+
+**What changed:**
+- `src/pages/jobs-training.astro`: the Workforce Hub feed carries `transitNote` for all 110 roles and `snapQualifying` true for 107, but the page rendered only title/org/pay/skills/apply. Live job cards now show a `Transit: …` line and a `SNAP-eligible` badge when the employer reports them; the section intro says these are shown when reported.
+- `tests/smoke.spec.mjs`: extended the live-jobs regression to assert the rendered live section contains `Transit:` and `SNAP-eligible` (guards against silently dropping new feed fields). Also marked the Worker-cache and sitemap tests as production-only: those are Worker/build artifacts that don't exist on `astro dev` (localhost), which caused two false failures when running the suite locally. The live suite still runs all 26 smoke tests.
+- `docs/CHANGE-LOG.md`: this record.
+
+**Deployed:** `npm run build && npx cf deploy` → version `e27f7ffb-b174-48ad-a10c-14b0c2371373`. Verified live with a cache-busted `/jobs-training/` request: **110 open roles**, 18 cards, 18 `Transit:` lines, 18 `SNAP-eligible` badges, "See all live jobs" present.
+
+**Verification (live):** full suite **52/52** — smoke 26/26 (new transit/SNAP assertions, Worker cache MISS→HIT, all 71 sitemap URLs 200), a11y 12/12, directory 12/12, intake 2/2 (test rows and rate-limit counters cleaned up in `finally`). D1: 229 resources, 0 help requests, 0 submissions, review queue empty. `npm audit` 0.
+
+**Git/blocker:** committed `c112f03` on `hermes/run-2026-12-25-jobs-transit`, ff-merged to local `main` (11 commits ahead of `origin/main`). `git push origin main` is blocked by the cron approval gate (no user present); not retried by another route. The live Worker is deployed and serving the change; the GitHub push/Dependabot check waits for a human go-ahead (or `approvals.cron_mode: approve`).
+
+**Recommendations:** (1) directory pagination/incremental render remains the real TBT/LCP fix; (2) verify the 8 `cand-expand-*` rows and 5 non-mobile no-phone rows via CLI/211; (3) optionally configure `CRM_OPPORTUNITIES_URL` + Access tokens; (4) set `TURNSTILE_SECRET` or keep/document the review-gated fallback; (5) re-check GitHub Dependabot after the push.
+
+**Previous tasks:** still helpful/open — directory pagination, push/Dependabot confirmation, remaining data verification, Turnstile/CRM options. Already live and covered: CSP analytics-origin fix, `/directory/` 60s cache + SW v6 bypass, geocode mock/intake rate-limit test stability, sitemap regression. Retired: nothing; the resource-hub branch should still wait until it merges.
 
 ## 2026-12-25 (second) — Re-verification of the 8 unpushed commits; live fixes confirmed, push blocked by cron gate
 
