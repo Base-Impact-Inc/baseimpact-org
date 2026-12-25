@@ -117,6 +117,38 @@ test.describe('production routes and metadata', () => {
     }
   });
 
+  test('jobs page renders live Workforce Hub roles with apply destinations', async ({ page }) => {
+    // The page SSR-fetches the Workforce Hub; if the feed is down it must show an
+    // honest "warming up" fallback, not invented listings. Retry a couple of loads
+    // to ride out a transient upstream blip, but fail if the live feed stays down.
+    const header = page.getByText(/open roles from partner and employer boards/);
+    let reported = 0;
+    for (let attempt = 0; attempt < 3 && !reported; attempt += 1) {
+      await page.goto('/jobs-training');
+      const text = await header.first().innerText().catch(() => '');
+      const match = text.match(/(\d+)\s*open roles/);
+      if (match) reported = Number(match[1]);
+      if (!reported) await page.waitForTimeout(1500);
+    }
+    expect(reported, 'jobs page should report a positive live-role count').toBeGreaterThan(0);
+
+    // Scope to the live-jobs section: .lp-card is also used by other sections.
+    const cards = page
+      .locator('section')
+      .filter({ has: page.locator('#live-jobs-heading') })
+      .locator('.lp-card');
+    await expect(cards).toHaveCount(Math.min(18, reported));
+    if (reported > 18) {
+      await expect(page.getByText(/See all live jobs/)).toBeVisible();
+    }
+    for (let i = 0; i < Math.min(18, reported); i += 1) {
+      const card = cards.nth(i);
+      const hasLink = (await card.locator('a[href]').count()) > 0;
+      const hasFallback = (await card.getByText(/Apply through the network/).count()) > 0;
+      expect(hasLink || hasFallback, `job card ${i} should offer an apply action`).toBeTruthy();
+    }
+  });
+
   test('lifeline page is a phone-program page, not a job page', async ({ page }) => {
       await page.goto('/lifeline');
       const body = (await page.locator('body').innerText()).toLowerCase();
