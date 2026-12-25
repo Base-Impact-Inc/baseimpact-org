@@ -53,6 +53,9 @@ jobs:
       - name: Run smoke and link checks
         run: npm run test:smoke
 
+      - name: Run whole-site internal link check
+        run: npm run test:links
+
       - name: Run D1-backed directory tests
         run: npm run test:directory:d1
 
