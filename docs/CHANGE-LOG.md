@@ -2,7 +2,25 @@
 
 Repo: `/home/ubuntu/baseimpact-org` · Production domain: `https://baseimpact.org` (only domain)
 
-> **Deployment status (2026-12-25):** Live via `cf deploy` with Astro 7.5.3 / @astrojs/cloudflare 15. Latest version `e7a5fe8a-5673-4242-92fe-c480b1abefee` (OG images); upgrade deploy `908198de-aa7b-4e7c-8dea-2aad2c0ae258`. The 2026-12-16 OAuth warning is obsolete; `cf deploy` uses the existing wrangler auth. To redeploy: `npm run deploy`.
+> **Deployment status (2026-12-25):** Live via `cf deploy` with Astro 7.5.3 / @astrojs/cloudflare 15. Latest live version `fa9cb298-cd2f-4fe1-9a6a-77966e47315b` (directory CPU cache + service-worker header fix). Earlier: `021e692c-f220-475f-8049-a0039ce139ec` (directory cache), `9445edca-2b08-4499-ada4-4787d907a7f1` (CSP analytics origin), `e7a5fe8a-5673-4242-92fe-c480b1abefee` (OG images), upgrade deploy `908198de-aa7b-4e7c-8dea-2aad2c0ae258`. To redeploy: `npm run deploy`.
+
+## 2026-12-25 — /directory/ CPU-limit 503s fixed with a 60s HTML cache + SW header fix (live fa9cb298; suite 46/46)
+
+**Incident:** `/directory/` returned Cloudflare 1102 "Worker exceeded CPU time limit" 503s on ~40-55% of requests, which also failed smoke. Root cause: the SSR page renders all 229 cards server-side (the client filters that same DOM), intermittently crossing the Worker CPU ceiling. `wrangler tail` confirmed "Worker exceeded CPU time limit."
+
+**Fix 1 — directory HTML cache (middleware):** `src/middleware.ts` caches the `/directory/` 200 HTML response in the Cache API for 60s (GET, path-only key because filters/ZIP are client-side, no cookies on the page). D1 remains the source on a miss/expiry; the read-at-request-time behavior holds for up to 60s. First request MISS, subsequent HIT.
+
+**Fix 2 — stale service-worker response dropping HSTS:** after visiting `/`, the SW precached `/directory/` (v5) and the next navigation could return a copy without HSTS. `public/sw.js` now bumps to v6, removes `/directory/` from the precache, and bypasses the SW for `/directory/` navigations (network → Worker cache), so security headers are always present.
+
+**Verification:** first request MISS / second HIT; 24/24 requests 200 with 24 HIT after warm (was ~11/24 200 with 13×503). Full suite: smoke 24/24 (new cache regression), a11y 8/8, directory 12/12, intake 2/2 — 46 passing.
+
+**Test fixes (same batch):**
+- `tests/directory.spec.mjs`: the site SW intercepted `/api/geocode` and bypassed Playwright route mocks, so the radius test was really geocoding 32960 (Vero Beach, outside dense coverage) → 0 results. Now blocks SW for the filtering describe, uses 32940 (Melbourne) matching the mocked origin, and asserts the mocked location was actually used.
+- `tests/intake.spec.mjs`: each run now deletes the rate-limit counters it inserts (5/hour per IP), so repeated cron runs no longer exhaust the production limit for real submissions; cleared the 10 stale test counters (5+5) before re-running. Test rows are still cleaned up in `finally`.
+
+**Tradeoff / follow-up:** `/directory/` HTML is cached 60s, so a D1/review change can take up to 60s to appear. For a permanent fix, add a Cloudflare Cache Rule for `/directory/` with purge-on-deploy (or move the directory to a plan/route with more CPU); the 60s middleware cache is the hotfix. Client-side `/directory/` TBT is still ~480ms from the 229-card initial render — pagination/incremental render remains a tested change, not a quick patch.
+
+**Other standing items:** 8 unverified imports / 5 no-phone non-mobile entries still need CLI/211 verification (no data invented); `TURNSTILE_SECRET` is unset so production uses the review-gated fallback (documented tradeoff); re-check GitHub Dependabot after the push.
 
 ## 2026-12-25 — Astro 7.5.3 / Cloudflare 15 upgrade + hardening (committed+pushed; version e7a5fe8a-5673-4242-92fe-c480b1abefee)
 
