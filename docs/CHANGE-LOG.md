@@ -2,7 +2,31 @@
 
 Repo: `/home/ubuntu/baseimpact-org` · Production domain: `https://baseimpact.org` (only domain)
 
-> **Deployment status (2026-12-25):** Live via `cf deploy` with Astro 7.5.3 / @astrojs/cloudflare 15. Latest live version `3a1265ef-8d85-47c8-b589-92de9dad21dc` (legacy job page stylesheet + broken-link fix). Previous: `417dfd01-0689-4b93-8f62-2e4c5b6ad9e8` (duplicate CoC post drafted + sitemap no-redirect test). `fa4e3f90-470e-4cb9-87d9-38f92c7daef1` (filter toggle accessible-name fix), `936eed47-68c2-494e-b086-0124ae280c30` (directory no-reappend render), `e27f7ffb-b174-48ad-a10c-14b0c2371373` (jobs transit/SNAP cards), `fa9cb298-cd2f-4fe1-9a6a-77966e47315b` (directory CPU cache + service-worker header fix), `021e692c-f220-475f-8049-a0039ce139ec` (directory cache), `9445edca-2b08-4499-ada4-4787d907a7f1` (CSP analytics origin), `e7a5fe8a-5673-4242-92fe-c480b1abefee` (OG images), upgrade deploy `908198de-aa7b-4e7c-8dea-2aad2c0ae258`. To redeploy: `npm run deploy`. The 2026-12-25 eighth run (legacy job page stylesheet + broken-link fix) is **deployed** as `3a1265ef-8d85-47c8-b589-92de9dad21dc`; the 2026-12-25 seventh run (operations runbook + regression test) is docs/tests only and was not deployed.
+> **Deployment status (2026-12-25):** Live via `cf deploy` with Astro 7.5.3 / @astrojs/cloudflare 15. Latest live version `d780ab28-9d05-4d36-9c03-bfb1682368b7` (operations round trip + persistent restore panel; it includes the eighth run's `3a1265ef-8d85-47c8-b589-92de9dad21dc` and every prior source fix). Previous: `417dfd01-0689-4b93-8f62-2e4c5b6ad9e8` (duplicate CoC post drafted + sitemap no-redirect test). `fa4e3f90-470e-4cb9-87d9-38f92c7daef1` (filter toggle accessible-name fix), `936eed47-68c2-494e-b086-0124ae280c30` (directory no-reappend render), `e27f7ffb-b174-48ad-a10c-14b0c2371373` (jobs transit/SNAP cards), `fa9cb298-cd2f-4fe1-9a6a-77966e47315b` (directory CPU cache + service-worker header fix), `021e692c-f220-475f-8049-a0039ce139ec` (directory cache), `9445edca-2b08-4499-ada4-4787d907a7f1` (CSP analytics origin), `e7a5fe8a-5673-4242-92fe-c480b1abefee` (OG images), upgrade deploy `908198de-aa7b-4e7c-8dea-2aad2c0ae258`. To redeploy: `npm run deploy`. Commits after d780ab28 (ninth–fourteenth runs) are docs/tests/tooling only, with no site source change, so the Worker is unchanged since d780ab28; the eighth run's `3a1265ef` is included in d780ab28.
+
+## 2026-12-25 (fifteenth) — full verification, docs header corrected (no deploy)
+
+**What changed:**
+- `docs/CHANGE-LOG.md`: corrected the top deployment status. Live is `d780ab28-9d05-4d36-9c03-bfb1682368b7` (operations round trip + persistent restore panel), not `3a1265ef`; that build includes the eighth run and every prior source fix. Commits after d780ab28 (ninth–fourteenth) are docs/tests/tooling only, so the Worker is unchanged.
+- `package.json`: added `test:all` (smoke → a11y → directory → intake → links → operations) so the recurring check is one command; D1 stays separate as `npm run test:directory:d1`.
+
+**Verification:**
+- `npm run build` passes.
+- Full suite **63/63** — smoke 28/28, a11y 14/14, directory 13/13, intake 2/2, links 1/1, operations 1/1, d1 4/4.
+- `BASE_URL=https://baseimpact.org npm run test:all` **59/59** (the six non-D1 suites; exit 0, all suites green), confirming the aggregator.
+- `npm run perf:lighthouse` (3-run median, budgets perf ≥ 0.85 / LCP ≤ 3.5 s / TBT ≤ 900 ms / CLS ≤ 0.05): homepage **0.99, LCP 1600 ms, TBT 90 ms, CLS 0**; `/directory/` **0.90, LCP 1700 ms, TBT 390 ms, CLS 0.001**. Both within budget; the directory stays in its known 0.88–0.92 / 350–650 ms band, not claimed as an improvement.
+- `npm audit` 0 (prod + dev).
+- Headers/redirects/sitemap unchanged and good: HSTS, CSP report-only (analytics origin allowlisted), XFO/DENY, RP/PP on `/`, `/directory/`, `/technology-access/`; `/jobs/`→`/jobs-training/`, `/lifeline/`→`/id-and-phone/`, `/search/`→`/directory` 301s; sitemap index → one child, 70 URLs, all 200, retired roots absent.
+- `/api/stats`: 229 resources, 14 service types, 24/7, `database`. D1: 229 resources, 0 pending help, 0 pending provider submissions, 0 test rows, 1 open report (#1 `res-1`, no details/email — left for human review, not altered). Read-only data hygiene: 8 never-verified candidates (`cand-expand-033`–`040`) and 14 no-phone rows (13 with websites) — unchanged, no data invented.
+- `/jobs-training/`: 110 open roles from the Workforce Hub (updated 12/25 22:22 UTC), apply destinations present. `CRM_OPPORTUNITIES_URL` unset, so the optional CRM feed is unused; the Workforce Hub is the source.
+- Turnstile: production has no `TURNSTILE_SECRET` (only `CONTACT_NOTIFY_TO`), so the review-gated fallback is the live behavior — documented and tested.
+- Live is `d780ab28`: `/jobs/matches/` carries `/assets/css/style.css` and nav to `/jobs-training/` + `/directory/`; `/directory/` toggle has no stale `aria-label`; `/operations/` exposes export/device-local controls. No deploy was needed or made — every source commit after d780ab28 is docs/tests/tooling.
+
+**Git/blocker:** committed on `hermes/fifteenth-verification`, fast-forward merged to local `main` (now 41 commits ahead of `origin/main`). `git push origin main` is still blocked by the cron approval gate (no user present; not retried by another route). A human push is needed to propagate and re-run Actions/Dependabot. No deploy was made; live is unchanged at d780ab28.
+
+**Recommendations:** (1) human-push the 41 commits; re-run Actions/Dependabot (the CI D1 and link-check jobs should go green). (2) server-side directory pagination/incremental render — still the only expected fix for the directory TBT/LCP band. (3) verify the 8 candidates and 14 no-phone rows via CLI/211 and the review queue — no data invented. (4) resolve or document-close report #1. (5) set `TURNSTILE_SECRET` or keep/document the review-gated fallback. (6) optionally configure `CRM_OPPORTUNITIES_URL` + Access tokens only if the CRM feed is wanted instead of the Workforce Hub. (7) keep `perf:lighthouse` and `test:all` in the recurring check; consider a CI Lighthouse canary.
+
+**Previous tasks:** still helpful — human push/Dependabot confirmation, CI D1 red (fixed locally, unpropagated), directory SSR pagination, the 8 + 14 data verifications, report #1, Turnstile/CRM options. Retired — persistent Import/Export menu and ad-hoc mobile smoke helper (both done/covered); the stale deployment-header claim is corrected here.
 
 ## 2026-12-25 (fourteenth) — reproducible mobile Lighthouse runner (tooling; no deploy)
 

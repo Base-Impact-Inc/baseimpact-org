@@ -24,6 +24,7 @@
     "test:links": "playwright test tests/links.spec.mjs",
     "perf:lighthouse": "node scripts/lighthouse-runner.mjs",
     "test:directory:d1": "bash scripts/test-d1.sh",
+    "test:all": "npm run test:smoke && npm run test:a11y && npm run test:directory && npm run test:intake && npm run test:links && npm run test:operations",
     "deploy": "npm run build && npx cf deploy"
   },
   "dependencies": {
