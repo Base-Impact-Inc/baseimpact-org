@@ -22,6 +22,7 @@
     "test:a11y": "playwright test tests/a11y.spec.mjs",
     "test:intake": "playwright test tests/intake.spec.mjs",
     "test:links": "playwright test tests/links.spec.mjs",
+    "perf:lighthouse": "node scripts/lighthouse-runner.mjs",
     "test:directory:d1": "bash scripts/test-d1.sh",
     "deploy": "npm run build && npx cf deploy"
   },
