@@ -4,6 +4,28 @@ Repo: `/home/ubuntu/baseimpact-org` · Production domain: `https://baseimpact.or
 
 > **Deployment status (2026-12-25):** Live via `cf deploy` with Astro 7.5.3 / @astrojs/cloudflare 15. Latest live version `3a1265ef-8d85-47c8-b589-92de9dad21dc` (legacy job page stylesheet + broken-link fix). Previous: `417dfd01-0689-4b93-8f62-2e4c5b6ad9e8` (duplicate CoC post drafted + sitemap no-redirect test). `fa4e3f90-470e-4cb9-87d9-38f92c7daef1` (filter toggle accessible-name fix), `936eed47-68c2-494e-b086-0124ae280c30` (directory no-reappend render), `e27f7ffb-b174-48ad-a10c-14b0c2371373` (jobs transit/SNAP cards), `fa9cb298-cd2f-4fe1-9a6a-77966e47315b` (directory CPU cache + service-worker header fix), `021e692c-f220-475f-8049-a0039ce139ec` (directory cache), `9445edca-2b08-4499-ada4-4787d907a7f1` (CSP analytics origin), `e7a5fe8a-5673-4242-92fe-c480b1abefee` (OG images), upgrade deploy `908198de-aa7b-4e7c-8dea-2aad2c0ae258`. To redeploy: `npm run deploy`. The 2026-12-25 eighth run (legacy job page stylesheet + broken-link fix) is **deployed** as `3a1265ef-8d85-47c8-b589-92de9dad21dc`; the 2026-12-25 seventh run (operations runbook + regression test) is docs/tests only and was not deployed.
 
+## 2026-12-25 (thirteenth) — D1 local worker runner fixed (CI D1 job was red)
+
+**What changed:**
+- Diagnosed the red GitHub Actions **D1 Directory Tests** job on `origin/main` (run `51824565047`, head `a1ca688`, 17:49Z): `npm run test:directory:d1` could not boot its worker. The Astro 7 / `@astrojs/cloudflare` 15 build emits the bundled worker at `.cloudflare/output/v1/workers/default/bundle/entry.mjs`; `wrangler` 4.171 can't read the `cf` CLI's generated `worker.config.json` (new `manifest.mainModule` shape) and the old `dist/server/wrangler.json` path no longer exists, so `wrangler dev --local` died with "entry-point ... was not found".
+- `scripts/write-local-worker-config.mjs` (new): strips comments/trailing commas from `wrangler.jsonc` and writes a normal wrangler config (`local.dev.json`, gitignored) whose `main` is the built bundle entry and whose `assets.directory` is the built assets dir, reusing the same D1/KV bindings. No site or data change.
+- `playwright.d1.config.mjs`: webServer now runs that generator then `wrangler dev --config local.dev.json --port 8787 --local`.
+- `.gitignore`: `local.dev.json`.
+
+**Verification:**
+- `npm run build` passes.
+- `npm run test:directory:d1` **4/4** (stats 5, homepage/impact/grants D1 refresh, D1-only listing) — the previously failing suite now passes.
+- Full suite **63/63** — smoke 28/28, a11y 14/14, directory 13/13, intake 2/2, links 1/1, operations 1/1, d1 4/4.
+- `/api/stats`: 229 resources, 14 service types, 24/7, `database`; D1 229 resources, group counts sum to 229, 0 pending help, 0 pending provider submissions, 0 test rows, 1 real open report (#1 `res-1`, left for human review).
+- Sitemap: one index child, 70 URLs, all 200 with no redirects. Headers/redirects on `/`, `/directory/`, `/technology-access/` and the three 301s unchanged and good. `npm audit` 0 (prod + dev).
+- Commit `502e126` on `test/d1-local-worker-config`, fast-forward merged to local `main` (local main is now 36 commits ahead of `origin/main`).
+
+**Git/blocker:** `git push origin main` is blocked by the cron approval gate (no user present; not retried by another route), so the CI D1 job is still red on `origin/main` until a human pushes. No deploy was needed or made — the Worker is unchanged since `3a1265ef` and the live site serves the prior fixes.
+
+**Recommendations:** (1) human-push the 36 local commits so Actions/Dependabot re-run and the D1 job goes green; (2) server-side directory pagination/incremental render — still the real cold-cache LCP/TBT fix; (3) repair/pin the Lighthouse runner (Chrome for Testing) and add a 3-run median canary (perf ≥ 0.80, LCP ≤ 3.5 s); (4) verify the 8 `cand-expand-033`–`040` rows and 14 no-phone rows (13 with websites) via CLI/211 and the review queue — no data invented or changed; (5) resolve or document-close report #1; (6) set `TURNSTILE_SECRET` or keep/document the review-gated fallback; (7) configure `CRM_OPPORTUNITIES_URL` + Access tokens only if the CRM feed is wanted instead of the Workforce Hub.
+
+**Previous tasks:** still helpful — push/Dependabot confirmation, the CI D1 red now fixed locally but unpropagated, directory SSR pagination, Lighthouse runner repair, the 8 + 14 data verifications, report #1, Turnstile/CRM options. Retired — "move Import/Export to a persistent menu" (done; covered by `tests/operations.spec.mjs`) and the ad-hoc `smoke-directory-mobile.mjs` helper (redundant with `test:links`).
+
 ## 2026-12-25 (ninth) — Sitemap regression test for retired roots (tests only; no deploy)
 
 **What changed:**
