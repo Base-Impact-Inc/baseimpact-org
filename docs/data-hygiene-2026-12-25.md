@@ -22,9 +22,11 @@ contact and a human decision; it is not a test row and was left untouched.
 | cand-expand-039 | Job Search/Placement \| CareerSource … – Palm Bay Site                                                              | https://careersourcebfv.com/contact/career-centers/palm-bay-career-center/                                | no          | Same as 038: possible duplicate/location under `res-brevard-100`; verify and merge if not distinct.                                                                                                         |
 | cand-expand-040 | Employment Preparation \| CareerSource … – Eastern Florida State College Talent Hub – Cocoa                         | https://careersourcebfv.com/contact/career-centers/efsc/                                                  | no          | No EFSC row found by name search. Verify the EFSC talent hub; publish if distinct, otherwise merge with the CareerSource entry.                                                                             |
 
-Notes: five `careersourcebfv.com` pages returned 403 to `curl` (bot/WAF challenge), which
-is not evidence the page is dead; open them in a browser or use the 211 CLI before deciding.
-Do not mark any row verified from a challenge/403 alone.
+Notes: with a browser User-Agent all eight candidate URLs return HTTP 200
+(72–131 KB). Plain `curl` got 403 from some `careersourcebfv.com` pages (bot/WAF
+challenge), which is not evidence the pages are dead; open them in a browser or use
+the 211 CLI before deciding. A 200 is only a reachability signal, not verification —
+do not mark any row verified from a status code alone.
 
 ## 2. Rows with no phone (14: 9 mobile-only, 5 non-mobile)
 
@@ -63,8 +65,18 @@ Of the 5 non-mobile rows, 4 have websites (`res-20`, `res-24`, `res-27`, `res-70
 4. Leave report #1 for human review; do not delete or edit it. If the reporter cannot be
    reached, document the close decision with the date and reason.
 
-## 4. Status after this run
+## 4. Reach check (read-only, 2026-12-25)
 
-- 8 candidates, 14 no-phone rows, 1 open report: unchanged (read-only).
+All 21 listed URLs were fetched once with a browser User-Agent and a 12s timeout. No data was written.
+
+- 19 return HTTP 200: all 8 candidates plus 11 of the 13 no-phone rows that have a website.
+- `res-findhelp-1` (findhelp.org) returns 403 "Attention Required!" (Cloudflare bot challenge) — expected for an aggregator; not evidence the listing is dead.
+- `res-tech-6` (worldcomputerexchange.org) returns 502 Bad Gateway, confirmed twice (including a browser UA) — likely offline or its edge is failing. Keep it listed but flag for follow-up before relying on it; do not delete it or invent a replacement.
+- No phone numbers were extractable from the static HTML of the no-phone rows (their sites are JS-rendered or use forms), so the 14 no-phone flags remain unconfirmed; contact is still required per section 3.
+- A 200 is only a reachability signal, not verification: no row was marked `last_verified` and no data was changed.
+
+## 5. Status after this run
+
+- 8 candidates, 14 no-phone rows, 1 open report: unchanged (read-only). Reach check above (19/21 HTTP 200; findhelp 403 bot challenge; worldcomputerexchange 502, likely offline).
 - 0 pending help requests, 0 pending provider submissions, 0 test rows in D1.
 - `/api/stats`: 229 resources, 14 service types, 24/7, `database`; D1 229.

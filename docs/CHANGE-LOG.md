@@ -717,3 +717,28 @@ menu" (done, covered by `tests/operations.spec.mjs`); the ad-hoc
 **Recommendations:** (1) human-push `main` (43 commits) and re-run Actions/Dependabot; (2) work the worksheet — verify the 8 candidates and 14 no-phone rows, checking duplicates first, no invented data; (3) resolve or document-close report #1; (4) server-side directory pagination/incremental render remains the only expected fix for the directory TBT/LCP band; (5) set `TURNSTILE_SECRET` or keep/document the review-gated fallback; (6) optionally configure `CRM_OPPORTUNITIES_URL` + Access tokens only if the CRM feed is wanted instead of the Workforce Hub.
 
 **Previous tasks:** still helpful — human push/Dependabot confirmation, the data-hygiene worksheet (now documented), report #1, Turnstile/CRM options, directory SSR pagination. Retired — the jobs double-encode defect (fixed and covered by a regression test); the stale deployment-header claim (superseded by `cbe94014`); the separate per-row data backlog (now consolidated in the worksheet).
+
+## 2026-12-25 (eighteenth) — read-only website reach check, worksheet updated, push still gated
+
+**What changed:**
+
+- `docs/data-hygiene-2026-12-25.md`: added section 4, a read-only reach check of all 21 listed URLs (browser UA, 12s timeout, one fetch each, no writes). Result: 19/21 HTTP 200 (all 8 candidates + 11 of the 13 no-phone rows with a website); `res-findhelp-1` 403 Cloudflare bot challenge (expected); `res-tech-6` worldcomputerexchange.org 502 Bad Gateway (confirmed twice, likely offline). No phone numbers were extractable from the static HTML of the no-phone rows (JS-rendered/forms), so the 14 no-phone flags remain unconfirmed. Replaced the stale "five careersource pages 403" note with the browser-UA result (all 200, 72–131 KB) and the rule that a status code is not verification. No row was marked verified and no D1 data was changed.
+- `docs/CHANGE-LOG.md`: this record.
+- No site, Worker, test, or D1 change; no deploy.
+
+**Verification:**
+
+- `npm run build` passes.
+- Full suite against production **60/60** — smoke 29/29, a11y 14/14, directory 13/13, intake 2/2, links 1/1, operations 1/1. `npm run test:directory:d1` **4/4**.
+- D1 remote: 229 resources, 0 `new` help requests, 0 pending provider submissions, 0 test rows, 1 open report (`res-1`), 8 never-verified, 14 no-phone. `/api/stats`: 229 / 14 / 24-7 / `database`; agrees with D1.
+- Headers/redirects/sitemap good: HSTS, CSP report-only, XFO/DENY, RP/PP on `/`, `/directory/`, `/technology-access/`; `/jobs/`→`/jobs-training/`, `/lifeline/`→`/id-and-phone/`, `/search/`→`/directory`; sitemap 70 URLs all 200, retired roots absent.
+- `/jobs-training/`: 110 open roles from the Workforce Hub, apply destinations present; `CRM_OPPORTUNITIES_URL` unset so the optional CRM feed is unused. `/workforce` and `/find-work` both link to `/jobs-training` and the Hub profile.
+- Mobile Lighthouse (single recent run; 3-run medians previously): home **0.99 / LCP 1600 / TBT 110 / CLS 0**; directory **0.89 / 1700 / 430 / 0.001** (within the runner's budget; run-to-run TBT variance). Directory remains the known 2.2 MB SSR band, not claimed as improved.
+- `npm audit` **0** (prod + dev).
+- Turnstile: production still has no `TURNSTILE_SECRET`; the review-gated fallback is the live behavior (intake 2/2).
+
+**Git/blocker:** committed on `hermes/18th-reach-check`, fast-forward merged to local `main`. `git push origin main` is blocked by the cron approval gate (no user present); not retried by another route. Local `main` is **45 commits ahead of `origin/main`**; a human push is needed to propagate and re-run Actions/Dependabot. The Worker is unchanged at `cbe94014-dc8f-4d98-bc94-bc52014d56f1`.
+
+**Recommendations:** (1) human-push `main` (45 commits) and re-run Actions/Dependabot; (2) work the worksheet — verify the 8 candidates and 14 no-phone rows, checking duplicates first, no invented data; follow up on `res-tech-6` (502) before relying on it, and leave `res-findhelp-1` as a bot-challenge false alarm; (3) resolve or document-close report #1; (4) server-side directory pagination/incremental render remains the only expected fix for the directory TBT/LCP band; (5) set `TURNSTILE_SECRET` or keep/document the review-gated fallback; (6) optionally configure `CRM_OPPORTUNITIES_URL` + Access tokens only if the CRM feed is wanted instead of the Workforce Hub.
+
+**Previous tasks:** still helpful — human push/Dependabot confirmation, the worksheet (now with a reach check and a `res-tech-6` follow-up), report #1, Turnstile/CRM options, directory SSR pagination. Retired — the jobs double-encode defect (fixed and covered by a regression test); the stale deployment-header claim (superseded by `cbe94014`); the separate per-row data backlog (consolidated in the worksheet); the "careersource pages 403 to curl" note (superseded by browser-UA 200s).
