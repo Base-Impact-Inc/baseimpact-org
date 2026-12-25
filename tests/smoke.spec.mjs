@@ -240,3 +240,36 @@ test('sitemap URLs all resolve', async ({ request }) => {
   const bad = urls.filter((_, i) => statuses[i] !== 200);
   expect(bad, `non-200 or redirecting sitemap URLs: ${bad.join(', ')}`).toEqual([]);
 });
+
+test('legacy job pages render, load their stylesheet, and have no broken links', async ({ page, request }) => {
+  // These pre-migration pages are standalone HTML referencing a shared stylesheet.
+  // The stylesheet used to 404 (unstyled pages); it now lives at
+  // public/assets/css/style.css. Regression: /jobs/matches/ also pointed its
+  // "Resources" nav at the dead /resources path (404) instead of /directory/.
+  const pages = ['/jobs/matches/', '/jobs/resources/', '/jobs/signup/'];
+
+  for (const path of pages) {
+    const res = await page.goto(path);
+    expect(res?.status(), `${path} should return 200`).toBe(200);
+  }
+
+  const css = await request.get('/assets/css/style.css');
+  expect(css.status(), '/assets/css/style.css should return 200').toBe(200);
+
+  for (const path of pages) {
+    const html = await (await request.get(path)).text();
+    const hrefs = [
+      ...html.matchAll(/href="(\/[^"#?]*)"/g),
+      ...html.matchAll(/src="(\/[^"#?]*)"/g),
+    ]
+      .map((m) => m[1])
+      .filter((h) => !h.startsWith('//'));
+    const paths = [...new Set(hrefs.map((h) => h.split('#')[0].split('?')[0]))];
+    expect(paths.length, `${path} should contain internal links`).toBeGreaterThan(3);
+
+    for (const link of paths) {
+      const res = await request.get(link); // follows redirects
+      expect(res.status() < 400, `${path} link ${link} returned ${res.status()}`).toBe(true);
+    }
+  }
+});
