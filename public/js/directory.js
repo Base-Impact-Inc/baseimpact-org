@@ -460,8 +460,24 @@
       });
     }
 
-    // Re-append in sorted order
-    matched.forEach((item) => currentGrid.appendChild(item));
+    // Re-append in sorted order, but only when the visible cards are not
+    // already in that order. The server renders cards in resource order, so a
+    // fresh unfiltered load would otherwise move all ~229 nodes on the main
+    // thread (229 appendChild calls) for no visible change.
+    const desiredOrder = matched.map((item) => item.getAttribute('data-resource-id'));
+    const position = new Map();
+    Array.from(currentGrid.children).forEach((el, index) => {
+      const id = el.getAttribute?.('data-resource-id');
+      if (id) position.set(id, index);
+    });
+    let lastIndex = -1;
+    const alreadyOrdered = desiredOrder.every((id) => {
+      const index = position.get(id);
+      if (index == null || index <= lastIndex) return false;
+      lastIndex = index;
+      return true;
+    });
+    if (!alreadyOrdered) matched.forEach((item) => currentGrid.appendChild(item));
 
     const total = matched.length;
     matched.forEach((item, index) => {

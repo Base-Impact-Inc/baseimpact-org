@@ -182,6 +182,29 @@ test.describe('full directory', () => {
   });
 });
 
+test.describe('render performance', () => {
+  test('initial render does not re-append existing cards', async ({ page }) => {
+    await page.addInitScript(() => {
+      window.__gridAppends = 0;
+      const original = Element.prototype.appendChild;
+      Element.prototype.appendChild = function (node) {
+        if (this.id === 'resource-grid') window.__gridAppends += 1;
+        return original.call(this, node);
+      };
+    });
+
+    await page.goto('/directory');
+    await expect(page.locator('.resource-item').first()).toBeVisible();
+    // Give any deferred init/render a chance to run before counting.
+    await page.waitForTimeout(750);
+
+    const appends = await page.evaluate(() => window.__gridAppends);
+    // The server renders cards in resource order; a fresh unfiltered load
+    // must not move all ~229 nodes just to "re-sort" them.
+    expect(appends).toBe(0);
+  });
+});
+
 test.describe('report dialog', () => {
   test('keeps the resource id and renders the Turnstile widget', async ({ page }) => {
     await page.goto('/directory');

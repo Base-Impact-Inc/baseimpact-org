@@ -2,7 +2,25 @@
 
 Repo: `/home/ubuntu/baseimpact-org` · Production domain: `https://baseimpact.org` (only domain)
 
-> **Deployment status (2026-12-25):** Live via `cf deploy` with Astro 7.5.3 / @astrojs/cloudflare 15. Latest live version `e27f7ffb-b174-48ad-a10c-14b0c2371373` (jobs transit/SNAP cards). Previous: `fa9cb298-cd2f-4fe1-9a6a-77966e47315b` (directory CPU cache + service-worker header fix), `021e692c-f220-475f-8049-a0039ce139ec` (directory cache), `9445edca-2b08-4499-ada4-4787d907a7f1` (CSP analytics origin), `e7a5fe8a-5673-4242-92fe-c480b1abefee` (OG images), upgrade deploy `908198de-aa7b-4e7c-8dea-2aad2c0ae258`. To redeploy: `npm run deploy`.
+> **Deployment status (2026-12-25):** Live via `cf deploy` with Astro 7.5.3 / @astrojs/cloudflare 15. Latest live version `936eed47-68c2-494e-b086-0124ae280c30` (directory no-reappend render). Previous: `e27f7ffb-b174-48ad-a10c-14b0c2371373` (jobs transit/SNAP cards), `fa9cb298-cd2f-4fe1-9a6a-77966e47315b` (directory CPU cache + service-worker header fix), `021e692c-f220-475f-8049-a0039ce139ec` (directory cache), `9445edca-2b08-4499-ada4-4787d907a7f1` (CSP analytics origin), `e7a5fe8a-5673-4242-92fe-c480b1abefee` (OG images), upgrade deploy `908198de-aa7b-4e7c-8dea-2aad2c0ae258`. To redeploy: `npm run deploy`.
+
+## 2026-12-25 (fourth) — Directory no-reappend render (live 936eed47; 53/53)
+
+**What changed:**
+- `public/js/directory.js`: `render()` no longer blindly re-appends every matched card. It builds the current grid order once and re-appends only when the visible cards are not already in the desired order. The server renders cards in resource order, so a fresh unfiltered load previously issued **229 `appendChild` calls** for no visible change; it now issues **0**. Reordering still happens when a location/relevance sort actually changes the order (verified: 27 appends with a location, 33 with relevance sort, distances ascending).
+- `tests/directory.spec.mjs`: new `render performance` test wraps `Element.prototype.appendChild` and asserts a fresh `/directory` load issues 0 grid appends (fails on the old 229-move behavior). Also verified live: 0 appends, 12 visible / 229 total, count text correct, search 31 results, load more 12→24 with no duplicates, location-sorted results ascending.
+
+**Deployed:** `npm run build && npx cf deploy` → version `936eed47-68c2-494e-b086-0124ae280c30`. Only `/js/directory.js` was re-uploaded (1 of 1464 KiB).
+
+**Verification (live):** full suite **53/53** — smoke 26/26, a11y 12/12, directory **13/13** (including the new test), intake 2/2. `/api/stats`: 229 resources, 14 service types. D1: 229 resources, 0 help, 0 submissions, 1 report, 2 verifications, 20 contact messages; no test rows. Headers/redirects/sitemap unchanged and still good.
+
+**Measurement (honest):** mobile 390px, Slow 4G + 4x CPU, `/directory/`: TBT was **669–725ms before** and is **640–678ms after** — the no-reappend change removes the DOM moves but does **not** move the TBT number. The dominant cost is the 2.2 MB SSR document / 229 server-rendered cards (parse + render), not the re-appends. So the real fix remains server-side pagination/incremental render (e.g. 12–24 cards per page with a data fetch for "Load more"), which is not a safe one-run patch. Local `astro preview` measured ~255ms TBT under the same throttle, so live/edge and the full document dominate; treat the live number as the one to fix.
+
+**Git/blocker:** committed on `hermes/directory-no-reappend`, ff-merged to local `main` (now 16 commits ahead of `origin/main`; `git push origin main` blocked by the cron approval gate — no user present, not retried by another route). Live Worker is deployed and serving the change; the GitHub push/Dependabot check waits for a human go-ahead (or `approvals.cron_mode: approve`).
+
+**Recommendations:** (1) server-side directory pagination/incremental render — the only change that will clear the ~650ms TBT; (2) verify the 8 `cand-expand-*` rows and 5 non-mobile no-phone rows via CLI/211, then the review queue; (3) optionally configure `CRM_OPPORTUNITIES_URL` + Access tokens; (4) set `TURNSTILE_SECRET` or keep/document the review-gated fallback; (5) re-check GitHub Dependabot after the push.
+
+**Previous tasks:** still helpful/open — directory SSR pagination (now confirmed as the real TBT fix, not the append path), push/Dependabot confirmation, remaining data verification, Turnstile/CRM options. Already live/covered — transit/SNAP job cards, CSP analytics origin, `/directory/` 60s cache + SW v6 bypass, geocode mock/intake rate-limit stability, sitemap regression, this no-reappend optimization. Retired: nothing; the resource-hub branch should still wait until it merges.
 
 ## 2026-12-25 (third) — Jobs page shows transit access and SNAP eligibility (live e27f7ffb; 52/52)
 
