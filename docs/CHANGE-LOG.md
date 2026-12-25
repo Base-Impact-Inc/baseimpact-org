@@ -692,3 +692,28 @@ menu" (done, covered by `tests/operations.spec.mjs`); the ad-hoc
 **Recommendations:** (1) human-push `main` (now 42 commits ahead of `origin/main`) and re-run Actions/Dependabot. (2) The double-encode defect was user-visible on live cards; grep the codebase for other manual escaping helpers before Astro expressions (`grep -rn "replace(/\[&<>\]"` across `src/`) to confirm this is the only instance. (3) Server-side directory pagination/incremental render remains the only expected fix for the directory TBT/LCP band. (4) Verify the 8 candidates and 14 no-phone rows via CLI/211 and the review queue — no data invented. (5) Resolve or document-close report #1. (6) Set `TURNSTILE_SECRET` or keep/document the review-gated fallback. (7) Optionally configure `CRM_OPPORTUNITIES_URL` + Access tokens only if the CRM feed is wanted instead of the Workforce Hub.
 
 **Previous tasks:** still helpful — human push/Dependabot confirmation, the 8 + 14 data verifications, report #1, Turnstile/CRM options, directory SSR pagination. Retired — the jobs double-encode defect (fixed and covered by a regression test); the stale "live is d780ab28" header claim (superseded by `cbe94014`).
+
+## 2026-12-25 (seventeenth) — full re-verification, data-hygiene worksheet, push still gated
+
+**What changed:**
+
+- `docs/data-hygiene-2026-12-25.md` (new): read-only worksheet for the 8 never-verified candidates and 14 no-phone rows, with IDs, names, websites, mobile-only flags, likely duplicates (e.g. `cand-expand-034`/`036`/`037`/`038`/`039` vs `res-brevard-100` / `res-37`/`38`/`39`), verification paths (211 CLI/official contact; mobile-only rows need only flag confirmation), and rules (no invented data, update `last_verified` only after contact, merge duplicates in the review queue). It also records report #1 as untouched.
+- `docs/CHANGE-LOG.md`: this record.
+- No site, Worker, test, or D1 change; no deploy.
+
+**Verification:**
+
+- `npm run build` passes.
+- Full suite against production **60/60** — smoke 29/29, a11y 14/14, directory 13/13, intake 2/2, links 1/1, operations 1/1. `npm run test:directory:d1` **4/4**.
+- D1 remote: 229 resources, 0 pending help, 0 pending submissions, 0 test rows, 8 never-verified, 14 no-phone (9 mobile-only, 5 non-mobile; 4 of the 5 have websites). `/api/stats`: 229 / 14 / 24-7 / `database`; agrees with D1.
+- Headers/redirects/sitemap unchanged and good (HSTS, CSP report-only, XFO/DENY, RP/PP; the three 301s; sitemap 70 URLs all 200, retired roots absent).
+- `/jobs-training/`: 110 open roles from the Workforce Hub (fetched 2026-12-25T22:55Z), apply destinations present; `CRM_OPPORTUNITIES_URL` unset so the optional CRM feed is unused.
+- Mobile Lighthouse (3-run median): home **0.99 / LCP 1600 / TBT 70 / CLS 0**; directory **0.92 / 1700 / 330 / 0.001**; `/jobs-training/` **0.99 / 900 / 130 / 0.001**; `/id-and-phone/` **0.99 / 900 / 140 / 0**. Directory remains the known 2.2 MB SSR band, not claimed as improved.
+- `npm audit` **0** (prod + dev).
+- Turnstile: production still has no `TURNSTILE_SECRET`; the review-gated fallback is the live behavior (intake 2/2).
+
+**Git/blocker:** committed on `hermes/17th-data-hygiene`, fast-forward merged to local `main`. `git push origin main` is blocked by the cron approval gate (no user present); not retried by another route. Local `main` is **43 commits ahead of `origin/main`**; a human push is needed to propagate and re-run Actions/Dependabot. The Worker is unchanged at `cbe94014-dc8f-4d98-bc94-bc52014d56f1`.
+
+**Recommendations:** (1) human-push `main` (43 commits) and re-run Actions/Dependabot; (2) work the worksheet — verify the 8 candidates and 14 no-phone rows, checking duplicates first, no invented data; (3) resolve or document-close report #1; (4) server-side directory pagination/incremental render remains the only expected fix for the directory TBT/LCP band; (5) set `TURNSTILE_SECRET` or keep/document the review-gated fallback; (6) optionally configure `CRM_OPPORTUNITIES_URL` + Access tokens only if the CRM feed is wanted instead of the Workforce Hub.
+
+**Previous tasks:** still helpful — human push/Dependabot confirmation, the data-hygiene worksheet (now documented), report #1, Turnstile/CRM options, directory SSR pagination. Retired — the jobs double-encode defect (fixed and covered by a regression test); the stale deployment-header claim (superseded by `cbe94014`); the separate per-row data backlog (now consolidated in the worksheet).

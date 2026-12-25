@@ -1,0 +1,70 @@
+# Data-hygiene review worksheet — 2026-12-25 (read-only)
+
+Source: production D1 (`baseimpact-verify`), read-only query. **No rows were edited,
+merged, or published in this run.** Use this worksheet to work the queue; publish
+through the normal review/data-entry process, not by direct D1 edits.
+
+Current backlog: **8 never-verified candidates** (`cand-expand-033`–`040`) and
+**14 rows with no phone** (13 have a website). There is **1 open resource report**
+(#1, `res-1`, `[other]`, since 2026-11-13, no details/email) — it needs a reporter
+contact and a human decision; it is not a test row and was left untouched.
+
+## 1. Never-verified candidates (`last_verified` is null)
+
+| ID              | Name                                                                                                                | Website                                                                                                   | Mobile-only | Review note / possible duplicate                                                                                                                                                                            |
+| --------------- | ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| cand-expand-033 | Work Experience \| Brevard Achievement Center                                                                       | https://www.bacemploy.com                                                                                 | no          | No BAC row found by name search. Verify the program/contact with BAC, then publish as a distinct entry or merge into an existing BAC record.                                                                |
+| cand-expand-034 | Employment Preparation \| CareerSource Brevard–Flagler–Volusia – Titusville Site                                    | https://careersourcebfv.com/contact/career-centers/titusville-career-center/                              | no          | Possible duplicate of `res-brevard-100` (CareerSource Brevard Flagler Volusia) and `res-gas-brev-4` (transportation assistance). Confirm whether a distinct Titusville location is needed; otherwise merge. |
+| cand-expand-035 | Veteran Employment Programs \| Employ Florida Veterans Portal                                                       | https://www.employflorida.com/vosnet/Default.aspx                                                         | yes         | Statewide VOSNET portal, mobile-only. Verify VOSNET eligibility/scope; keep as a mobile-only entry or merge into `res-brevard-100`.                                                                         |
+| cand-expand-036 | Veteran Employment Programs \| CareerSource … – Military Family Employment Advocacy Program                         | https://www.careersourcebfv.com/job-seekers/special-programs/military-family-employment-advocacy-program/ | no          | Program page of the same CareerSource organization. Possible duplicate of `res-brevard-100`; verify and merge unless it is a distinct service.                                                              |
+| cand-expand-037 | Veteran Employment Programs \| U.S. Department of Veterans Affairs – VA Homeless Prevention and Employment Programs | https://www.va.gov/                                                                                       | no          | `res-37`/`res-38`/`res-39` cover Brevard veteran services. Verify the VA program page and dedupe/merge rather than publishing a near-duplicate.                                                             |
+| cand-expand-038 | Job Search/Placement \| CareerSource … – The Firehouse Talent Hub – Cocoa                                           | https://careersourcebfv.com/contact/career-centers/firehouse/                                             | no          | Possible location entry under `res-brevard-100`. Verify the hub’s current contact/location; keep only if distinct.                                                                                          |
+| cand-expand-039 | Job Search/Placement \| CareerSource … – Palm Bay Site                                                              | https://careersourcebfv.com/contact/career-centers/palm-bay-career-center/                                | no          | Same as 038: possible duplicate/location under `res-brevard-100`; verify and merge if not distinct.                                                                                                         |
+| cand-expand-040 | Employment Preparation \| CareerSource … – Eastern Florida State College Talent Hub – Cocoa                         | https://careersourcebfv.com/contact/career-centers/efsc/                                                  | no          | No EFSC row found by name search. Verify the EFSC talent hub; publish if distinct, otherwise merge with the CareerSource entry.                                                                             |
+
+Notes: five `careersourcebfv.com` pages returned 403 to `curl` (bot/WAF challenge), which
+is not evidence the page is dead; open them in a browser or use the 211 CLI before deciding.
+Do not mark any row verified from a challenge/403 alone.
+
+## 2. Rows with no phone (14: 9 mobile-only, 5 non-mobile)
+
+Mobile-only rows have no phone by design — verify the `mobile_only` flag, not a number.
+
+| ID             | Name                                              | Website                                  | Mobile-only | Verification path                                                                                                                                 |
+| -------------- | ------------------------------------------------- | ---------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| res-113        | Space Coast Basket Brigade of Hope                | https://form.jotform.com/262777346285167 | yes         | Mobile-only; confirm the form/contact route is current.                                                                                           |
+| res-22         | Streetside Showers                                | https://streetsideshowersfl.com/         | yes         | Mobile-only; confirm shower locations/route.                                                                                                      |
+| res-31         | Brevard Homeless Coalition                        | https://brevardhomelesscoalition.org/    | yes         | Mobile-only; confirm coalition contact/route.                                                                                                     |
+| res-54         | God’s Bathhouse                                   | https://godsbathhouse.org/               | yes         | Mobile-only; confirm hours/route.                                                                                                                 |
+| res-findhelp-1 | findhelp.org — Find Local Assistance Programs     | https://www.findhelp.org/                | yes         | Aggregator; mobile-only. Confirm the listing still resolves (403 to curl is a bot challenge).                                                     |
+| res-nat-6      | Benefits.gov — Find Federal & State Benefits      | https://www.benefits.gov/                | yes         | Government aggregator; mobile-only. Confirm the page resolves.                                                                                    |
+| res-tech-6     | World Computer Exchange                           | https://worldcomputerexchange.org/       | yes         | Mobile-only; confirm donation/reuse route.                                                                                                        |
+| res-tech-7     | PCs for People                                    | https://www.pcsforpeople.org/            | yes         | Mobile-only; confirm nonprofit/device route.                                                                                                      |
+| res-tech-8     | Compudopt                                         | https://www.compudopt.org/               | yes         | Mobile-only; confirm program route.                                                                                                               |
+| res-20         | Hummingbird Pantry                                | https://www.hummingbirdpantry.org/       | no          | Check the site’s contact/form for a phone, or call; then set `phone`/`last_verified`.                                                             |
+| res-24         | Matthew’s Hope Ministries                         | https://www.matthewshopeministries.org/  | no          | Check the site’s contact page/form for a phone, or call; then update.                                                                             |
+| res-27         | Family Promise Space Coast                        | https://www.fpspacecoast.org/            | no          | Check the site’s contact/need-help page for a phone, or call; then update.                                                                        |
+| res-70         | Homeless Services Network — Coordinated Entry Hub | https://www.hsncfl.org/                  | no          | Check the site’s help/coordinated-entry page for a phone, or call; then update.                                                                   |
+| res-8          | Under The Bridge Ministries                       | (none)                                   | no          | No website; use the source page `https://www.hopenb.org/services/homelessness-care/` or the 211 CLI to obtain a current phone/route, then update. |
+
+Of the 5 non-mobile rows, 4 have websites (`res-20`, `res-24`, `res-27`, `res-70`);
+`res-8` has none. Do not invent a number for any of them.
+
+## 3. How to verify / record
+
+1. Use the 211 Brevard CLI (`211` / the existing CLI helper) or the organization’s official
+   phone/website. A website contact form is acceptable only if it gives a current phone
+   or a clear contact route; a challenge/403 is not verification.
+2. Update `last_verified` only after the contact is made. Use the normal data-entry/review
+   process; do not edit production D1 directly.
+3. For near-duplicates (especially 034/036/037/038/039), check the existing verified
+   entries first. Merge or mark duplicate in the review queue; do not publish a second
+   entry for the same service/place without a distinct reason.
+4. Leave report #1 for human review; do not delete or edit it. If the reporter cannot be
+   reached, document the close decision with the date and reason.
+
+## 4. Status after this run
+
+- 8 candidates, 14 no-phone rows, 1 open report: unchanged (read-only).
+- 0 pending help requests, 0 pending provider submissions, 0 test rows in D1.
+- `/api/stats`: 229 resources, 14 service types, 24/7, `database`; D1 229.
