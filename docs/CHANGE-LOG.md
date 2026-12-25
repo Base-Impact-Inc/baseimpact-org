@@ -741,4 +741,29 @@ menu" (done, covered by `tests/operations.spec.mjs`); the ad-hoc
 
 **Recommendations:** (1) human-push `main` (45 commits) and re-run Actions/Dependabot; (2) work the worksheet — verify the 8 candidates and 14 no-phone rows, checking duplicates first, no invented data; follow up on `res-tech-6` (502) before relying on it, and leave `res-findhelp-1` as a bot-challenge false alarm; (3) resolve or document-close report #1; (4) server-side directory pagination/incremental render remains the only expected fix for the directory TBT/LCP band; (5) set `TURNSTILE_SECRET` or keep/document the review-gated fallback; (6) optionally configure `CRM_OPPORTUNITIES_URL` + Access tokens only if the CRM feed is wanted instead of the Workforce Hub.
 
-**Previous tasks:** still helpful — human push/Dependabot confirmation, the worksheet (now with a reach check and a `res-tech-6` follow-up), report #1, Turnstile/CRM options, directory SSR pagination. Retired — the jobs double-encode defect (fixed and covered by a regression test); the stale deployment-header claim (superseded by `cbe94014`); the separate per-row data backlog (consolidated in the worksheet); the "careersource pages 403 to curl" note (superseded by browser-UA 200s).
+**Previous tasks:** still helpful — human push/Dependabot confirmation, the worksheet (now with a reach check and a `res-tech-6` follow-up), report #1, Turnstile/CRM options, directory SSR pagination. Retired — the jobs double-encode defect (fixed and covered by a regression test); the stale deployment-header claim (superseded by `cbe94014`); the separate per-row data backlog (consolidated in the worksheet); the “careersource pages 403 to curl” note (superseded by browser-UA 200s).
+
+## 2026-12-25 (nineteenth) — verified wishlist item added and deployed; full suite 60/60
+
+**What changed:**
+
+- `src/lib/wishlist-items.ts`: added wishlist item 20 — NOAA Weather Radio AM/FM (AA battery), PRUNUS J161, ASIN `B0CMQKGVF2`, $23.99 — after checking the live Amazon listing (in stock, $23.99, 500+ bought in the past month). This resolves the uncommitted change left from the eighteenth run; the module's own validation (unique ASINs, shovel cap, required daily-need terms) still passes.
+- Deployed with `npm run deploy` (build + `cf deploy`). New Worker version `ec595286-49dd-48f5-b83a-81743fc5fc2f`. Live check: `/wishlist/?v=19th` returns the item, says "starter packs across 20 items", and shows $23.99.
+- `docs/CHANGE-LOG.md`: this record.
+- `docs/data-hygiene-2026-12-25.md`: one line noting the nineteenth run made no data edits (the only production change was the wishlist content above, not a resource row).
+
+**Verification:**
+
+- `npm run build` passes; deploy completed; live page verified as above.
+- Full suite against production **60/60** — smoke 29/29, a11y 14/14, directory 13/13, intake 2/2, links 1/1, operations 1/1. `npm run test:directory:d1` **4/4**.
+- `npm audit` **0** high (prod + dev).
+- Mobile Lighthouse (3-run medians): home **0.99 / LCP 1600 / TBT 70 / CLS 0**; directory **0.90 / 1700 / 390 / 0.003** — both within the runner budget. Directory remains the known 2.2 MB SSR band, not claimed as improved.
+- `/api/stats`: 229 resources, 14 service types, 24/7, `database`; D1 remote 229, 0 pending help, 0 pending submissions, 0 test rows, 1 open report (`res-1`), 8 never-verified, 14 no-phone. `/jobs-training/`: 110 open roles from the Workforce Hub; `/workforce` and `/find-work` link to it.
+- Headers/redirects/sitemap unchanged and good: HSTS, CSP report-only, XFO/DENY, RP/PP on `/`, `/directory/`, `/technology-access/`; `/jobs/`→`/jobs-training/`, `/lifeline/`→`/id-and-phone/`, `/search/`→`/directory`; sitemap 70 URLs all 200, retired roots absent (unchanged from the eighteenth run).
+- Turnstile: production still has no `TURNSTILE_SECRET`, so the review-gated fallback is the live behavior (intake 2/2).
+
+**Git/blocker:** committed as `aff683b` (plus this record) on `hermes/19th-wishlist-weather-radio`, fast-forward merged to local `main`. `git push origin main` is blocked by the cron approval gate (no user present; not retried by another route), so the push is waiting for a human. Local `main` is **47 commits ahead of `origin/main`**, including this record; a human push is needed to propagate and re-run Actions/Dependabot. Worker is now `ec595286-49dd-48f5-b83a-81743fc5fc2f` (was `cbe94014-…`).
+
+**Recommendations:** (1) human-push `main` (47 commits) and re-run Actions/Dependabot; (2) work the worksheet — verify the 8 candidates and 14 no-phone rows via CLI/official sites, checking duplicates first, no invented data; follow up on `res-tech-6` (502); treat `res-findhelp-1` as a bot-challenge false alarm; (3) resolve or document-close report #1; (4) server-side directory pagination/incremental render remains the only expected fix for the directory TBT/LCP band; (5) set `TURNSTILE_SECRET` or keep/document the review-gated fallback; (6) optionally configure `CRM_OPPORTUNITIES_URL` + Access tokens only if the CRM feed is wanted instead of the Workforce Hub.
+
+**Previous tasks:** still helpful — human push/Dependabot confirmation, the data-hygiene worksheet, report #1, Turnstile/CRM options, directory SSR pagination. Retired — the wishlist item verification (now verified and deployed); the jobs double-encode defect (fixed and covered by a regression test); the stale deployment-header claim (superseded by `ec595286`); the separate per-row data backlog (consolidated in the worksheet); the "careersource pages 403 to curl" note (superseded by browser-UA 200s).

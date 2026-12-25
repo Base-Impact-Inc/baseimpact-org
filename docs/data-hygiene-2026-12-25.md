@@ -80,3 +80,4 @@ All 21 listed URLs were fetched once with a browser User-Agent and a 12s timeout
 - 8 candidates, 14 no-phone rows, 1 open report: unchanged (read-only). Reach check above (19/21 HTTP 200; findhelp 403 bot challenge; worldcomputerexchange 502, likely offline).
 - 0 pending help requests, 0 pending provider submissions, 0 test rows in D1.
 - `/api/stats`: 229 resources, 14 service types, 24/7, `database`; D1 229.
+- Nineteenth run: still read-only for data (no edits, merges, or `last_verified` changes). The only production content change was the verified wishlist item 20 (NOAA weather radio), which is not a resource row.
