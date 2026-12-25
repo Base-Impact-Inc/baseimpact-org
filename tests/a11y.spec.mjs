@@ -44,4 +44,42 @@ test.describe('WCAG 2.1 AA smoke', () => {
     );
     await expect(toggle).toHaveAttribute('aria-expanded', /^(true|false)$/);
   });
+
+  test('operations creates a session and exposes the distribution export controls', async ({
+    page,
+  }) => {
+    await page.goto('/operations');
+
+    // The device-local privacy notice is part of the page before any interaction.
+    const body = (await page.locator('body').innerText()).toLowerCase();
+    expect(body).toContain('saved in this browser');
+    expect(body).toContain('not sent to a server');
+
+    // First run on a fresh context shows the PIN setup screen (client-side lock).
+    await page.locator('#pin1').fill('1234');
+    await page.locator('#pin2').fill('1234');
+    await page.getByRole('button', { name: /Set PIN & start/ }).click();
+
+    // Create a session so the Report tab renders the export controls (they are
+    // session-dependent, not always present).
+    await page.getByRole('button', { name: 'New session', exact: true }).click();
+    await page.fill('#ns-name', 'TDD Distribution Test');
+    await page.fill('#ns-date', new Date().toISOString().slice(0, 10));
+    await page.getByRole('button', { name: 'Create', exact: true }).click();
+
+    await page.getByRole('button', { name: 'Report', exact: true }).click();
+
+    const controls = [
+      ['csv-attendance', /Attendance CSV/i],
+      ['csv-distribution', /Distribution CSV/i],
+      ['export-json', /Export all data/i],
+      ['clear-session', /Clear session/i],
+    ];
+    for (const [action, name] of controls) {
+      const btn = page.locator(`button[data-action="${action}"]`);
+      await expect(btn).toBeVisible();
+      await expect(btn).toHaveAccessibleName(name);
+    }
+    await expect(page.locator('button[data-action="lock"]')).toHaveAccessibleName('Lock');
+  });
 });
