@@ -51,11 +51,11 @@ to other visitors. This runbook covers the MVP and the path to a shared, multi-s
 6. To move data to another device or restore, use **Import data (JSON)** with the exported
    file. Verified 2026-12-25 (`tests/operations.spec.mjs`): import **replaces** the device's
    sessions/people/items with the backup's — it does not merge — and it strips the PIN, so
-   you must set a new PIN before the records appear. The import control is on the **Report**
-   tab and only renders when a session exists, so after a full wipe you must create a
-   throwaway session, open **Report**, import, then set a new PIN. The JSON backup never
-   contains PIN material. The round trip is covered by `tests/operations.spec.mjs`;
-   re-run it after any change to export or import.
+   you must set a new PIN before the records appear. The JSON backup never contains PIN
+   material. Export/import sit in a persistent **Backup / restore** card, so a restore works
+   from a clean device with no session open (verified after the wipe, no placeholder
+   session needed). The round trip is covered by `tests/operations.spec.mjs`; re-run it after
+   any change to export or import.
 
 ## Data handling and retention
 

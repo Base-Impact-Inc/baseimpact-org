@@ -94,11 +94,9 @@ test.describe('/operations export/import round trip', () => {
     await page.locator('button[data-action="clear-all"]').click();
     await expect(page.locator('#pin1')).toBeVisible();
 
-    // Import lives on the Report tab and needs a session to render, so create
-    // a throwaway session after the wipe, then restore over it.
+    // Export/import live in a persistent Backup / restore card, so a restore
+    // works straight after a wipe with no session open.
     await unlock(page, '4321');
-    await newSession(page, 'Restore placeholder');
-    await page.getByRole('button', { name: 'Report', exact: true }).click();
     await expect(page.locator('#import-json')).toBeAttached();
 
     await page.locator('#import-json').setInputFiles({
@@ -117,6 +115,5 @@ test.describe('/operations export/import round trip', () => {
     await expect(page.locator('.ops-person', { hasText: 'Bob' })).toBeVisible();
     const sessionOption = page.locator('#session-select option').filter({ hasText: 'Round Trip Test' });
     await expect.poll(() => sessionOption.count()).toBe(1);
-    await expect(page.locator('#session-select option').filter({ hasText: 'Restore placeholder' })).toHaveCount(0);
   });
 });

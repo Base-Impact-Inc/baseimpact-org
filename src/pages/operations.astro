@@ -579,6 +579,19 @@ import Base from '../layouts/Base.astro';
             </div>
           </div>
 
+          <div class="ops-card" style="margin-top:16px;">
+            <h2>Backup / restore</h2>
+            <p class="ops-hint">
+              Download a JSON backup of everything on this device, or restore one. Import
+              replaces this device's sessions and people, never merges, and asks you to set
+              a new PIN. The backup file never contains your PIN.
+            </p>
+            <div class="ops-dist-actions">
+              <button type="button" class="btn btn-primary" data-action="export-json">Export all data (JSON)</button>
+              <label class="btn btn-ghost" style="display:inline-flex;align-items:center;">Import data (JSON)<input type="file" id="import-json" accept="application/json,.json" hidden /></label>
+            </div>
+          </div>
+
           ${
             ui.tab === 'check-in'
               ? `
@@ -656,8 +669,6 @@ import Base from '../layouts/Base.astro';
             <button type="button" class="btn btn-primary" data-action="csv-distribution">Distribution CSV</button>
             <button type="button" class="btn btn-primary" data-action="csv-sheets" title="Downloads a CSV of all sessions you import into Google Sheets">Export to Google Sheets</button>
             <button type="button" class="btn btn-outline" data-action="print">Print</button>
-            <button type="button" class="btn btn-ghost" data-action="export-json">Export all data (JSON)</button>
-            <label class="btn btn-ghost" style="display:inline-flex;align-items:center;">Import data (JSON)<input type="file" id="import-json" accept="application/json,.json" hidden /></label>
             <button type="button" class="btn btn-ghost" data-action="clear-session">Clear session</button>
           </div>
         `;
