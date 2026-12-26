@@ -15,11 +15,12 @@ const submitted = Astro.url.searchParams.get('submitted') === '1';
 >
   <div class="picture-band">
     <img
-      src="/assets/device-repair-tech.webp"
+      src="/assets/device-repair-tech-band.webp"
       alt="Technology device repair and refurbishment"
-      width="1920"
-      height="1280"
-      loading="lazy"
+      width="1152"
+      height="768"
+      loading="eager"
+      fetchpriority="high"
       decoding="async"
     />
   </div>

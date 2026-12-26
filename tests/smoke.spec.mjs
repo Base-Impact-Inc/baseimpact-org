@@ -517,3 +517,36 @@ test('jobs page does not double-encode ampersands (Astro escapes expressions)', 
   expect(withAmp.length, 'expected at least one apply URL with query params').toBeGreaterThan(0);
   for (const url of withAmp) expect(url, `double-encoded URL: ${url}`).not.toContain('&amp;amp;');
 });
+
+test('picture band keeps its reserved height while the image loads', async ({ page }) => {
+  // Regression: the band used to size itself from the lazy image, so the page
+  // jumped up ~20-80px when the photo decoded (/wishlist/ measured CLS 0.056).
+  // The band now reserves a 3:2 box (capped at 40vh) with the image absolutely
+  // positioned inside it, so the height must not change when the photo loads.
+  for (const path of ['/wishlist/', '/technology-access/']) {
+    // Mobile viewport: the shift was ~77px of a ~844px viewport there.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.route('**/assets/*.webp', (route) => route.abort());
+    const res = await page.goto(path, { waitUntil: 'domcontentloaded' });
+    expect(res?.status(), `${path} should return 200`).toBe(200);
+
+    const readBand = () =>
+      page.locator('.picture-band').evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return { width: r.width, height: r.height };
+      });
+    // The band reserves a 3:2 box capped at 40vh, independent of the photo.
+    const before = await readBand();
+    const expected = Math.min(before.width / 1.5, 0.4 * 844);
+    expect(
+      Math.abs(before.height - expected),
+      `${path} band should reserve 3:2 (${expected}px) before the image loads, got ${before.height}px at ${before.width}px wide`
+    ).toBeLessThanOrEqual(1);
+
+    await page.unroute('**/assets/*.webp');
+    await page.waitForTimeout(2500);
+    const after = await readBand();
+    expect(Math.abs(after.height - before.height), `${path} band height changed ${before.height} -> ${after.height}`).toBeLessThanOrEqual(1);
+    expect(Math.abs(after.height - expected), `${path} band height changed after load (${after.height} != ${expected})`).toBeLessThanOrEqual(1);
+  }
+});
