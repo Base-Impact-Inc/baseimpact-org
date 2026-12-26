@@ -1862,3 +1862,16 @@ Turnstile/CRM options, directory SSR pagination. Retired — the "wishlist NULL 
 untested" gap (closed this run); the "operations exports untested" gap (run 52);
 the `/operations/` client-rendered empty shell / CLS 0.122 (run 51); the static
 Leaflet payload (run 23); the `/reports/` email exposure (run 45).
+
+
+## 2026-12-26 (fifty-five) — talent signup wired to /api/contact; OG metadata; deployed 24a69fac
+
+**What changed:** `/jobs/signup/` called an undefined `handleSubmit`, so submits threw and discarded the profile. Replaced with a handler that summarizes the profile into the existing review-gated `/api/contact` message (same channel as `/contact`), adds the Turnstile widget, confirms inline via an accessible status, disables the button after success (single-use token), and falls back to `info@baseimpact.org`. Added canonical/Open Graph/Twitter meta to the three legacy Job-Connect pages (the only sitemap pages lacking `og:title`). Two smoke tests: one intercepts `/api/contact` and asserts the multipart summary (no production write), one asserts canonical/OG on the three pages.
+
+**Verification:** build passes; artifact contains the handler, widget, and OG tags. Production new tests 3 passed. Full production suite **94 passed, 0 failed** (smoke 45, a11y 18, directory 15, intake 2, links 9, operations 5), exit 0. A live `/api/contact` form post returned 200 ok with one row; the test deleted its message and rate-limit row (0 TDD messages left; pre-existing rate rows only). A11y sweep 70/70 clean. Lighthouse `/jobs/signup/` 0.99/900/90/0. Headers/CSP unchanged; `/api/stats` 229/14/24-7/database; D1 229 resources, 0 test rows, 0 pending help/submissions. Deployed Worker version 24a69fac (3 static assets).
+
+**Git/blocker:** commit `ae7a86d` on `hermes/talent-signup-wiring`, ff-merged to local `main`; `git push origin main` blocked by the cron approval gate (not retried), so remote sync/CI/Dependabot wait for a human. Local main ahead of origin; docs commit follows.
+
+**Recommendations:** (1) human-push main; (2) `/jobs/matches/` is still a stub ("No matches yet" after a fixed delay, no profile read) — wire it or retire it from nav/sitemap; (3) if `contact_messages` review crowds, add a dedicated `talent_profiles` queue; (4) data hygiene stays human (8 candidates, 14 no-phone, res-1, res-31/res-83); (5) wishlist NULLs intentional per migration 0009; (6) optional `TURNSTILE_SECRET` (widget now on signup too), `CRM_OPPORTUNITIES_URL` only if wanted; (7) directory SSR pagination watch.
+
+**Previous tasks:** still helpful — human push/Dependabot, data-hygiene worksheet, report #1, wishlist stock counts, Turnstile/CRM options, directory SSR pagination. Retired — run 54 wishlist NULL gap; run 52 operations exports; run 51 `/operations/` shell/CLS; run 23 static Leaflet; run 45 `/reports/` email exposure; the undefined signup handler (fixed/tested this run).
