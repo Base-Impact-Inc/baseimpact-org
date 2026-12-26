@@ -271,3 +271,30 @@ all requiring a human decision through the normal review/data-entry path:
 
 No row was hidden, edited, or published in this pass, and the 54 `Call for hours`
 / 106 empty-`services` rows were deliberately left alone.
+
+## 11. Public `/reports/` exposure — reporter email/details (2026-12-26, read-only)
+
+Finding: `/reports/` is in the sitemap and has no `noindex`, and it is a public
+page that fetches `/api/report?status=...` and renders every row's
+`resource_name`, `issue_type`, `status`, `created_at`, `details`, and `email`
+(`src/pages/reports.astro`; the GET in `src/pages/api/report.ts` does
+`SELECT * FROM resource_reports`). The API returns all reports, including any
+reporter-supplied email or free-text details, with no auth or redaction. Today
+the only row (#1, `res-1`) has `email: null` and `details: null`, so no personal
+data is exposed right now. The risk is latent: the next report that includes a
+contact email or sensitive details would be publicly indexed.
+
+Options for a human decision:
+
+1. **If reports are confidential** — put `/reports/` and the GET behind
+   Cloudflare Access (or an admin token), remove `/reports/` from the sitemap,
+   and keep a redacted public view only if the org wants transparency.
+2. **If public transparency is intended** — redact `email` (and consider
+   `details`) in the public API/page, keep the full record in an internal view,
+   and add a copy note asking reporters not to include SSNs, medical details, or
+   home addresses.
+3. **Keep as is** — only if the org intends public reporter contact info; add a
+   privacy note and monitor.
+
+No rows were edited and no deploy was made for this observation; it needs a
+product/privacy decision before any code change.
