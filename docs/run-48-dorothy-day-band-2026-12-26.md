@@ -45,8 +45,8 @@ tracked here.
 
 **Recommendations:**
 
-1. Human-push `main` (93 commits ahead of `origin/main`) and let
-   Actions/Dependabot run (`gh` is not installed here).
+1. Human-push `main` (ahead of `origin/main`) and let Actions/Dependabot run
+   (`gh` is not installed here).
 2. Optional: `/contact/` and `/how-to-help/` still use a 1800x4000 portrait
    (204KB) in the 3:2 band; Lighthouse says 0.97/0.95 with LCP 2600, within
    budget, but a center-cropped band variant could shave that if desired. The
