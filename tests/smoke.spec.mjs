@@ -635,3 +635,54 @@ test('grants, guide, and impact use the band-optimized Dorothy Day image', async
   expect(asset.status()).toBe(200);
   expect(asset.headers()['content-type']).toContain('image/webp');
 });
+
+test('talent signup submits a profile summary to /api/contact and confirms inline', async ({
+  page,
+}) => {
+  // Regression: the form called an undefined handleSubmit, so clicking
+  // Register threw and discarded the profile. Intercept the endpoint so this
+  // test never writes to production; it verifies the client contract.
+  const posts = [];
+  await page.route('**/api/contact', async (route) => {
+    posts.push(route.request().postData() ?? '');
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ ok: true }),
+    });
+  });
+
+  await page.goto('/jobs/signup/');
+  await page.fill('#fullName', 'Ada Test');
+  await page.fill('#email', 'ada@example.com');
+  await page.fill('#location', 'Titusville, FL');
+  await page.fill('#talents', 'tutoring, cooking');
+  await page.fill('#skills', 'reading, ESL');
+  await page.check('#consentPublic');
+  await page.getByRole('button', { name: 'Register Talent Profile' }).click();
+
+  const status = page.locator('#form-status');
+  await expect(status).toHaveText(/talent profile was received/i, { timeout: 5000 });
+  expect(posts, 'exactly one /api/contact request').toHaveLength(1);
+
+  const body = posts[0];
+  expect(body, 'profile summary marker').toContain('Talent profile registration');
+  expect(body, 'talents included').toContain('tutoring, cooking');
+  expect(body, 'email included').toContain('ada@example.com');
+  expect(new URL(page.url()).pathname, 'no full-page navigation').toBe('/jobs/signup/');
+});
+
+test('legacy job pages expose canonical and Open Graph metadata', async ({ page }) => {
+  for (const [path, title] of [
+    ['/jobs/matches/', 'Your Job Matches — Base Impact'],
+    ['/jobs/resources/', 'Job Resources — Base Impact'],
+    ['/jobs/signup/', 'Talent Registry — Help Neighbors Find Work'],
+  ]) {
+    const res = await page.goto(path);
+    expect(res?.status(), `${path} should return 200`).toBe(200);
+    await expect(page).toHaveTitle(new RegExp(title.replace(/[—–]/g, '[—–]')));
+    const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
+    expect(canonical, `${path} canonical`).toContain(path);
+    expect(await page.locator('meta[property="og:title"]').getAttribute('content')).toBe(title);
+  }
+});

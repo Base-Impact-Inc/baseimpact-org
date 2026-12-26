@@ -1,6 +1,7 @@
 ---
 // Job-Connect Talent Signup Page
 // Base Impact Inc. — talent registry for job placement and skills matching
+import TurnstileWidget from '../../components/TurnstileWidget.astro';
 ---
 
 <!DOCTYPE html>
@@ -10,7 +11,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Talent Registry — Help Neighbors Find Work</title>
     <meta name="description" content="Register your talents, skills, and employment info to connect with job opportunities and resources" />
+    <link rel="canonical" href="https://baseimpact.org/jobs/signup/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Talent Registry — Help Neighbors Find Work" />
+    <meta property="og:description" content="Register your talents, skills, and employment info to connect with job opportunities and resources" />
+    <meta property="og:url" content="https://baseimpact.org/jobs/signup/" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Talent Registry — Help Neighbors Find Work" />
+    <meta name="twitter:description" content="Register your talents, skills, and employment info to connect with job opportunities and resources" />
     <link rel="stylesheet" href="/assets/css/style.css" />
+    <style>
+      #form-status { margin-top: 1.25rem; padding: .75rem 1rem; border-radius: .5rem; font-weight: 500; }
+      #form-status[role='status'] { background: #f0fdf4; border: 1px solid #166534; color: #14532d; }
+      #form-status[role='alert'] { background: #fef2f2; border: 1px solid #991b1b; color: #7f1d1d; }
+    </style>
   </head>
   <body>
     <nav>
@@ -26,7 +40,14 @@
         Help connect neighbors with skills and job opportunities. Fill out the form below to create your talent profile.
       </p>
 
-      <form class="space-y-6" onsubmit="handleSubmit(event)">
+      <form id="talent-form" class="space-y-6" method="POST" action="/api/contact">
+        <noscript>
+          <p class="text-gray-700 bg-gray-100 p-3 rounded-md">
+            This form needs JavaScript. Please email
+            <a href="mailto:info@baseimpact.org">info@baseimpact.org</a> with your
+            profile details instead.
+          </p>
+        </noscript>
         <div>
           <label class="block text-sm font-medium mb-2" for="fullName">
             Full Name
@@ -184,7 +205,10 @@
           </label>
         </div>
 
+        <TurnstileWidget />
+        <div id="form-status" role="status" aria-live="polite"></div>
         <button
+          id="talent-submit"
           type="submit"
           class="w-full py-3 px-4 bg-primary text-white rounded-md hover:bg-primary-dark transition-colors font-medium"
         >
@@ -192,6 +216,92 @@
         </button>
       </form>
     </main>
+
+    <script>
+      // Submit without a page load so the confirmation stays on the page and is
+      // announced. The profile is summarized into the contact endpoint's
+      // message field; staff review it there, as with the general contact form.
+      const form = document.getElementById('talent-form');
+      const status = document.getElementById('form-status');
+      const submitBtn = document.getElementById('talent-submit');
+      let accepted = false;
+
+      function summary(data) {
+        const line = (label, value) => `${label}: ${value || 'not provided'}`;
+        return [
+          'Talent profile registration',
+          '',
+          line('Name', data.get('fullName')),
+          line('Email', data.get('email')),
+          line('Phone', data.get('phone')),
+          line('Current job', data.get('currentJob')),
+          line('Employer', data.get('employer')),
+          line('Location', data.get('location')),
+          line('Talents', data.get('talents')),
+          line('Skills', data.get('skills')),
+          line('Trades', data.get('trades')),
+          line('Availability', data.get('availability')),
+          line('Job preferences', data.get('jobPreferences')),
+          line('Public profile', data.get('consentPublic') === 'on' ? 'yes' : 'no'),
+        ].join('\n');
+      }
+
+      form?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (!form.reportValidity()) return;
+
+        submitBtn?.setAttribute('disabled', 'disabled');
+        if (submitBtn) submitBtn.textContent = 'Sending…';
+        status.textContent = '';
+
+        try {
+          const data = new FormData(form);
+          data.set('name', String(data.get('fullName') ?? '').trim());
+          data.set('message', summary(data));
+
+          const res = await fetch('/api/contact', {
+            method: 'POST',
+            body: data,
+            headers: { Accept: 'application/json' },
+          });
+          const payload = (await res.json().catch(() => ({}))) as {
+            ok?: boolean;
+            message?: string;
+          };
+
+          if (res.ok && payload.ok) {
+            accepted = true;
+            status.className = '';
+            status.textContent =
+              'Thanks — your talent profile was received. We reply within a few business days.';
+            status.setAttribute('role', 'status');
+            if (submitBtn) {
+              submitBtn.disabled = true;
+              submitBtn.textContent = 'Registered — thank you';
+            }
+          } else {
+            status.className = '';
+            status.textContent =
+              payload.message || 'Something went wrong. Please try again in a few minutes.';
+            status.setAttribute('role', 'alert');
+          }
+          status.tabIndex = -1;
+          status.focus();
+        } catch {
+          status.className = '';
+          status.setAttribute('role', 'alert');
+          status.textContent =
+            'We could not reach the server. Please try again in a few minutes, or email info@baseimpact.org.';
+          status.tabIndex = -1;
+          status.focus();
+        } finally {
+          if (!accepted) {
+            submitBtn?.removeAttribute('disabled');
+            if (submitBtn) submitBtn.textContent = 'Register Talent Profile';
+          }
+        }
+      });
+    </script>
 
     <footer class="mt-12 text-center text-sm text-gray-500">
       <p>Base Impact Inc. • Nonprofit • Privacy-first talent matching</p>
