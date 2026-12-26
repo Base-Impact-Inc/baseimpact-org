@@ -82,3 +82,9 @@ All 21 listed URLs were fetched once with a browser User-Agent and a 12s timeout
 - `/api/stats`: 229 resources, 14 service types, 24/7, `database`; D1 229.
 - Nineteenth run: still read-only for data (no edits, merges, or `last_verified` changes). The only production content change was the verified wishlist item 20 (NOAA weather radio), which is not a resource row.
 - Twentieth run: still read-only (no data edits). New observation: `/api/wishlist-status` returns 19 inventory rows, all with `available: null` (staff-entered counts pending), plus 1 giveaway; the wishlist module has 20 items. The page shows "Staff update pending" for untracked counts. Operational data only — no rows were edited.
+
+## 6. Status after the twenty-third run (2026-12-25)
+
+- Backlog unchanged and read-only: **8 never-verified candidates** (`cand-expand-033`–`040`), **14 rows with no phone** (13 with websites), and **1 open resource report** (#1, `res-1`, `[other]`, since 2026-11-13, no details/email). Still 0 pending help requests, 0 pending provider submissions, and 0 test rows in D1. No rows were edited, merged, or published.
+- Reach check unchanged: 19 of 21 listed URLs return HTTP 200; `res-findhelp-1` is a Cloudflare bot challenge (403), and `res-tech-6` returns 502 (likely offline). A 200 is only a reachability signal, not verification.
+- `/api/wishlist-status` still returns 19 inventory rows with `available: null` plus 1 giveaway; the wishlist page has 20 items. Staff-entered stock counts are pending, or the inventory table is intentionally unstocked — operational data only, no rows were changed.

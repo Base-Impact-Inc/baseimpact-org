@@ -4,6 +4,31 @@ Repo: `/home/ubuntu/baseimpact-org` · Production domain: `https://baseimpact.or
 
 > **Deployment status (2026-12-25):** Live via `cf deploy` with Astro 7.5.3 / @astrojs/cloudflare 15. Latest live version `cbe94014-dc8f-4d98-bc94-bc52014d56f1` (jobs page double-encode fix + regression test; source commit `4d05f38`). Before that: `d780ab28-9d05-4d36-9c03-bfb1682368b7` (operations round trip + persistent restore panel; it includes the eighth run's `3a1265ef-8d85-47c8-b589-92de9dad21dc` and every prior source fix). Previous: `417dfd01-0689-4b93-8f62-2e4c5b6ad9e8` (duplicate CoC post drafted + sitemap no-redirect test). `fa4e3f90-470e-4cb9-87d9-38f92c7daef1` (filter toggle accessible-name fix), `936eed47-68c2-494e-b086-0124ae280c30` (directory no-reappend render), `e27f7ffb-b174-48ad-a10c-14b0c2371373` (jobs transit/SNAP cards), `fa9cb298-cd2f-4fe1-9a6a-77966e47315b` (directory CPU cache + service-worker header fix), `021e692c-f220-475f-8049-a0039ce139ec` (directory cache), `9445edca-2b08-4499-ada4-4787d907a7f1` (CSP analytics origin), `e7a5fe8a-5673-4242-92fe-c480b1abefee` (OG images), upgrade deploy `908198de-aa7b-4e7c-8dea-2aad2c0ae258`. To redeploy: `npm run deploy`. The eighth run's `3a1265ef` is included in d780ab28; `4d05f38` (fifteenth run) is the first source change deployed after d780ab28.
 
+## 2026-12-25 (twenty-third) — wishlist added to the a11y matrix; full suites green (tests only; no deploy)
+
+**What changed:**
+- `tests/a11y.spec.mjs`: `/wishlist` added to the WCAG 2.1 A/AA page matrix (13 page routes instead of 12). The page is server-rendered, so axe sees the donation CTAs and inventory copy; it passes with zero violations.
+- `docs/CHANGE-LOG.md`: twenty-third record.
+- `docs/data-hygiene-2026-12-25.md`: status note appended (backlog unchanged, read-only).
+
+**Verification:**
+- `npm run build` passes.
+- Local `npm run test:all`: **58 passed, 3 skipped, 0 failed** — smoke 26/26 (+3 sitemap tests that skip by design on the dev server), a11y **15/15** (now includes `/wishlist`), directory 13/13, intake 2/2, links 1/1 (build+preview), operations 1/1.
+- Production `BASE_URL=https://baseimpact.org npm run test:all`: **61/61 passed, 0 failed** — smoke 29/29, a11y 15/15, directory 13/13, intake 2/2, links 1/1, operations 1/1.
+- `npm run perf:lighthouse` (3-run median; budgets perf ≥ 0.85 / LCP ≤ 3.5 s / TBT ≤ 900 ms / CLS ≤ 0.05): homepage **0.99, LCP 1600 ms, TBT 70 ms, CLS 0**; `/directory/` **0.86, LCP 1700 ms, TBT 530 ms, CLS 0.001**. Both within budget; the directory stays in its known 0.86–0.92 / 350–650 ms band, not claimed as an improvement.
+- `npm audit` **0** (prod + dev).
+- Headers/redirects/sitemap unchanged and good: HSTS, CSP report-only, XFO/DENY, RP/PP on `/`, `/directory/`, `/technology-access/`; `/jobs/`→`/jobs-training/`, `/lifeline/`→`/id-and-phone/`, `/search/`→`/directory` 301s; sitemap 70 URLs all 200, retired roots absent.
+- `/api/stats`: 229 resources, 14 service types, 24/7, `database`. D1: 229 resources, 0 pending help, 0 pending provider submissions, 0 test rows, 1 open report (#1 `res-1`, no details/email — left for human review, not altered), 8 never-verified, 14 no-phone. No data edits.
+- `/jobs-training/`: 110 open roles from the Workforce Hub (fetched 2026-12-25 23:55Z), 18 rendered with "Showing 18 of 110"; `CRM_OPPORTUNITIES_URL` unset, so the optional CRM feed is unused; the Workforce Hub feed is healthy (`applyUrl`, `transitNote`, `snapQualifying` present on the sampled record). `/workforce/` 200, `/find-work` 200.
+- `/wishlist/`: 20 items; `/api/wishlist-status` 19 inventory rows (all `available: null` — staff-entered counts pending) + 1 giveaway. Operational data only, no edits; the new a11y test scans this page and passes.
+- `/operations/`: device-local MVP; export/import round trip passes; `docs/distribution-runbook.md` current.
+
+**Git/blocker:** commit `b1871a1` on `test/a11y-wishlist-coverage`, plus the docs commit below; fast-forward merged to local `main` (53 commits ahead of `origin/main`). `git push origin main` is still blocked by the cron approval gate (no user present; not retried by another route). A human push is needed to propagate and re-run Actions/Dependabot. No deploy was made; the Worker is unchanged at `ec595286-49dd-48f5-b83a-81743fc5fc2f` and live is unchanged.
+
+**Recommendations:** (1) human-push `main` (53 commits) and re-run Actions/Dependabot; (2) server-side directory pagination/incremental render — still the only expected fix for the directory TBT/LCP band; (3) verify the 8 candidates and 14 no-phone rows via CLI/211 and the review queue, checking duplicates first — no invented data; follow up on `res-tech-6` (502), treat `res-findhelp-1` as a bot-challenge false alarm; (4) resolve or document-close report #1 (`res-1`, needs reporter contact); (5) have staff enter wishlist stock counts (all `available: null`) or confirm the inventory table is intentionally unstocked; (6) set `TURNSTILE_SECRET` or keep/document the review-gated fallback (current production behavior); (7) optionally configure `CRM_OPPORTUNITIES_URL` + Access tokens only if the CRM feed is wanted instead of the Workforce Hub; (8) keep `perf:lighthouse` and `test:all` in the recurring check.
+
+**Previous tasks:** still helpful — human push/Dependabot confirmation, the data-hygiene worksheet, report #1, Turnstile/CRM options, directory SSR pagination, wishlist stock counts. Retired — the wishlist item verification (verified and deployed); the jobs double-encode defect (fixed and regression-tested); the stale deployment-header claim (superseded by `ec595286`); the separate per-row data backlog (consolidated in the worksheet); the "careersource pages 403 to curl" note (superseded by browser-UA 200s); the distribution-runbook gap (runbook is current); the Playwright 1.65 browser binary (superseded by the 1.66.1 install); the bare-dev links failure (fixed by building/previewing for that suite).
+
 ## 2026-12-25 (fifteenth) — full verification, docs header corrected (no deploy)
 
 **What changed:**
