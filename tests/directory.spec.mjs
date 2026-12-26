@@ -262,16 +262,21 @@ test.describe('map library loading', () => {
   test.use({ serviceWorkers: 'block' });
 
   test('loads Leaflet only when the map view is opened', async ({ page }) => {
-    const leafletRequests = [];
+    // Count the library itself (CSS/JS), not the cacheable marker icons:
+    // icon images are requested by the map too, and re-fetching them on a
+    // second open would look like a library re-download without being one.
+    const leafletLibrary = [];
     page.on('request', (req) => {
-      if (req.url().includes('unpkg.com/leaflet')) leafletRequests.push(req.url());
+      if (req.url().includes('unpkg.com/leaflet') && /leaflet\.(css|js)$/.test(req.url())) {
+        leafletLibrary.push(req.url());
+      }
     });
 
     await page.goto('/directory');
     await expect(page.locator('.resource-item').first()).toBeVisible();
     // The deferred directory script has finished its initial work by now.
     await page.waitForTimeout(1500);
-    expect(leafletRequests).toEqual([]);
+    expect(leafletLibrary).toEqual([]);
 
     await page.locator('#view-map').click();
     await page.waitForSelector('.leaflet-container', { timeout: 15000 });
@@ -283,11 +288,11 @@ test.describe('map library loading', () => {
       );
 
     // Toggling views must not re-download the library.
-    const afterFirstMap = leafletRequests.length;
+    const afterFirstMap = leafletLibrary.length;
     await page.locator('#view-list').click();
     await page.locator('#view-map').click();
     await page.waitForSelector('.leaflet-container', { timeout: 15000 });
-    expect(leafletRequests.length).toBe(afterFirstMap);
+    expect(leafletLibrary.length).toBe(afterFirstMap);
   });
 });
 
