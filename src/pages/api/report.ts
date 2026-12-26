@@ -96,7 +96,14 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       .prepare('SELECT id FROM resources WHERE id = ?')
       .bind(resourceId)
       .first();
-    if (!resource) return json({ error: 'Resource not found' }, 404);
+    // A listing that has been removed from the directory can still be the
+    // subject of a valid "closed or moved" report: the reporter may be coming
+    // from an old link or a printed list, and the review team needs that report
+    // rather than a 404. Fixed-data issues (wrong phone/address/hours) still
+    // require a live row, because those are claims about a listing that should
+    // exist. The per-IP rate limit and human review are the spam controls.
+    if (!resource && issueType !== 'closed-or-moved')
+      return json({ error: 'Resource not found' }, 404);
 
     const clientIp = clientAddress || request.headers.get('cf-connecting-ip') || 'unknown';
 

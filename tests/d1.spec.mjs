@@ -105,4 +105,51 @@ test.describe('D1-backed directory', () => {
     expect(created.details).not.toContain('reporter@example.org');
     expect(created.details).toContain('[contact redacted]');
   });
+
+  test('report API accepts a closed-or-moved report for a listing removed from the directory', async ({
+    request,
+  }) => {
+    // The directory can drop a listing (merged, retired, or removed after the
+    // reporter last saw it). "Closed or moved" is exactly that case, so the
+    // report must be accepted and stay visible to the review team instead of
+    // failing with a 404.
+    const marker = 'closed listing check';
+    const posted = await request.post('/api/report', {
+      data: {
+        resource_id: 'res-removed-from-directory',
+        resource_name: 'Closed Pantry (removed)',
+        issue_type: 'closed-or-moved',
+        details: marker,
+        email: '',
+      },
+    });
+    expect(
+      posted.ok(),
+      'closed-or-moved should be accepted for a removed listing'
+    ).toBeTruthy();
+
+    const list = await (await request.get('/api/report')).json();
+    const created = list.reports.find((r) => r.details === marker);
+    expect(created, 'the report should appear in the public list').toBeTruthy();
+    expect(created.resource_id).toBe('res-removed-from-directory');
+    expect(created.resource_name).toBe('Closed Pantry (removed)');
+  });
+
+  test('report API still rejects a missing listing for fixed-data issues', async ({ request }) => {
+    // Wrong phone/address/hours are claims about a row that should exist, so a
+    // missing listing is still a 404 and must not create a report row.
+    const marker = 'must not be stored';
+    const res = await request.post('/api/report', {
+      data: {
+        resource_id: 'res-removed-from-directory-2',
+        issue_type: 'wrong-phone',
+        details: marker,
+      },
+    });
+    expect(res.status()).toBe(404);
+    expect((await res.json()).error).toBe('Resource not found');
+
+    const list = await (await request.get('/api/report')).json();
+    expect(list.reports.some((r) => r.details === marker)).toBe(false);
+  });
 });

@@ -68,6 +68,10 @@ test.describe('/operations export/import round trip', () => {
     expect(exported.sessions).toHaveLength(1);
     expect(exported.sessions[0].name).toBe('Round Trip Test');
     expect(exported.sessions[0].people).toHaveLength(2);
+    // The backup is self-describing: schema version + generation stamp, and no
+    // PIN material. Import ignores the metadata and restores the records.
+    expect(exported.schema_version).toBe(1);
+    expect(Number.isNaN(Date.parse(exported.generated_at))).toBe(false);
     const alice = exported.sessions[0].people.find((p) => p.name === 'Alice');
     expect(alice.items).toEqual([{ itemId: 'i_food', qty: 2 }]);
     // The backup must never carry PIN material.

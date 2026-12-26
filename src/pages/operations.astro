@@ -334,6 +334,10 @@ import Base from '../layouts/Base.astro';
     (() => {
       const STORAGE_KEY = 'bi_ops_v1';
       const UNLOCK_KEY = 'bi_ops_unlocked';
+      // Version of the JSON backup shape. The backup is the migration/restore
+      // source, so it carries this and a generated_at stamp; import ignores
+      // both and keeps the restore path unchanged.
+      const EXPORT_SCHEMA_VERSION = 1;
       const DEFAULT_ITEMS = [
         { id: 'i_toothpaste', name: 'Toothpaste', category: 'Hygiene' },
         { id: 'i_soap', name: 'Soap', category: 'Hygiene' },
@@ -878,9 +882,17 @@ import Base from '../layouts/Base.astro';
 
       function exportJson() {
         const { pinSalt, pinHash, ...data } = state;
+        // Self-describing backup: the JSON is the migration/restore source, so
+        // it carries the schema version and a timestamp. Import ignores these
+        // keys and keeps the restore path unchanged.
+        const payload = {
+          ...data,
+          schema_version: EXPORT_SCHEMA_VERSION,
+          generated_at: new Date().toISOString(),
+        };
         download(
           'baseimpact-operations-' + todayStr() + '.json',
-          JSON.stringify(data, null, 2),
+          JSON.stringify(payload, null, 2),
           'application/json'
         );
       }

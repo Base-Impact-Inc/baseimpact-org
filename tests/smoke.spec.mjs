@@ -407,6 +407,40 @@ test('/reports page never renders a raw reporter contact', async ({ page }) => {
   expect(body).toContain('stay with the review team');
 });
 
+test('/reports page lists exactly what the API returns', async ({ page, request }) => {
+  // The report list is client-rendered, so a failed API call would leave the
+  // page showing "No reports found" while rows exist. Compare the rendered
+  // cards/counter with the API response instead of hard-coding a count. The
+  // API is read-only here and nothing writes reports during the run, so the
+  // two reads see the same set.
+  const api = await request.get('/api/report?status=all');
+  if (api.status() === 500) test.skip(true, 'local dev has no D1 binding');
+  expect(api.status(), '/api/report should return 200').toBe(200);
+  const { reports } = await api.json();
+  expect(Array.isArray(reports)).toBe(true);
+
+  await page.goto('/reports/');
+  const count = ((await page.locator('#reports-count').textContent()) ?? '').trim();
+  const cards = await page.locator('#reports-list article').count();
+  const emptyHidden = await page
+    .locator('#reports-empty')
+    .evaluate((el) => el.classList.contains('hidden'));
+
+  if (reports.length === 0) {
+    expect(cards).toBe(0);
+    expect(emptyHidden).toBe(false);
+    expect(count).toBe('0 reports');
+  } else {
+    expect(cards, 'every report from the API should render as a card').toBe(
+      reports.length
+    );
+    expect(emptyHidden, 'the empty state should be hidden when reports exist').toBe(
+      true
+    );
+    expect(count).toContain(String(reports.length));
+  }
+});
+
 test('sitemap excludes retired roots', async ({ request }) => {
   test.skip(!PROD, 'Sitemap is generated in the build artifact, not the dev server');
   test.setTimeout(30_000);
