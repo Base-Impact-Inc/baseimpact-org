@@ -87,6 +87,20 @@ test.describe('production routes and metadata', () => {
     expect(stats.source, 'production /api/stats should come from D1').toBe('database');
   });
 
+  test('directory SSR total matches /api/stats (no stale snapshot)', async ({ request }) => {
+    // The directory SSR-renders "Viewing 1–12 of N". A stale CDN/snapshot or a
+    // mismatch between the directory query and the stats query would show a
+    // wrong total to users; assert the two agree on every response.
+    const stats = await (await request.get('/api/stats')).json();
+    const html = await (await request.get('/directory/')).text();
+    const match = html.match(/Viewing\s+1[–-]\d+ of\s+([\d,]+)/);
+    expect(match, 'directory SSR should expose its viewed range').toBeTruthy();
+    expect(
+      Number(match[1].replace(/,/g, '')),
+      'directory SSR total should equal /api/stats'
+    ).toBe(stats.resources);
+  });
+
   test('security headers are present and the analytics origin is allowlisted', async ({ page }) => {
     // '/' is a prerendered page served from public/_headers; '/directory/' is
     // SSR and gets its CSP from src/middleware.ts. Both must carry the fix.
