@@ -39,4 +39,45 @@ test.describe('D1-backed directory', () => {
     ).toBeVisible();
     await expect(page.locator('#results-count')).toContainText('of 5');
   });
+
+  test('/api/resources serves the D1 rows with the documented shape', async ({ request }) => {
+    const response = await request.get('/api/resources');
+    expect(response.ok()).toBeTruthy();
+    expect(response.headers()['content-type']).toContain('application/json');
+    const body = await response.json();
+    expect(body.total).toBe(5);
+    expect(body.returned).toBe(5);
+    expect(body.resources).toHaveLength(5);
+    const first = body.resources[0];
+    expect(first.id).toMatch(/^ci-[1-5]$/);
+    expect(first).toHaveProperty('group');
+    expect(first).toHaveProperty('partnerType');
+    expect(first).toHaveProperty('mobileOnly');
+    expect(first).toHaveProperty('hoursText');
+  });
+
+  test('/api/resources filters by group, county, and query', async ({ request }) => {
+    const group = await (await request.get('/api/resources?group=food')).json();
+    expect(group.total).toBe(2);
+    expect(group.resources.every((r) => r.group === 'food')).toBeTruthy();
+
+    const county = await (await request.get('/api/resources?county=Brevard')).json();
+    expect(county.total).toBe(3);
+    expect(county.resources.every((r) => r.county === 'Brevard')).toBeTruthy();
+
+    const q = await (await request.get('/api/resources?q=pantry')).json();
+    expect(q.total).toBe(2);
+    expect(q.resources.every((r) => /pantry/i.test(r.name))).toBeTruthy();
+  });
+
+  test('/api/resources sorts by distance when coordinates are given', async ({ request }) => {
+    const body = await (await request.get('/api/resources?lat=28.61&lng=-80.81&limit=3')).json();
+    expect(body.returned).toBe(3);
+    expect(body.resources[0].id).toBe('ci-3');
+    expect(body.resources[0].distanceMiles).toBe(0);
+    const distances = body.resources.map((r) => r.distanceMiles);
+    for (let i = 1; i < distances.length; i += 1) {
+      expect(distances[i]).toBeGreaterThanOrEqual(distances[i - 1]);
+    }
+  });
 });
