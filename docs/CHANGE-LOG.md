@@ -8,7 +8,7 @@ Repo: `/home/ubuntu/baseimpact-org` · Production domain: `https://baseimpact.or
 
 **Deployment status (2026-12-26, forty-sixth):** Live via `cf deploy` with Worker `77e9b6af-1c77-47d3-897f-a1ed3133bfb5` (accept `closed-or-moved` reports for listings removed from the directory; `schema_version`/`generated_at` on the `/operations` JSON backup; source commit `8a06e4d`). Before that: `0e4f78b7-1f2e-4855-afa2-edd927eb471a` (reports contact redaction + `/reports/` CLS fix). Production suites: 82 passed, 0 failed. Local `main` is 87 commits ahead of `origin/main`; the push remains blocked by the cron approval gate.
 
-**Deployment status (2026-12-26, forty-seventh):** Live via `cf deploy` with Worker `31ff48a6-4933-4b32-ac42-cba39957d67b` (picture band reserves a 3:2 box, eager/high band images, two band-optimized WebP variants, CLS regression test; source commit `05e139e`). Before that: `77e9b6af-1c77-47d3-897f-a1ed3133bfb5`. Production suites: 83 passed, 0 failed. Local `main` is 90 commits ahead of `origin/main` (code deploy `05e139e` plus two record-only docs commits); the push remains blocked by the cron approval gate.
+**Deployment status (2026-12-26, forty-seventh):** Live via `cf deploy` with Worker `31ff48a6-4933-4b32-ac42-cba39957d67b` (picture band reserves a 3:2 box, eager/high band images, two band-optimized WebP variants, CLS regression test; source commit `05e139e`). Before that: `77e9b6af-1c77-47d3-897f-a1ed3133bfb5`. Production suites: 83 passed, 0 failed. Local `main` is ahead of `origin/main` (code deploy `05e139e` plus record-only docs commits); the push remains blocked by the cron approval gate.
 
 ## 2026-12-26 (forty-fifth) — reports contact redaction + `/reports/` CLS fix; deployed
 
@@ -122,14 +122,13 @@ Repo: `/home/ubuntu/baseimpact-org` · Production domain: `https://baseimpact.or
   `npm audit` 0.
 
 **Git/blocker:** commit `05e139e` on `perf/picture-band-layout-stability`,
-fast-forward merged to local `main` (**90 ahead, 0 behind** of `origin/main`,
-including the two record-only docs commits `5526109` and `cebc80d`; the code
-deploy is `05e139e`). `git push origin
+fast-forward merged to local `main` (**ahead, 0 behind** of `origin/main`; the
+code deploy is `05e139e`, plus record-only docs commits). `git push origin
 main` is blocked by the cron approval gate (no user present; not retried by
 another route); the remote sync and CI/Dependabot wait for a human.
 Production carries and verifies the change.
 
-**Recommendations:** (1) human-push `main` (90 commits) and run
+**Recommendations:** (1) human-push `main` (it is ahead of `origin/main`; record-only docs commits included) and run
 Actions/Dependabot; (2) `/operations/` CLS 0.122 unchanged (internal,
 client-rendered shell — server-render the PIN/setup shell if desired);
 (3) resolve/document-close report #1 (`res-1`); (4) empty-boards decision;
