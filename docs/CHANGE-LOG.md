@@ -35,6 +35,37 @@ Repo: `/home/ubuntu/baseimpact-org` · Production domain: `https://baseimpact.or
 
 **Previous tasks:** still helpful — human push/merge/deploy of this fix, the `res-31`/`res-83` duplicate review, the data-hygiene worksheet, report #1, Turnstile/CRM options, directory SSR pagination, wishlist stock counts. Retired — the wishlist item verification, the jobs double-encode defect, the stale deployment-header claim, the separate per-row data backlog, the "careersource pages 403 to curl" note, the distribution-runbook gap, the Playwright browser-binary note, the bare-dev links failure, the "full-site sweep is flaky" impression, the "a11y sweep needs a manually started server" limitation, and the "`/sitemap.xml` 404" defect (fixed by the endpoint; the middleware and `_redirects` variants were tested and rejected).
 
+## 2026-12-25 (twenty-eighth) — Workforce Hub links use the canonical `/workforce/`; local 63/63, preview 28/28, sweep 70/70 (no deploy; push gated)
+
+**What changed:**
+- `src/components/Navigation.astro` and the jobs page's "Workforce help" CTA: `href="/workforce"` → `/workforce/`. `/workforce` is a static page and 307-redirects to `/workforce/`; linking the canonical trailing-slash URL removes the hop from every nav and jobs page.
+- `tests/smoke.spec.mjs`: adds "workforce hub is linked with its canonical trailing slash", asserting the jobs page links `/workforce/` (and no `/workforce`), and that `/workforce/` returns 200. This branch also carries the `/sitemap.xml` endpoint and its test from run 27.
+- `docs/CHANGE-LOG.md`: this record. Code commit `1e9d4a6` (combined with `328f475` + `23b5772`).
+
+**Verification:**
+- `npm run build` passes.
+- Local `npm run test:all`: **63/63 passed, 0 failed** — smoke 28/28 (sitemap + new workforce tests), a11y 18/18, directory 13/13, intake 2/2, links 1/1, operations 1/1.
+- Built preview (`BUILD_PREVIEW=1 npm run test:smoke`): **28/28**, including both new tests.
+- `npm run test:a11y:all`: **70/70 pages clean**, exit 0.
+- Preview: `/workforce/` 200; `/workforce` 307 → `/workforce/` (unchanged for typed non-canonical URLs; links no longer use it); `/sitemap.xml` 301 → `/sitemap-index.xml`.
+- `/api/stats`: 229 resources, 14 service types, 24/7, `database`. D1 remote: 0 pending help, 0 pending submissions, 0 test rows, 1 open report (`res-1`, untouched), 8 never-verified, 14 no-phone. No data edits.
+  - A manual `POST /api/wishlist-vote` check wrote 1 vote + 1 rate-limit row; both were deleted and verified gone (item 1 count 0, no today rows). Production API restored.
+  - Preview-only: `/api/wishlist-status` and `/api/wishlist-vote` return 500 under `astro preview` because no D1 binding is injected; `/api/stats` falls back. Production returns 200 (verified). This does not affect the page sweep or production.
+- Headers/redirects unchanged: HSTS, CSP report-only, XFO/DENY, RP/PP; `/jobs/`→`/jobs-training/`, `/lifeline/`→`/id-and-phone/`, `/search/`→`/directory` 301s; `/sitemap.xml` still 404 on production (fix not deployed).
+- Mobile Lighthouse unchanged band (previous 3-run median): home 1.00/1600/50/0; directory ~0.90/1700/380/0.001 — within budget.
+
+**Git/blocker:**
+- Branch `fix/sitemap-xml-redirect` contains the sitemap endpoint (`328f475`), run-27 docs (`23b5772`), and the link fix (`1e9d4a6`); it was fast-forward merged to local `main` (61 commits ahead of `origin/main`). The separate `fix/workforce-canonical-link` (`2bbbb73`) is superseded and was not merged (its change is in `1e9d4a6`/main). `git push origin main` is blocked by the cron approval gate (no user present). Production still runs `deb3eda1-5400-4274-9aa9-a406cc8222a0`, with `/sitemap.xml` 404 and nav `/workforce` until a human pushes/deploys.
+
+**Recommendations:**
+1. Human: `git push origin main` (main contains both fixes, 61 commits ahead of `origin/main`), then `npm run deploy`; run `BASE_URL=https://baseimpact.org npm run test:all` (expect 66/66 with both new tests) and re-curl `/sitemap.xml` (301) and `/workforce/` (200).
+2. Work the worksheet (8 candidates, 14 no-phone, 1 open report) via CLI/official sites; no invented data. Follow up `res-tech-6` (502); treat `res-findhelp-1` as a bot challenge.
+3. Set `TURNSTILE_SECRET` or keep/document the review-gated fallback.
+4. Server-side directory pagination/incremental render remains the only expected fix for the directory TBT/LCP band.
+5. Optionally configure `CRM_OPPORTUNITIES_URL` + Access tokens only if the CRM feed is wanted instead of the Workforce Hub.
+
+**Previous tasks:** still helpful — human push/merge/deploy of this combined branch, the `res-31`/`res-83` duplicate review, the data-hygiene worksheet, report #1, Turnstile/CRM options, directory SSR pagination, wishlist stock counts. Retired — the non-canonical `/workforce` link (fixed here), the `/sitemap.xml` 404 (fixed by the committed endpoint, still awaiting deploy), the separate `fix/workforce-canonical-link` branch (superseded by the combined branch), the wishlist item verification, the jobs double-encode defect, the stale deployment-header claim, the separate per-row data backlog, the "careersource pages 403 to curl" note, the distribution-runbook gap, the Playwright browser-binary note, the bare-dev links failure, the "full-site sweep is flaky" impression, and the "a11y sweep needs a manually started server" limitation.
+
 ## 2026-12-25 (twenty-sixth) — a11y sweep is self-contained; local 61/61, production 64/64, sweeps 70/70 (no deploy; push gated)
 
 **What changed:**
