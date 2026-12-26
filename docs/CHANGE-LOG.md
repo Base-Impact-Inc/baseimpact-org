@@ -2,7 +2,36 @@
 
 Repo: `/home/ubuntu/baseimpact-org` · Production domain: `https://baseimpact.org` (only domain)
 
-> **Deployment status (2026-12-25):** Live via `cf deploy` with Astro 7.5.3 / @astrojs/cloudflare 15. Latest live version `cbe94014-dc8f-4d98-bc94-bc52014d56f1` (jobs page double-encode fix + regression test; source commit `4d05f38`). Before that: `d780ab28-9d05-4d36-9c03-bfb1682368b7` (operations round trip + persistent restore panel; it includes the eighth run's `3a1265ef-8d85-47c8-b589-92de9dad21dc` and every prior source fix). Previous: `417dfd01-0689-4b93-8f62-2e4c5b6ad9e8` (duplicate CoC post drafted + sitemap no-redirect test). `fa4e3f90-470e-4cb9-87d9-38f92c7daef1` (filter toggle accessible-name fix), `936eed47-68c2-494e-b086-0124ae280c30` (directory no-reappend render), `e27f7ffb-b174-48ad-a10c-14b0c2371373` (jobs transit/SNAP cards), `fa9cb298-cd2f-4fe1-9a6a-77966e47315b` (directory CPU cache + service-worker header fix), `021e692c-f220-475f-8049-a0039ce139ec` (directory cache), `9445edca-2b08-4499-ada4-4787d907a7f1` (CSP analytics origin), `e7a5fe8a-5673-4242-92fe-c480b1abefee` (OG images), upgrade deploy `908198de-aa7b-4e7c-8dea-2aad2c0ae258`. To redeploy: `npm run deploy`. The eighth run's `3a1265ef` is included in d780ab28; `4d05f38` (fifteenth run) is the first source change deployed after d780ab28.
+> **Deployment status (2026-12-25):** Live via `cf deploy` with Astro 7.5.3 / @astrojs/cloudflare 15. Latest live version `deb3eda1-5400-4274-9aa9-a406cc8222a0` (full-site a11y sweep + prose link/headline contrast fixes; source commit `6e52cf4`). Before that: `cbe94014-dc8f-4d98-bc94-bc52014d56f1` (jobs page double-encode fix + regression test; source commit `4d05f38`). Before that: `d780ab28-9d05-4d36-9c03-bfb1682368b7` (operations round trip + persistent restore panel; it includes the eighth run's `3a1265ef-8d85-47c8-b589-92de9dad21dc` and every prior source fix). Previous: `417dfd01-0689-4b93-8f62-2e4c5b6ad9e8` (duplicate CoC post drafted + sitemap no-redirect test). `fa4e3f90-470e-4cb9-87d9-38f92c7daef1` (filter toggle accessible-name fix), `936eed47-68c2-494e-b086-0124ae280c30` (directory no-reappend render), `e27f7ffb-b174-48ad-a10c-14b0c2371373` (jobs transit/SNAP cards), `fa9cb298-cd2f-4fe1-9a6a-77966e47315b` (directory CPU cache + service-worker header fix), `021e692c-f220-475f-8049-a0039ce139ec` (directory cache), `9445edca-2b08-4499-ada4-4787d907a7f1` (CSP analytics origin), `e7a5fe8a-5673-4242-92fe-c480b1abefee` (OG images), upgrade deploy `908198de-aa7b-4e7c-8dea-2aad2c0ae258`. To redeploy: `npm run deploy`. The eighth run's `3a1265ef` is included in d780ab28; `4d05f38` (fifteenth run) is the first source change deployed after d780ab28.
+
+## 2026-12-25 (twenty-fourth) — full-site a11y sweep (70/70 live) and three a11y fixes deployed
+
+**What changed:**
+- `scripts/a11y-sweep.mjs` (new): walks `/sitemap-index.xml` → `/sitemap-0.xml` and runs axe-core 4.14 (WCAG 2.1 A/AA tags) on every published URL in Chromium, sequentially, against a built preview or `BASE_URL`. It honours `BASE_URL` (rewrites canonical sitemap URLs to the target origin), records per-page results in `test-results/a11y-sweep.json`, and exits nonzero on any violation. The site's single third-party YouTube iframe is excluded with a recorded reason; the embed itself carries a proper `title`.
+- `package.json`: `test:a11y:all` = the sweep.
+- `tests/a11y.spec.mjs`: WCAG matrix 13 → 16 routes (`/community`, `/stories`, `/share-your-story` added — the three pages the sweep first flagged).
+- `src/styles/global.css`: the WCAG 1.4.1 prose rule now covers `.link-fancy-accent` as well as `.link-fancy`; it previously only applied to the non-accent class, so accent-coloured inline links stayed colour-only.
+- `src/pages/community.astro`, `src/pages/stories.astro`: headline accent span `--color-accent` (#1717e5 on #000, 2.29:1 — below 3:1 for large text) → `--color-signal` (#8b8bf7).
+- `src/pages/share-your-story.astro`: the two consent-form contact links (`tel:`, `mailto:`) get a persistent `underline` instead of `hover:underline` only.
+- `docs/CHANGE-LOG.md`, `docs/accessibility-compliance-report.md`: this record and a new "Full-site sweep" section (findings, fixes, iframe exclusion, sign-off update).
+
+**Verification:**
+- `npm run build` passes.
+- First full sweep (before fixes): 65/70 clean — `/accessibility/` (link-in-text-block, 2 nodes), `/share-your-story/` (same, 2 nodes), `/community/` (color-contrast, 1 node), `/stories/` (same, 1 node), and `/blog/november-weather-shelter-response/` (3 third-party YouTube nodes).
+- After fixes, built preview: **70/70 clean**. After deploy, production: **70/70 clean**.
+- Local `npm run test:all`: **61/61 passed, 0 failed** — smoke 26/26, a11y 18/18 (16 routes + 2), directory 13/13, intake 2/2, links 1/1, operations 1/1.
+- Production after deploy: **64/64 passed, 0 failed** — smoke 29/29, a11y 18/18, directory 13/13, intake 2/2, links 1/1, operations 1/1. Before the deploy the same suite was 61/61 with 3 expected failures on the three pages the fix had not reached yet.
+- `npm run perf:lighthouse`: home **0.99 / LCP 1600 / TBT 70 / CLS 0**; `/directory/` **0.91 / 1700 / 340 / 0.003** — both within budget. The directory stays in its known 0.86–0.92 band; one run, not claimed as an improvement.
+- `npm audit`: **0** (prod + dev).
+- Headers/redirects/sitemap unchanged and good: HSTS, CSP report-only, XFO/DENY, RP/PP on `/`, `/directory/`, `/technology-access/`; `/jobs/`→`/jobs-training/`, `/lifeline/`→`/id-and-phone/`, `/search/`→`/directory` 301s; sitemap 70 URLs.
+- `/api/stats`: 229 resources, 14 service types, 24/7, `database`. D1 remote: 229 resources, 8 never-verified, 14 no-phone, 0 pending help, 0 pending submissions, 1 open report (`res-1`, untouched). No data edits, no test rows.
+- Deployed with `npm run deploy` → Worker version `deb3eda1-5400-4274-9aa9-a406cc8222a0` (source commit `6e52cf4`). Live verified by the production suite and the live sweep.
+
+**Git/blocker:** branch `fix/a11y-sweep-and-prose-contrast`, commit `6e52cf4`, fast-forward merged to local `main`. `git push origin main` is blocked by the cron approval gate (no user present; not retried by another route), so the commit is local-only and GitHub Actions/Dependabot have not re-run. The Cloudflare deploy is independent of git and is live.
+
+**Recommendations:** (1) human-push `main` so Actions/Dependabot see the change; (2) run `npm run test:a11y:all` periodically — ~70 s for 70 pages, so it is not in `test:all`; (3) work the data-hygiene worksheet (8 candidates, 14 no-phone, report #1) with no invented data; (4) server-side directory pagination/incremental render remains the only expected fix for the directory TBT/LCP band; (5) wishlist stock counts and the Turnstile/CRM options as previously noted.
+
+**Previous tasks:** still helpful — human push/Dependabot confirmation, the data-hygiene worksheet, report #1, Turnstile/CRM options, directory SSR pagination, wishlist stock counts. Retired — the wishlist item verification, the jobs double-encode defect, the stale deployment-header claim, the separate per-row data backlog, the "careersource pages 403 to curl" note, the distribution-runbook gap, the Playwright browser-binary note, the bare-dev links failure. New this run: the "third-party YouTube iframe in the a11y sweep" note is closed by a documented exclusion, not a site defect.
 
 ## 2026-12-25 (twenty-third) — wishlist added to the a11y matrix; full suites green (tests only; no deploy)
 
