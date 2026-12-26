@@ -241,6 +241,19 @@ test('sitemap URLs all resolve', async ({ request }) => {
   expect(bad, `non-200 or redirecting sitemap URLs: ${bad.join(', ')}`).toEqual([]);
 });
 
+test('/sitemap.xml redirects to the sitemap index', async ({ request }) => {
+  const res = await request.get('/sitemap.xml', { maxRedirects: 0 });
+  expect(res.status(), '/sitemap.xml should 301 to the index').toBe(301);
+  const headers = res.headers();
+  expect(headers.location, 'redirect location').toContain('/sitemap-index.xml');
+  expect(headers['strict-transport-security'], 'HSTS on redirect').toContain('max-age=');
+  // The sitemap files are build artifacts, so the target only exists when
+  // serving a build (production or `npm run test:links`).
+  if (!PROD) return;
+  const idx = await request.get('/sitemap-index.xml');
+  expect(idx.status(), 'sitemap index should return 200').toBe(200);
+});
+
 test('sitemap excludes retired roots', async ({ request }) => {
   test.skip(!PROD, 'Sitemap is generated in the build artifact, not the dev server');
   test.setTimeout(30_000);
