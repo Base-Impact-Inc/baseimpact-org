@@ -14,6 +14,31 @@ Repo: `/home/ubuntu/baseimpact-org` · Production domain: `https://baseimpact.or
 
 **Deployment status (2026-12-26, fiftieth):** Live via `cf deploy` with Worker `1e6682a3-25d3-4e83-b7a2-68aa3e43d988` (single-grid contract: removed the dead `#clear-all-filters-mobile` lookup from `public/js/directory.js`, added the "single-grid contract" regression test and `docs/directory-contract.md`; source commit `073aaea`). Before that: `2d2b9dc3-2fff-4c20-a74e-a3ac9c48773b`. Production suites: 86 passed, 0 failed. Local `main` ahead of `origin/main`; push blocked by the cron approval gate.
 
+**Deployment status (2026-12-26, fifty-first):** Live via `cf deploy` with Worker `86cc4738-3c09-4cd7-867a-e5e47c3514cf` (`/operations` server-rendered PIN shell; source commit `aaee863`). Before that: `1e6682a3-25d3-4e83-b7a2-68aa3e43d988`. Production full suite: 89 passed, 0 failed, 0 skipped; `/operations/` mobile Lighthouse CLS 0.122 → 0.001. Full record: `docs/run-51-operations-ssr-shell-2026-12-26.md`. Local `main` ahead of `origin/main`; push blocked by the cron approval gate.
+
+## 2026-12-26 (fifty-first) — /operations server-rendered PIN shell; CLS 0.122 → 0.001; deployed
+
+**What changed:**
+
+- `src/pages/operations.astro`: server-rendered the PIN setup card inside `#ops-app` (same markup as `pinSetupHtml()`), and changed the script's `render()` to reuse an existing `#pin-form` through a new `bindPinSetup()` instead of replacing the shell. The old empty-shell replacement pushed the privacy section down (Lighthouse CLS 0.122).
+- `tests/operations.spec.mjs`: new tests for the SSR shell (initial HTML carries the card; setting a PIN from the first-paint form reaches the app), invalid-PIN handling, and the no-JS fallback (inert shell hidden, explanatory message shown).
+- `docs/run-51-operations-ssr-shell-2026-12-26.md` (new) + this record + the deployment-status line.
+
+**Verification:**
+
+- Build passes. Local `npm run test:all`: 83 passed, 0 failed, 6 skipped (smoke 35 with dev-server sitemap skips; operations 4 incl. the new tests).
+- Production full suite after deploy: 89 passed, 0 failed, 0 skipped (smoke 41, a11y 18, directory 15, intake 2, links 9, operations 4).
+- Mobile Lighthouse, production `/operations/`, 3-run median: 0.99 / LCP 900ms / TBT 110ms / CLS 0.001 (was 0.95 / 900 / 100 / 0.122, budget fail). Budget now passes.
+- `/api/stats`: 229/14/24-7/database. D1 remote: 229, 0 pending help, 0 pending submissions, 0 test rows, 8 never-verified, 14 no-phone, 1 open report. No data edits. `npm audit --omit=dev`: 0.
+- Headers/redirects/sitemap unchanged and good; `/jobs-training/` 110 roles / 18 shown; `/workforce/` and `/find-work/` 200.
+- Deploy: Worker `86cc4738-3c09-4cd7-867a-e5e47c3514cf` (previous `1e6682a3`); only `/operations/index.html` and its script chunk re-uploaded.
+
+**Git/blocker:** commit `aaee863` on `fix/operations-pin-shell-cls`, ff-merged to local `main`. `git push origin main` is blocked by the cron approval gate (no user present), so remote sync/CI waits for a human; production carries and verifies the change.
+
+**Recommendations:** (1) human-push `main`; (2) `/operations/` CLS is fixed and regression-tested — keep the SSR shell/no-JS fallback on future edits; (3) data hygiene remains a human task (8 candidates, 14 no-phone, `res-1`, `res-tech-6` 502, `res-findhelp-1` bot challenge) — no invented data; (4) wishlist stock counts (19 null) or confirm intentional; (5) optional `TURNSTILE_SECRET`, review-gated fallback is production; (6) directory SSR pagination watch only (TBT 290ms, 0.93); (7) `CRM_OPPORTUNITIES_URL` only if the CRM feed is wanted.
+
+**Previous tasks:** still helpful — human push/Dependabot, data-hygiene worksheet, report #1, wishlist stock counts, Turnstile/CRM options, directory SSR pagination. Retired — the `/operations/` client-rendered empty shell / CLS 0.122 (fixed and regression-tested).
+
 ## 2026-12-26 (forty-fifth) — reports contact redaction + `/reports/` CLS fix; deployed
 
 **What changed:**
