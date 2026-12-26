@@ -2158,3 +2158,40 @@ worksheet, `res-1`/duplicate review, Turnstile/CRM, directory SSR pagination,
 manual `AGENTS.md` sync. Retired — the link-audit 404 backlog (fresh audit: 0
 broken), the jobs UTC timestamp gap (fixed and regression-tested), and the
 `/reports/` reporter-email exposure (redacted and tested).
+
+## 2026-12-26 (run 73) — Leaflet lazy-load test counts icons as library; hardened; test-only
+
+**What changed:**
+- `tests/directory.spec.mjs`: the "loads Leaflet only when the map view is opened"
+  test counted every `unpkg.com/leaflet` request, including the two cacheable marker
+  icons. A cold image cache on a second map open could re-fetch them and fail the
+  "no re-download" assertion with a 4 → 6 delta that was never the library. The test
+  now counts only `leaflet.css` / `leaflet.js`. No production, Worker, D1, or copy
+  change — the lazy-load behavior it guards was already correct.
+- `docs/run-73-leaflet-test-hardening-2026-12-26.md` (new) + this record.
+
+**Verification:**
+- Build passes. Local `npm run test:all`: **97 passed, 0 failed, 6 skipped
+  (production-only)** — smoke 43, mobile 3, a11y 20, directory 15, intake 2,
+  links 9, operations 5.
+- Production full suite after the test change: **103 passed, 0 failed, 0 skipped**
+  (smoke 49, mobile 3, a11y 20, directory 15, intake 2, links 9, operations 5).
+  Directory spec 15/15 three runs in a row.
+- Probes against dev and production with the test's exact toggles: first map open
+  = 4 requests (css, js, 2 icons); toggle back = still 4, 0 library re-requests, no
+  navigation, no map re-init. Production `/js/directory.js` is byte-identical to the
+  working copy (52,383 bytes), so the failure was not a stale build.
+- `/api/stats`: 229/14/24-7/database. D1 remote: 229, 0 pending help, 0 pending
+  submissions, 0 test rows; queue 8 never-verified, 14 no-phone (13 with websites),
+  5 no-website, 1 open report (`res-1`). No data edits.
+- `npm audit` (prod + dev): 0. `check:data-duplicates:strict` exits 1 on the known
+  `res-31`/`res-83` group (human decision pending; no merge).
+- Headers/redirects/sitemap unchanged and good; `/jobs-training/` 110 roles, fresh
+  `fetchedAt`, 18 cards; `/workforce/`, `/find-work/`, `/operations/` 200.
+- Mobile Lighthouse not re-run: no production or layout change; the directory SSR
+  band (0.92 / ~1700 / ~300 TBT / ~0.001) is unchanged and within budget.
+
+**Git/blocker:** commit `3e5a572` on `improve/directory-leaflet-test-hardening`,
+ff-merged to local `main`. `git push origin main` is blocked by the cron approval
+gate (no user present), so remote sync/CI/Dependabot wait for a human. No deploy —
+test-only, and production already carries the behavior the test covers.
