@@ -19,6 +19,7 @@
     "test:directory": "playwright test tests/directory.spec.mjs",
     "test:operations": "playwright test tests/operations.spec.mjs",
     "test:smoke": "playwright test tests/smoke.spec.mjs",
+    "test:mobile": "playwright test tests/mobile-layout.spec.mjs",
     "test:a11y": "playwright test tests/a11y.spec.mjs",
     "test:intake": "playwright test tests/intake.spec.mjs",
     "test:links": "npm run build && BUILD_PREVIEW=1 npx playwright test tests/links.spec.mjs",
@@ -28,7 +29,7 @@
     "check:data-duplicates": "node scripts/check-duplicates.mjs",
     "check:data-duplicates:strict": "node scripts/check-duplicates.mjs --strict",
     "check:link-patch": "python3 scripts/check-production-link-patch.py docs/resource-link-audit.csv docs/production-link-patch-2026-12-26.sql",
-    "test:all": "npm run test:smoke && npm run test:a11y && npm run test:directory && npm run test:intake && npm run test:links && npm run test:operations",
+    "test:all": "npm run test:smoke && npm run test:mobile && npm run test:a11y && npm run test:directory && npm run test:intake && npm run test:links && npm run test:operations",
     "test:prod": "BASE_URL=https://baseimpact.org npm run test:all",
     "deploy": "npm run build && npx cf deploy"
   },
