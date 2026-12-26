@@ -67,15 +67,23 @@ Do not rely on `wrangler pages deploy` for production.
 
 ## 4. Editing complex components without breaking them
 
-`src/components/DirectoryApp.astro` has a **dual desktop/mobile structure** driven by
-`public/js/directory.js`. The JS queries these IDs and silently no-ops if they are missing:
+`src/components/DirectoryApp.astro` renders a **single** `#resource-grid`; the mobile layout is
+the same grid under responsive CSS. `public/js/directory.js` queries these IDs (each exactly
+once in the SSR HTML; the JS silently no-ops if missing) — the verified list and the retired
+two-grid IDs are in `docs/directory-contract.md`:
 
-- `resource-grid` (desktop list), `resource-grid-mobile` (mobile list)
-- `mobile-list`, `mobile-map`, `view-list`, `view-map`
-- `map-container`, `map-container-mobile`, `map-legend`, `map-legend-mobile`
-- `resource-data` (JSON island via `set:html`), `results-count`, `results-count-mobile`
-- `load-more`, `load-more-mobile`, `pagination`, `empty-state`, `saved-bar`
-- chip groups: `.chip-group button[data-group]`, `.map-legend-chip`
+`clear-all-filters`, `clear-saved`, `county-filter`, `distance-mode`, `empty-state`,
+`export-saved`, `filter-bar`, `filter-collapse`, `filter-summary-count`, `filter-toggle`,
+`load-more`, `load-sentinel`, `load-spinner`, `load-status`, `location-status`,
+`map-container`, `map-legend`, `open-now`, `pagination`, `print-list`, `radius-select`,
+`resource-data`, `resource-grid`, `results-count`, `save-all-btn`, `saved-bar`,
+`saved-count`, `search-clear`, `search-input`, `sort-select`, `state-filter`,
+`use-location-btn`, `view-list`, `view-map`, `viewing-text`, `zip-input`
+
+Retired from the older dual structure and must not come back:
+`resource-grid-mobile`, `mobile-list`, `mobile-map`, `map-container-mobile`,
+`map-legend-mobile`, `results-count-mobile`, `load-more-mobile`, `pagination-mobile`,
+`empty-state-mobile` (and the dead `#clear-all-filters-mobile` lookup).
 
 Rules:
 
@@ -83,12 +91,13 @@ Rules:
   version: `git show <good-commit>:src/components/DirectoryApp.astro > /tmp/baseline.astro`.
   Edit that, then verify counts, rather than stacking patches on a drifted working tree.
 - **Never duplicate interactive IDs.** After every edit:
-  `grep -c 'id="load-more"' src/components/DirectoryApp.astro` must be 1 (and
-  `load-more-mobile` 1). Repeat for all IDs above. Duplicates were introduced on 2026-11-26.
+  `grep -c 'id="resource-grid"' src/components/DirectoryApp.astro` must be 1, and every
+  core ID in `docs/directory-contract.md` must be 1. The retired `*-mobile` IDs must be 0.
+  `tests/directory.spec.mjs` "single-grid contract" enforces this.
 - **Never nest a script inside a `<script src=...>` tag.** Inline JS must be its own
   `<script is:inline>` block. A `<script src="...">` with body content does not execute.
-- **Keep both grids in sync.** Any card/list change applies to `resource-grid` and
-  `resource-grid-mobile` identically. The JS hides one and shows the other via the view toggle.
+- **One grid.** Mobile is the same `#resource-grid` under responsive CSS; don't add a second
+  grid or reintroduce `*-mobile` IDs. Any card change applies to that one grid.
 - **One resource per row:** use `grid-cols-1` (not `sm:grid-cols-2 lg:grid-cols-3`) and full
   width. A 3-column grid inside the `1fr` half of a `1fr_420px` split is what produced the
   "narrow cards, address won't wrap" complaint. Remove the split if a single full-width list
