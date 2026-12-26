@@ -382,6 +382,43 @@ test('workforce hub is linked with its canonical trailing slash', async ({ page,
   expect(canonical.status(), '/workforce/ should return 200').toBe(200);
 });
 
+test('jobs page renders the Workforce Hub feed with real cards or an honest fallback', async ({ page }) => {
+  // Regression guard for the CRM/hub wiring: /jobs-training/ must show the
+  // Workforce Hub's live roles (title + Apply action) or, if both sources are
+  // unavailable, the explicit "Live feed warming up" fallback. It must never
+  // render an empty grid or an unfilled value.
+  const res = await page.goto('/jobs-training/');
+  expect(res?.status()).toBe(200);
+
+  const text = await page.locator('body').innerText();
+  expect(text).not.toMatch(/\bundefined\b|\bNaN\b/);
+
+  const liveSection = page
+    .locator('section')
+    .filter({
+      has: page.getByRole('heading', { name: 'Live jobs from the Workforce Hub' }),
+    });
+
+  if ((await liveSection.count()) === 0) {
+    expect(text).toContain('Live feed warming up');
+    return;
+  }
+
+  const intro = await liveSection.locator('p').first().innerText();
+  const match = intro.match(/(\d+)\s+open roles/);
+  expect(match, 'live intro should state the role count').not.toBeNull();
+
+  const total = Number(match[1]);
+  const cards = liveSection.locator('.lp-card');
+  expect(await cards.count()).toBe(Math.min(total, 18));
+
+  for (const i of [0, (await cards.count()) - 1]) {
+    const card = cards.nth(i);
+    await expect(card.getByRole('heading', { level: 3 })).not.toHaveText('');
+    await expect(card.getByRole('link', { name: 'Apply' })).toBeVisible();
+  }
+});
+
 test('wishlist reports stock as not reported when counts are unavailable', async ({ page }) => {
   // Wishlist inventory is staff-entered. When no count exists the page must
   // say "Not reported"/"Staff update pending" rather than implying the item

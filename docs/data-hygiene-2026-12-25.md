@@ -324,3 +324,20 @@ The old HEAD-only audit misreported HEAD quirks, and the run-58 record's
   the old URLs on `res-apd-1`, `cand-expand-012`, and `res-88`.
 - Backlog unchanged: 8 never-verified candidates, 14 no-phone rows, 1 open
   report (`res-1`). No production data was edited.
+
+## 13. `/reports/` reporter-contact exposure — resolved (run 69, 2026-12-26)
+
+Section 11 above is **superseded**. `src/pages/api/report.ts` drops the `email`
+column from every public representation (`const reports = (result.results || [])
+.map(({ email, details, ...rest }) => ...)`) and redacts email patterns inside
+free-text `details` with `[contact redacted]`. Smoke tests 36 and 37
+("public report API never exposes reporter contact details" and "/reports page
+never renders a raw reporter contact") assert this against production, and
+`/reports/` copy already states that reporter names and contact details stay
+with the review team and are never shown on the page.
+
+- No data was edited; report #1 (`res-1`) remains open and untouched.
+- Recommendation 11.1–11.3 is retired: no Access restriction or redaction code
+  change is needed for the current exposure. If reports ever become
+  confidential, revisit only that decision; the current design assumes public
+  transparency with redacted reporter contact details.
