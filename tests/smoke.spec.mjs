@@ -197,6 +197,28 @@ test.describe('production routes and metadata', () => {
     await expect(liveSection.getByText(/SNAP-eligible/).first()).toBeVisible();
   });
 
+  test('find-work gig board renders live rows or clearly-labelled samples, never blank', async ({ page }) => {
+    // The gig board reads D1 and falls back to bundled examples only when the
+    // table is empty or unreachable. Guard the fallback so an empty board never
+    // renders blank, and so live rows are never labelled as samples.
+    await page.goto('/find-work/');
+    const board = page.locator('section').filter({ has: page.locator('#wb-heading') });
+    await expect(board.getByRole('heading', { name: 'Job gig board' })).toBeVisible();
+
+    const liveCount = board.getByText(/\d+ open gigs?$/);
+    const hasLive = (await liveCount.count()) > 0;
+    const hasSampleLabel = await board
+      .getByText(/Showing sample listings until live postings are loaded\./)
+      .isVisible()
+      .catch(() => false);
+
+    expect(hasLive || hasSampleLabel, 'board must be labelled live or as samples').toBe(true);
+    expect(await board.locator('article').count(), 'board should not be blank').toBeGreaterThan(0);
+    if (hasLive) {
+      expect(hasSampleLabel, 'live rows must not be presented as samples').toBe(false);
+    }
+  });
+
   test('lifeline page is a phone-program page, not a job page', async ({ page }) => {
       await page.goto('/lifeline');
       const body = (await page.locator('body').innerText()).toLowerCase();
