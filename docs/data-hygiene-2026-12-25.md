@@ -298,3 +298,29 @@ Options for a human decision:
 
 No rows were edited and no deploy was made for this observation; it needs a
 product/privacy decision before any code change.
+
+## 12. Link audit tool corrected + 3 more dead URLs repaired locally — 2026-12-26 (run 59)
+
+The old HEAD-only audit misreported HEAD quirks, and the run-58 record's
+21-slot/10-URL summary did not carry three real dead URLs into its patch.
+`scripts/audit-resource-links.py` now supports `--local`, falls back from HEAD
+404/410/5xx to GET, and treats a 200 that lands on `/404` as a broken soft-404.
+
+- Corrected local audit **before** the run-59 patch: **6 broken / 3 URLs**
+  (`res-apd-1` apply x2, `cand-expand-012` APD customers x1, `res-88` grace
+  pantry x3). The old HEAD-only audit showed 14/6, including 8 false positives
+  (Titusville 6092 x6, `res-mil-2` `source_url` x1).
+- Local D1 patch (3 rows / 6 fields) applied; **production untouched**.
+- After the patch: immediate re-run 3/1 (the new APD apply URL was rate-limited
+  to a 315-byte 404); after a 90s wait and re-run: **0 broken / 0 URLs**
+  (470 ok, 183 blocked, 6 error, 13 other-http).
+- HTTP: APD apply page **200 / 176,226 bytes** (also 200 twice before the
+  rate-limit window); Grace pantry **200 / 492,124 bytes**, title "Grace Pantry ·
+  Grace Life Church", content confirms Mondays 9:00am / Simon Cole / Rockledge.
+  Old APD `/services/apply.htm`, `/customers/services/`, and
+  `gracebrevard.org/grace-pantry` are 404.
+- Production patch: the run-58 block plus this 6-field block (see
+  `docs/run-59-link-audit-tool-and-repairs-2026-12-26.md`). Remote D1 still has
+  the old URLs on `res-apd-1`, `cand-expand-012`, and `res-88`.
+- Backlog unchanged: 8 never-verified candidates, 14 no-phone rows, 1 open
+  report (`res-1`). No production data was edited.

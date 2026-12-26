@@ -1913,4 +1913,27 @@ Leaflet payload (run 23); the `/reports/` email exposure (run 45).
 
 **Recommendations:** (1) human applies the 20-slot patch through the normal data-entry path, then re-runs the link audit (expect only `res-mil-2` `source_url` 404 to remain); (2) trace a live replacement for that militaryonesource URL; (3) human-push main; (4) directory SSR pagination watch; (5) optional Turnstile/CRM.
 
-**Previous tasks:** still helpful — human push/Dependabot, data-hygiene worksheet, report #1, Turnstile/CRM options, directory SSR pagination, `/jobs/index.astro` dead-code decision. Retired — run 57 stale sample posted dates (closed by the c46c4553 deploy); run 56 `/jobs/matches/` stub; run 55 signup handler; run 54 wishlist NULL gap; run 52 exports; run 51 shell/CLS; run 23 Leaflet; run 45 reports exposure.
+**Previous tasks:** still helpful — human push/Dependabot, data-hygiene worksheet, report #1, Turnstile/CRM options, directory SSR pagination, `/jobs/index.astro` dead-code decision. Retired — run 57 stale sample posted dates (closed by the `c46c4553` deploy); run 56 `/jobs/matches/` stub; run 55 signup handler; run 54 wishlist NULL gap; run 52 exports; run 51 shell/CLS; run 23 Leaflet; run 45 reports exposure.
+
+
+## 2026-12-26 (fifty-ninth) — link audit tool corrected (GET fallback, `--local`); 3 more dead URLs repaired locally; production patch ready
+
+**What changed:**
+
+- `scripts/audit-resource-links.py`: added `--local` (read local D1 instead of production/remote); HEAD `404`/`410`/`5xx` now falls back to GET before being called broken (titusville.com serves 200 on GET but 404 on HEAD); a `200` that lands on a `/404` path is treated as a broken soft-404; Node path fallback `/home/ubuntu` then `/home/eric`; docstring updated.
+- **Local D1 only:** 3 `UPDATE`s / 6 field writes — `res-apd-1` (`service_url`, `source_url`), `cand-expand-012` (`website`), `res-88` (`website`, `service_url`, `source_url`) — with HTTP-verified replacements. **Production D1 was not modified**; remote reads still show the old URLs on those three rows.
+- New `docs/run-59-link-audit-tool-and-repairs-2026-12-26.md`, data-hygiene section 12, and this record. No deploy; live Worker remains `c46c4553-2a56-482f-b0f5-b92b9f8f15d4`.
+
+**Verification:**
+
+- Old HEAD-only local audit after run 58: **14 broken / 6 URLs**, including 8 HEAD false positives (Titusville 6092 x6, `res-mil-2` `source_url` x1). Corrected GET-fallback audit **before** the patch: **6 broken / 3 URLs** — the real `res-apd-1` x2, `cand-expand-012` x1, `res-88` x3.
+- After the patch: immediate re-run **3/1** (the new APD apply URL was rate-limited to a 315-byte 404); after a 90s wait and re-run: **0 broken / 0 URLs** (470 ok, 183 blocked, 6 error, 13 other-http). The 6 errors are DNS/TLS (`res-57`, `res-job-2`, `res-tech-1`), not 404s; the 183 blocked are 403 bot walls; the 13 other-http are 400/405.
+- HTTP evidence: APD apply page **200 / 176,226 bytes** (200 twice before the rate-limit window; 200 again after 90s); Grace pantry **200 / 492,124 bytes**, title "Grace Pantry · Grace Life Church", content confirms Mondays 9:00am / Simon Cole / Rockledge. Old APD `/services/apply.htm`, `/customers/services/`, and `gracebrevard.org/grace-pantry` are 404.
+- Build + full suite: **95 passed, 0 failed, 0 skipped** (smoke 46, a11y 18, directory 15, intake 2, links 9, operations 5), exit 0; `npm audit --omit=dev`: 0. Headers/redirects/sitemap unchanged (no deploy).
+- `/api/stats`: 229/14/24-7/database. Remote D1: 229 resources, 0 pending help/submissions, 1 open report (`res-1`), 0 real test rows. No production data edited.
+
+**Git/blocker:** commit on `docs/run-59-audit-tool-and-repairs`, ff-merge to local `main`, push (the cron push gate may block; if so, a human must push). No deploy.
+
+**Recommendations:** (1) human applies the run-58 block + this 6-field block through the normal data-entry path, then re-runs the remote audit; expect 0 broken, with APD retries if rate-limited; (2) human-push `main` so CI/Dependabot run, and check GitHub Dependabot alerts after the push; (3) review the 6 DNS/TLS errors and 13 other-http slots separately (not 404s); (4) directory SSR pagination watch (TBT ~300ms, Lighthouse 0.92 on `/directory/`); (5) data hygiene remains human (8 candidates, 14 no-phone, `res-1`, `res-31`/`res-83`).
+
+**Previous tasks:** still helpful — human push/Dependabot, data-hygiene worksheet, report #1, Turnstile/CRM options, directory SSR pagination, `/jobs/index.astro` dead-code decision. Retired — run 58's assumption that only `res-mil-2` `source_url` remained (the corrected audit found 3 more real dead URLs; they are repaired locally with a production patch ready).
