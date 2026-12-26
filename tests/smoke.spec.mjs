@@ -267,6 +267,27 @@ test('workforce hub is linked with its canonical trailing slash', async ({ page,
   expect(canonical.status(), '/workforce/ should return 200').toBe(200);
 });
 
+test('wishlist reports stock as not reported when counts are unavailable', async ({ page }) => {
+  // Wishlist inventory is staff-entered. When no count exists the page must
+  // say "Not reported"/"Staff update pending" rather than implying the item
+  // is in stock. Force the API to an empty inventory so the assertion does
+  // not depend on whatever staff have entered today.
+  await page.route('**/api/wishlist-status', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ inventory: [], giveaways: [] }),
+    })
+  );
+
+  await page.goto('/wishlist/');
+  const statusBody = page.locator('[data-wishlist-status-body]');
+  await expect(statusBody).toContainText('Not reported');
+  await expect(statusBody).toContainText('Staff update pending');
+  await expect(page.locator('body')).not.toContainText('In stock');
+  await expect(page.locator('body')).not.toContainText('Out of stock');
+});
+
 test('sitemap excludes retired roots', async ({ request }) => {
   test.skip(!PROD, 'Sitemap is generated in the build artifact, not the dev server');
   test.setTimeout(30_000);

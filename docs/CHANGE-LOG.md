@@ -35,6 +35,36 @@ Repo: `/home/ubuntu/baseimpact-org` · Production domain: `https://baseimpact.or
 
 **Previous tasks:** still helpful — human push/merge/deploy of this fix, the `res-31`/`res-83` duplicate review, the data-hygiene worksheet, report #1, Turnstile/CRM options, directory SSR pagination, wishlist stock counts. Retired — the wishlist item verification, the jobs double-encode defect, the stale deployment-header claim, the separate per-row data backlog, the "careersource pages 403 to curl" note, the distribution-runbook gap, the Playwright browser-binary note, the bare-dev links failure, the "full-site sweep is flaky" impression, the "a11y sweep needs a manually started server" limitation, and the "`/sitemap.xml` 404" defect (fixed by the endpoint; the middleware and `_redirects` variants were tested and rejected).
 
+## 2026-12-25 (twenty-ninth) — wishlist stock fallback regression test; local 64/64, built preview 29/29, a11y 70/70, D1 4/4 (no deploy; push gated)
+
+**What changed:**
+- `tests/smoke.spec.mjs`: adds "wishlist reports stock as not reported when counts are unavailable". It intercepts `/api/wishlist-status` with an empty inventory/giveaways payload and asserts the page shows "Not reported"/"Staff update pending" and never "In stock"/"Out of stock". The wishlist inventory is staff-entered (19 rows, all `available: null`); the page must not imply availability when no count exists. The test is deterministic — it forces the API instead of depending on today's counts.
+- `docs/CHANGE-LOG.md`: this record.
+
+**Verification:**
+- `npm run build` passes; local `npm run test:all`: **64/64 passed, 0 failed** — smoke 29/29 (new test included), a11y 18/18, directory 13/13, intake 2/2, links 1/1, operations 1/1.
+- Built preview (`BUILD_PREVIEW=1 npm run test:smoke`): **29 passed, 3 skipped** — the new test passes in the build artifact (the three skips are the production-only sitemap tests).
+- `npm run test:a11y:all`: **70/70 pages clean**, exit 0.
+- `npm run test:directory:d1`: **4/4** passed.
+- New test against production (`BASE_URL=https://baseimpact.org`, single test): **1/1** — the deployed wishlist page already has the null-safe display.
+- Production smoke (`BASE_URL=https://baseimpact.org npm run test:smoke`): **30/32** — the 2 failures are the known not-deployed fixes (`/sitemap.xml` 301 and the canonical `/workforce/` link). All other 30 pass, including the new wishlist test.
+- `/api/stats`: 229 resources, 14 service types, 24/7, `database`. D1 remote: 229 resources, 0 pending help, 0 pending submissions, 0 test rows, 1 open report (`res-1`, untouched), 8 never-verified candidates, 14 no-phone (13 with websites). No data edits.
+- Mobile Lighthouse unchanged band: home 1.00/1600/50/0; `/directory/` ~0.90/1700/390/0.001 — within budget, directory not claimed as improved.
+- Headers/redirects unchanged and good: HSTS, CSP report-only, XFO/DENY, RP/PP; `/jobs/`→`/jobs-training/`, `/lifeline/`→`/id-and-phone/`, `/search/`→`/directory` 301s. Production `/sitemap.xml` still 404 and nav still `/workforce` until the committed fixes are pushed/deployed.
+
+**Git/blocker:**
+- Test committed on `fix/wishlist-stock-test` and fast-forward merged to local `main` (now 62 commits ahead of `origin/main`). `git push origin main` is **blocked by the cron approval gate** (no user present; not retried by another route). Production still runs `deb3eda1-5400-4274-9aa9-a406cc8222a0` until a human pushes/deploys, so the two production smoke failures above will clear only after that.
+
+**Recommendations:**
+1. Human: `git push origin main`, then `npm run deploy`; run `BASE_URL=https://baseimpact.org npm run test:smoke` (expect 32/32) and re-curl `/sitemap.xml` (301) and `/workforce/` (200).
+2. Work the worksheet — verify the 8 candidates and 14 no-phone rows via CLI/official sites; no invented data. Follow up `res-tech-6` (502); treat `res-findhelp-1` as a bot challenge.
+3. Resolve or document-close report #1 (`res-1`, needs reporter contact).
+4. Set `TURNSTILE_SECRET` or keep/document the review-gated fallback (production currently has no Turnstile secret; `CONTACT_NOTIFY_TO` is the only secret).
+5. Server-side directory pagination/incremental render remains the only expected fix for the directory TBT/LCP band (~0.90 / 1700 / 390).
+6. Optionally configure `CRM_OPPORTUNITIES_URL` + Access tokens only if the CRM feed is wanted instead of the Workforce Hub.
+
+**Previous tasks:** still helpful — human push/merge/deploy of the combined sitemap/workforce branch, the `res-31`/`res-83` duplicate review, the data-hygiene worksheet, report #1, Turnstile/CRM options, directory SSR pagination, wishlist stock counts (the page is honest; the remaining step is staff entering counts or confirming the table is intentionally unstocked). Retired — the non-canonical `/workforce` link (fixed in source, awaiting deploy), the `/sitemap.xml` 404 (fixed by the committed endpoint, still awaiting deploy), the separate `fix/workforce-canonical-link` branch (superseded), the wishlist item verification, the jobs double-encode defect, the stale deployment-header claim, the separate per-row data backlog, the "careersource pages 403 to curl" note, the distribution-runbook gap, the Playwright browser-binary note, the bare-dev links failure, the "full-site sweep is flaky" impression, the "a11y sweep needs a manually started server" limitation, and the "wishlist shows fake stock" worry (the page already says "Not reported"; this run adds a regression test).
+
 ## 2026-12-25 (twenty-eighth) — Workforce Hub links use the canonical `/workforce/`; local 63/63, preview 28/28, sweep 70/70 (no deploy; push gated)
 
 **What changed:**
