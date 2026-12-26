@@ -11,6 +11,7 @@ const PAGES = [
   '/apply',
   '/register',
   '/jobs-training',
+  '/jobs/resources',
   '/operations',
   '/workforce',
   '/find-work',
@@ -60,6 +61,20 @@ test.describe('WCAG 2.1 AA smoke', () => {
       new RegExp(`^.*${count.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}.*$`, 'i')
     );
     await expect(toggle).toHaveAttribute('aria-expanded', /^(true|false)$/);
+  });
+
+  test('job resources heading order is sequential (h1 then h2s)', async ({ page }) => {
+    await page.goto('/jobs/resources/');
+
+    const levels = await page
+      .locator('main h1, main h2, main h3, main h4, main h5, main h6')
+      .evaluateAll((els) => els.map((el) => Number(el.tagName[1])));
+
+    expect(levels.length).toBeGreaterThan(0);
+    expect(levels[0]).toBe(1);
+    for (let i = 1; i < levels.length; i += 1) {
+      expect(levels[i], `heading ${i} level`).toBeLessThanOrEqual(levels[i - 1] + 1);
+    }
   });
 
   test('operations creates a session and exposes the distribution export controls', async ({
