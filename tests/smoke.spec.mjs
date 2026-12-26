@@ -550,3 +550,22 @@ test('picture band keeps its reserved height while the image loads', async ({ pa
     expect(Math.abs(after.height - expected), `${path} band height changed after load (${after.height} != ${expected})`).toBeLessThanOrEqual(1);
   }
 });
+
+test('grants, guide, and impact use the band-optimized Dorothy Day image', async ({ page }) => {
+  // The three pages share a 1920x1200 (358KB) photo in a 3:2 band. The
+  // band-optimized 1600x1067 center-cropped WebP (177KB) replaces it for the
+  // band; the original remains for the two story-post thumbnails.
+  for (const path of ['/grants/', '/guide/', '/impact/']) {
+    const res = await page.goto(path, { waitUntil: 'domcontentloaded' });
+    expect(res?.status(), `${path} should return 200`).toBe(200);
+    const html = await page.content();
+    expect(html, `${path} band image`).toContain('/assets/dorothy-day-band.webp');
+    expect(
+      html,
+      `${path} should not use the unoptimized band image`
+    ).not.toContain('dorothy-day-shelter-homeless-shelter-campus-st.webp');
+  }
+  const asset = await page.request.get('/assets/dorothy-day-band.webp');
+  expect(asset.status()).toBe(200);
+  expect(asset.headers()['content-type']).toContain('image/webp');
+});
