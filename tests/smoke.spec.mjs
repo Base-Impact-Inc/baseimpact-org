@@ -239,6 +239,17 @@ test.describe('production routes and metadata', () => {
     expect(await board.locator('article').count(), 'board should not be blank').toBeGreaterThan(0);
     if (hasLive) {
       expect(hasSampleLabel, 'live rows must not be presented as samples').toBe(false);
+    } else {
+      // Samples are placeholders: they must not carry stale "Posted" dates that
+      // look like real listings, and each card must be marked Sample.
+      expect(
+        await board.getByText(/Posted \d{4}-\d{2}-\d{2}/).count(),
+        'sample listings must not show posted dates'
+      ).toBe(0);
+      await expect(
+        board.getByText('Sample', { exact: true }).first(),
+        'sample listings must be marked Sample'
+      ).toBeVisible();
     }
   });
 
