@@ -1822,3 +1822,43 @@ menu" (done, covered by `tests/operations.spec.mjs`); the ad-hoc
 **Previous tasks:** still helpful — human push/Dependabot, the data-hygiene worksheet, report #1, wishlist stock counts, Turnstile/CRM options, directory SSR pagination (watch). Retired — the “operations exports untested” gap (run 52 distribution/sheets test); the `/operations/` client-rendered empty shell / CLS 0.122 (run 51, fixed and regression-tested); the static Leaflet payload (run 23, lazy-loaded); the `/reports/` email exposure (run 45, redacted and regression-tested).
 
 
+
+## 2026-12-26 (fifty-four) — wishlist NULL-stock regression guards; all suites green, push blocked
+
+**What changed:** `tests/smoke.spec.mjs` gains two tests beside the existing
+wishlist stock test: NULL counts inside 19 real inventory rows (the production
+shape) must render "Not reported"/"Staff update pending" and never a stock claim;
+a positive row with `available: 5` must render "In stock" and a row with `0`
+must render "Out of stock". Plus `docs/run-54-wishlist-null-coverage-2026-12-26.md`.
+Test/docs only — no site code, D1, Worker config, dependency, or data change.
+
+**Verification:** production full suite **92 passed, 0 failed, 0 skipped**
+(smoke 43, a11y 18, directory 15, intake 2, links 9, operations 5), exit 0.
+`/api/wishlist-status`: 19 inventory rows all `available: null` + 1 giveaway, unchanged.
+D1 remote: 229 resources, 0 test rows, 0 pending help, 0 pending submissions, 1 open
+report, 14 no-phone (13 with websites), 8 never-verified; no edits. Strict duplicate
+check still reports the single known `res-31`/`res-83` group. `npm audit`: 0.
+Lighthouse (4 URLs × 3 runs): `/` 0.99/1600/80/0, `/directory/` 0.92/1700/300/0.001,
+`/operations/` 0.99/900/100/0, `/jobs-training/` 0.99/900/120/0.001 — all in budget.
+Headers/redirects/sitemap unchanged and good; sitemap 70 URLs all 200, retired roots absent.
+`/jobs-training/`: 110 Hub roles, 18 rendered, `CRM_OPPORTUNITIES_URL` unset.
+`/operations/`: exports + JSON round trip pass, no PIN material.
+
+**Git/blocker:** commit `246f099` on `hermes/wishlist-null-coverage`, ff-merged to local
+`main`. `git push origin main` blocked by the cron approval gate (no user; not retried);
+remote sync/CI/Dependabot wait for a human. No deploy (test/docs only; production
+already carries the behavior).
+
+**Recommendations:** (1) human-push `main` so Actions/Dependabot run; (2) resolve
+`res-31`/`res-83` canonically, then strict check green; (3) data hygiene stays human
+(8 candidates, 14 no-phone, report `res-1`, worksheet has ready source contacts);
+(4) wishlist counts are intentionally NULL per migration 0009 — staff entry or
+confirm unstocked; (5) optional `TURNSTILE_SECRET`, review-gated fallback is production;
+(6) directory SSR pagination stays on watch (TBT 280–340ms, Lighthouse 0.92–0.93).
+
+**Previous tasks:** still helpful — human push/Dependabot, the data-hygiene worksheet,
+report #1, wishlist stock counts (now test-covered; data decision still human),
+Turnstile/CRM options, directory SSR pagination. Retired — the "wishlist NULL path
+untested" gap (closed this run); the "operations exports untested" gap (run 52);
+the `/operations/` client-rendered empty shell / CLS 0.122 (run 51); the static
+Leaflet payload (run 23); the `/reports/` email exposure (run 45).
