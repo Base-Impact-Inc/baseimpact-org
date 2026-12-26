@@ -257,3 +257,36 @@ test.describe('no-JS', () => {
     await context.close();
   });
 });
+
+test.describe('map library loading', () => {
+  test.use({ serviceWorkers: 'block' });
+
+  test('loads Leaflet only when the map view is opened', async ({ page }) => {
+    const leafletRequests = [];
+    page.on('request', (req) => {
+      if (req.url().includes('unpkg.com/leaflet')) leafletRequests.push(req.url());
+    });
+
+    await page.goto('/directory');
+    await expect(page.locator('.resource-item').first()).toBeVisible();
+    // The deferred directory script has finished its initial work by now.
+    await page.waitForTimeout(1500);
+    expect(leafletRequests).toEqual([]);
+
+    await page.locator('#view-map').click();
+    await page.waitForSelector('.leaflet-container', { timeout: 15000 });
+    await page
+      .waitForFunction(
+        () => document.querySelectorAll('.leaflet-marker-icon').length > 0,
+        null,
+        { timeout: 15000 }
+      );
+
+    // Toggling views must not re-download the library.
+    const afterFirstMap = leafletRequests.length;
+    await page.locator('#view-list').click();
+    await page.locator('#view-map').click();
+    await page.waitForSelector('.leaflet-container', { timeout: 15000 });
+    expect(leafletRequests.length).toBe(afterFirstMap);
+  });
+});

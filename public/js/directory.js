@@ -1058,6 +1058,35 @@
     );
   }
 
+  // --- Map library (lazy) ---
+  // Leaflet is only needed for the optional map view. Loading it on every
+  // directory visit paid for ~150KB of parse/execute time for users who
+  // never open the map, so it is injected on first use instead.
+  const LEAFLET_CSS = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+  const LEAFLET_JS = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+  let leafletPromise = null;
+
+  function loadLeaflet() {
+    if (window.L) return Promise.resolve();
+    if (leafletPromise) return leafletPromise;
+    leafletPromise = new Promise((resolve, reject) => {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = LEAFLET_CSS;
+      document.head.appendChild(link);
+      const script = document.createElement('script');
+      script.src = LEAFLET_JS;
+      script.async = true;
+      script.onload = () => resolve();
+      script.onerror = () => reject(new Error('Leaflet failed to load'));
+      document.head.appendChild(script);
+    }).catch((err) => {
+      leafletPromise = null; // allow a retry on the next map click
+      throw err;
+    });
+    return leafletPromise;
+  }
+
   function initMap(container) {
     if (mapInitialised) return;
     mapInitialised = true;
@@ -1154,8 +1183,17 @@
     viewListBtn?.classList.add('bg-inset', 'text-body');
     viewMapBtn?.setAttribute('aria-selected', 'true');
     viewListBtn?.setAttribute('aria-selected', 'false');
-    if (!mapInitialised) setTimeout(() => initMap('map-container'), 200);
-    else filterMap(currentMapGroup);
+    if (!mapInitialised) {
+      loadLeaflet()
+        .then(() => initMap('map-container'))
+        .catch(() => {
+          // Keep the list usable; the next map click retries the load.
+          console.warn('Map library failed to load; staying in list view.');
+          showListView();
+        });
+    } else {
+      filterMap(currentMapGroup);
+    }
     if (map) setTimeout(() => map.invalidateSize(), 250);
     mapContainer?.setAttribute('aria-hidden', 'false');
   }
