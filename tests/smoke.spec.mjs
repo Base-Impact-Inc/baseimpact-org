@@ -110,7 +110,9 @@ test.describe('production routes and metadata', () => {
     }
   });
 
-  test('directory shell is served from the Worker cache after the first render', async ({ page }) => {
+  test('directory shell is served from the Worker cache after the first render', async ({
+    page,
+  }) => {
     test.skip(!PROD, 'Worker cache headers are only present on the deployed Worker');
     // The directory SSR renders every card and can exceed the Worker CPU limit.
     // The middleware caches the HTML for 60s; a warm request must be a HIT and
@@ -133,7 +135,9 @@ test.describe('production routes and metadata', () => {
   test('directory filters against live data', async ({ page }) => {
     await page.goto('/directory');
     await page.locator('#search-input').fill('food');
-    await expect.poll(async () => page.locator('.resource-item:visible').count()).toBeGreaterThan(0);
+    await expect
+      .poll(async () => page.locator('.resource-item:visible').count())
+      .toBeGreaterThan(0);
     await expect(page.locator('#empty-state')).toBeHidden();
   });
 
@@ -153,7 +157,10 @@ test.describe('production routes and metadata', () => {
     let reported = 0;
     for (let attempt = 0; attempt < 3 && !reported; attempt += 1) {
       await page.goto('/jobs-training');
-      const text = await header.first().innerText().catch(() => '');
+      const text = await header
+        .first()
+        .innerText()
+        .catch(() => '');
       const match = text.match(/(\d+)\s*open roles/);
       if (match) reported = Number(match[1]);
       if (!reported) await page.waitForTimeout(1500);
@@ -197,7 +204,9 @@ test.describe('production routes and metadata', () => {
     await expect(liveSection.getByText(/SNAP-eligible/).first()).toBeVisible();
   });
 
-  test('find-work gig board renders live rows or clearly-labelled samples, never blank', async ({ page }) => {
+  test('find-work gig board renders live rows or clearly-labelled samples, never blank', async ({
+    page,
+  }) => {
     // The gig board reads D1 and falls back to bundled examples only when the
     // table is empty or unreachable. Guard the fallback so an empty board never
     // renders blank, and so live rows are never labelled as samples.
@@ -220,23 +229,23 @@ test.describe('production routes and metadata', () => {
   });
 
   test('lifeline page is a phone-program page, not a job page', async ({ page }) => {
-      await page.goto('/lifeline');
-      const body = (await page.locator('body').innerText()).toLowerCase();
-      expect(body).toContain('lifeline');
-      expect(body).toContain('phone');
-      expect(body).not.toContain('job search');
-    });
+    await page.goto('/lifeline');
+    const body = (await page.locator('body').innerText()).toLowerCase();
+    expect(body).toContain('lifeline');
+    expect(body).toContain('phone');
+    expect(body).not.toContain('job search');
+  });
 
-    test('apply and register pages expose the help and review paths', async ({ page }) => {
-      await page.goto('/apply');
-      await expect(page.getByRole('button', { name: /send request/i })).toBeVisible();
-      await expect(page.locator('form[action="/api/help-request"]')).toBeVisible();
+  test('apply and register pages expose the help and review paths', async ({ page }) => {
+    await page.goto('/apply');
+    await expect(page.getByRole('button', { name: /send request/i })).toBeVisible();
+    await expect(page.locator('form[action="/api/help-request"]')).toBeVisible();
 
-      await page.goto('/register');
-      await expect(page.getByRole('button', { name: /submit for review/i })).toBeVisible();
-      await expect(page.locator('form[action="/api/resource-registration"]')).toBeVisible();
-      await expect(page.getByText(/reviews every/i).first()).toBeVisible();
-    });
+    await page.goto('/register');
+    await expect(page.getByRole('button', { name: /submit for review/i })).toBeVisible();
+    await expect(page.locator('form[action="/api/resource-registration"]')).toBeVisible();
+    await expect(page.getByText(/reviews every/i).first()).toBeVisible();
+  });
 
   test('directory uses a valid landing region for its pagination', async ({ page }) => {
     await page.goto('/directory');
@@ -339,7 +348,10 @@ test('workforce hub is linked with its canonical trailing slash', async ({ page,
     .locator('a[href]')
     .evaluateAll((as) => as.map((a) => a.getAttribute('href')));
   expect(hrefs, 'nav Workforce Hub link').toContain('/workforce/');
-  expect(hrefs.filter((h) => h === '/workforce'), 'non-canonical workforce link').toEqual([]);
+  expect(
+    hrefs.filter((h) => h === '/workforce'),
+    'non-canonical workforce link'
+  ).toEqual([]);
 
   const canonical = await request.get('/workforce/');
   expect(canonical.status(), '/workforce/ should return 200').toBe(200);
@@ -366,15 +378,42 @@ test('wishlist reports stock as not reported when counts are unavailable', async
   await expect(page.locator('body')).not.toContainText('Out of stock');
 });
 
+test('public report API never exposes reporter contact details', async ({ request }) => {
+  // Reporter emails are personal data held for the review team. The public
+  // /api/report GET must not return the email column and must redact any
+  // address inside free-text details. Local dev has no D1 binding, so a 500
+  // means "not applicable" rather than a regression.
+  const res = await request.get('/api/report');
+  if (res.status() === 500) test.skip(true, 'local dev has no D1 binding');
+
+  expect(res.status(), '/api/report should return 200').toBe(200);
+  const body = await res.json();
+  const reports = body.reports ?? [];
+  expect(Array.isArray(reports)).toBe(true);
+
+  for (const r of reports) {
+    expect('email' in r, `report ${r.id} exposes the email column`).toBe(false);
+    expect(JSON.stringify(r), `report ${r.id} exposes an email address`).not.toMatch(
+      /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i
+    );
+  }
+});
+
+test('/reports page never renders a raw reporter contact', async ({ page }) => {
+  const res = await page.goto('/reports/');
+  expect(res?.status()).toBe(200);
+  const body = await page.locator('body').innerText();
+  expect(body).not.toMatch(/Contact:\s*\S+@\S+/);
+  expect(body).toContain('stay with the review team');
+});
+
 test('sitemap excludes retired roots', async ({ request }) => {
   test.skip(!PROD, 'Sitemap is generated in the build artifact, not the dev server');
   test.setTimeout(30_000);
 
   const indexRes = await request.get('/sitemap-index.xml');
   expect(indexRes.status(), '/sitemap-index.xml should return 200').toBe(200);
-  const children = [...(await indexRes.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(
-    (m) => m[1]
-  );
+  const children = [...(await indexRes.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   expect(children.length).toBeGreaterThan(0);
 
   const paths = new Set();
@@ -394,7 +433,10 @@ test('sitemap excludes retired roots', async ({ request }) => {
   expect(leaked, `retired roots still in sitemap: ${leaked.join(', ')}`).toEqual([]);
 });
 
-test('legacy job pages render, load their stylesheet, and have no broken links', async ({ page, request }) => {
+test('legacy job pages render, load their stylesheet, and have no broken links', async ({
+  page,
+  request,
+}) => {
   // These pre-migration pages are standalone HTML referencing a shared stylesheet.
   // The stylesheet used to 404 (unstyled pages); it now lives at
   // public/assets/css/style.css. Regression: /jobs/matches/ also pointed its
@@ -411,10 +453,7 @@ test('legacy job pages render, load their stylesheet, and have no broken links',
 
   for (const path of pages) {
     const html = await (await request.get(path)).text();
-    const hrefs = [
-      ...html.matchAll(/href="(\/[^"#?]*)"/g),
-      ...html.matchAll(/src="(\/[^"#?]*)"/g),
-    ]
+    const hrefs = [...html.matchAll(/href="(\/[^"#?]*)"/g), ...html.matchAll(/src="(\/[^"#?]*)"/g)]
       .map((m) => m[1])
       .filter((h) => !h.startsWith('//'));
     const paths = [...new Set(hrefs.map((h) => h.split('#')[0].split('?')[0]))];
@@ -426,7 +465,9 @@ test('legacy job pages render, load their stylesheet, and have no broken links',
     }
   }
 });
-test('jobs page does not double-encode ampersands (Astro escapes expressions)', async ({ request }) => {
+test('jobs page does not double-encode ampersands (Astro escapes expressions)', async ({
+  request,
+}) => {
   // Regression: an HTML-escape helper was applied on top of Astro's own
   // interpolation escaping, producing `&amp;amp;` in skill tags and, worse,
   // `&amp;amp;company=...` inside apply URLs (which break the query string).

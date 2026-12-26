@@ -28,19 +28,23 @@ import Base from '../layouts/Base.astro';
     <span id="reports-count" class="text-sm text-muted"></span>
   </div>
 
-  <div id="reports-list" class="space-y-4 max-w-3xl"></div>
-  <div id="reports-empty" class="hidden text-center py-12">
-    <p class="text-lg text-muted">No reports found.</p>
-  </div>
-
-  <div class="mt-8 rounded-2xl bg-inset p-6">
+  <div class="mb-6 rounded-2xl bg-inset p-6">
     <h2 class="font-display text-lg font-semibold text-body mb-2">How reports work</h2>
     <ul class="text-sm text-muted space-y-1 list-disc pl-5">
       <li>Every report is stored and reviewed by a person — nothing is deleted automatically.</li>
       <li>Reports are checked against the organization's own website before any change.</li>
       <li>Verified corrections are made to the listing and the report is marked resolved.</li>
       <li>Reports that are not valid are dismissed with a note.</li>
+      <li>
+        Reporter names and contact details stay with the review team and are never shown on this
+        page.
+      </li>
     </ul>
+  </div>
+
+  <div id="reports-list" class="space-y-4 max-w-3xl"></div>
+  <div id="reports-empty" class="hidden text-center py-12">
+    <p class="text-lg text-muted">No reports found.</p>
   </div>
 </Base>
 
@@ -101,7 +105,6 @@ import Base from '../layouts/Base.astro';
             <span class="text-xs text-faint whitespace-nowrap">${escapeHtml(date)}</span>
           </div>
           ${r.details ? `<p class="mt-2 text-sm text-muted">${escapeHtml(r.details)}</p>` : ''}
-          ${r.email ? `<p class="mt-2 text-xs text-faint">Contact: ${escapeHtml(r.email)}</p>` : ''}
           <p class="mt-2 text-xs text-faint">Resource ID: ${escapeHtml(r.resource_id)}</p>
         </article>
       `;

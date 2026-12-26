@@ -80,4 +80,29 @@ test.describe('D1-backed directory', () => {
       expect(distances[i]).toBeGreaterThanOrEqual(distances[i - 1]);
     }
   });
+
+  test('report API strips reporter email and redacts addresses in details', async ({ request }) => {
+    // End-to-end proof of the public redaction: post a report that carries a
+    // contact email (in both the structured field and the free text), then read
+    // it back the way the /reports/ page does. Local D1 only; the harness
+    // rebuilds the database from the fixture on every run.
+    const marker = 'redaction check';
+    const posted = await request.post('/api/report', {
+      data: {
+        resource_id: 'ci-1',
+        resource_name: 'CI D1 Food Pantry',
+        issue_type: 'wrong-phone',
+        details: `Contact ${marker} at reporter@example.org`,
+        email: 'reporter@example.org',
+      },
+    });
+    expect(posted.ok(), 'report should be accepted').toBeTruthy();
+
+    const list = await (await request.get('/api/report')).json();
+    const created = list.reports.find((r) => r.details?.includes(marker));
+    expect(created, 'the new report should appear in the list').toBeTruthy();
+    expect('email' in created, 'email column must not be returned').toBe(false);
+    expect(created.details).not.toContain('reporter@example.org');
+    expect(created.details).toContain('[contact redacted]');
+  });
 });
