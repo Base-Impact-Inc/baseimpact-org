@@ -8,7 +8,8 @@
   so when a photo decoded the page jumped up ~22px at the top and ~77px on
   mobile (`/wishlist/` measured CLS 0.056; `/technology-access/` LCP 3600ms).
   The reserved box is now independent of the photo's aspect ratio and decode
-  timing. All 17 first-content picture bands use this component.
+  timing. All 18 picture-band pages use this component; 17 of them newly load
+  eagerly (the 18th, `/apply/`, already did).
 - 17 pages: the band image is now `loading="eager" fetchpriority="high"`
   (impact, partners, connect, guide, how-to-help, ai-hardware-campaign,
   wishlist, contact, donate, about, financials, volunteer, programs,
