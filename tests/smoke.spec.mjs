@@ -674,7 +674,7 @@ test('talent signup submits a profile summary to /api/contact and confirms inlin
 
 test('legacy job pages expose canonical and Open Graph metadata', async ({ page }) => {
   for (const [path, title] of [
-    ['/jobs/matches/', 'Your Job Matches — Base Impact'],
+    ['/jobs/matches/', 'Job Matches — Base Impact'],
     ['/jobs/resources/', 'Job Resources — Base Impact'],
     ['/jobs/signup/', 'Talent Registry — Help Neighbors Find Work'],
   ]) {
@@ -685,4 +685,21 @@ test('legacy job pages expose canonical and Open Graph metadata', async ({ page 
     expect(canonical, `${path} canonical`).toContain(path);
     expect(await page.locator('meta[property="og:title"]').getAttribute('content')).toBe(title);
   }
+});
+
+test('matches page does not invent matches and points to live jobs', async ({ request }) => {
+  // Regression: /jobs/matches/ promised matches built from a profile but then
+  // ran a simulated 1s delay and showed "No matches yet". Automated matching is
+  // not switched on, so the page must be honest and point at real listings.
+  const html = await (await request.get('/jobs/matches/')).text();
+
+  expect(html, 'no stale "No matches yet" placeholder').not.toContain('No matches yet');
+  expect(html, 'no simulated API delay').not.toContain('Simulate API fetch');
+  expect(html, 'no claim that matches are already shown').not.toContain(
+    'here are job opportunities that match your profile'
+  );
+  expect(html, 'links to live jobs').toContain('href="/jobs-training/"');
+  expect(html, 'links to the signup flow').toContain('href="/jobs/signup/"');
+  expect(html, 'links to the Workforce Hub').toContain('baseimpact.ai.studio');
+  expect(html, 'has canonical').toContain('https://baseimpact.org/jobs/matches/');
 });
