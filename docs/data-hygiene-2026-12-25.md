@@ -8,6 +8,8 @@ Current backlog: **8 never-verified candidates** (`cand-expand-033`–`040`) and
 **14 rows with no phone** (13 have a website). There is **1 open resource report**
 (#1, `res-1`, `[other]`, since 2026-11-13, no details/email) — it needs a reporter
 contact and a human decision; it is not a test row and was left untouched.
+Reach counts in sections 4–6 predate section 9; for the candidates, use section 9's
+recheck (3/8 HTTP 200, 5/8 Cloudflare 403 challenges).
 
 ## 1. Never-verified candidates (`last_verified` is null)
 

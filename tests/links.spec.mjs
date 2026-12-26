@@ -107,6 +107,38 @@ function internalLinks(pageUrl, html) {
   return [...found];
 }
 
+test.describe('legacy paths and sitemap aliases (built preview)', () => {
+  // public/_redirects ships with the Worker and Astro preview honors it, so a
+  // dropped redirect fails here instead of only on production after deploy.
+  const REDIRECTS = [
+    ['/jobs', '/jobs-training/'],
+    ['/jobs/', '/jobs-training/'],
+    ['/lifeline', '/id-and-phone/'],
+    ['/lifeline/', '/id-and-phone/'],
+    ['/give', '/how-to-help'],
+    ['/programs/tech-access', '/technology-access'],
+    ['/sitemap.xml', '/sitemap-index.xml'],
+  ];
+
+  for (const [from, to] of REDIRECTS) {
+    test(`${from} -> ${to}`, async ({ request: apiRequest }) => {
+      const res = await apiRequest.get(from, { maxRedirects: 0 });
+      expect([301, 308], `${from} status`).toContain(res.status());
+      expect(res.headers().location, `${from} location`).toContain(to);
+    });
+  }
+
+  test('homepage uses the canonical /workforce/ link, not /workforce', async ({
+    request: apiRequest,
+  }) => {
+    const res = await apiRequest.get(`${ORIGIN}/`, { timeout: TIMEOUT, maxRedirects: 5 });
+    expect(res.status(), 'home status').toBe(200);
+    const hrefs = [...(await res.text()).matchAll(/href="([^"]*)"/g)].map((m) => m[1]);
+    expect(hrefs, 'canonical workforce link').toContain('/workforce/');
+    expect(hrefs.filter((h) => h === '/workforce'), 'non-canonical workforce link').toEqual([]);
+  });
+});
+
 test.describe('internal links across the sitemap', () => {
   test('every internal link on every sitemap page resolves', async ({ request: apiRequest }) => {
     test.setTimeout(300_000);

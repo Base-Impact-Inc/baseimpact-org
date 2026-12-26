@@ -4,6 +4,37 @@ Repo: `/home/ubuntu/baseimpact-org` · Production domain: `https://baseimpact.or
 
 > **Deployment status (2026-12-25):** Live via `cf deploy` with Astro 7.5.3 / @astrojs/cloudflare 15. Latest live version `deb3eda1-5400-4274-9aa9-a406cc8222a0` (full-site a11y sweep + prose link/headline contrast fixes; source commit `6e52cf4`). Before that: `cbe94014-dc8f-4d98-bc94-bc52014d56f1` (jobs page double-encode fix + regression test; source commit `4d05f38`). Before that: `d780ab28-9d05-4d36-9c03-bfb1682368b7` (operations round trip + persistent restore panel; it includes the eighth run's `3a1265ef-8d85-47c8-b589-92de9dad21dc` and every prior source fix). Previous: `417dfd01-0689-4b93-8f62-2e4c5b6ad9e8` (duplicate CoC post drafted + sitemap no-redirect test). `fa4e3f90-470e-4cb9-87d9-38f92c7daef1` (filter toggle accessible-name fix), `936eed47-68c2-494e-b086-0124ae280c30` (directory no-reappend render), `e27f7ffb-b174-48ad-a10c-14b0c2371373` (jobs transit/SNAP cards), `fa9cb298-cd2f-4fe1-9a6a-77966e47315b` (directory CPU cache + service-worker header fix), `021e692c-f220-475f-8049-a0039ce139ec` (directory cache), `9445edca-2b08-4499-ada4-4787d907a7f1` (CSP analytics origin), `e7a5fe8a-5673-4242-92fe-c480b1abefee` (OG images), upgrade deploy `908198de-aa7b-4e7c-8dea-2aad2c0ae258`. To redeploy: `npm run deploy`. The eighth run's `3a1265ef` is included in d780ab28; `4d05f38` (fifteenth run) is the first source change deployed after d780ab28. **Not deployed:** the `/sitemap.xml` redirect is committed on `fix/sitemap-xml-redirect` (328f475) and is waiting for the cron push gate (see the twenty-seventh entry).
 
+## 2026-12-25 (thirty-second) — build-level guards for legacy redirects and the canonical /workforce/ link; local 72/72 (no deploy; push gated)
+
+**What changed:**
+
+- `tests/links.spec.mjs`: new built-preview describe block, `legacy paths and sitemap aliases`, with seven redirect assertions (`/jobs` and `/jobs/` → `/jobs-training/`, `/lifeline` and `/lifeline/` → `/id-and-phone/`, `/give` → `/how-to-help`, `/programs/tech-access` → `/technology-access`, `/sitemap.xml` → `/sitemap-index.xml`, 301/308 + `Location`) plus a homepage assertion that the nav contains `/workforce/` and no non-canonical `/workforce` href. These run in `npm run test:links` (build + `astro preview`), so a dropped `public/_redirects` line or a nav revert fails locally before any deploy, instead of only showing up as a production smoke failure. Fixed a test bug along the way: the home check now uses the `request` fixture directly instead of the module-level helper that is only assigned by the big sitemap test.
+- `docs/data-hygiene-2026-12-25.md`: one-line note at the top that the reach counts in sections 4–6 predate section 9, so the candidate recheck (3/8 HTTP 200, 5/8 Cloudflare 403) is the authoritative read. No data changed.
+- No site, Worker, dependency, or D1 change.
+
+**Verification:**
+
+- `npm run test:links` (build + preview): **9/9 passed** — all 7 redirects, the canonical `/workforce/` link, and the full sitemap link sweep.
+- `npm run test:all` local: **72/72 passed, 0 failed** — smoke 29/29 (redirect test skipped on dev), a11y 18/18, directory 13/13, intake 2/2, links 9/9, operations 1/1.
+- `npm run test:a11y:all`: **70/70 pages clean**. `npm run test:directory:d1`: **4/4**.
+- Mobile Lighthouse: home **1.00 / LCP 1600 / TBT 60 / CLS 0**; `/directory/` **0.88 / 1700 / TBT 440 / CLS 0.001** — both within budget; directory remains the known SSR band, not claimed as improved.
+- Production smoke (`BASE_URL=https://baseimpact.org`): **30/32** — the two failures are the known not-deployed `/sitemap.xml` 301 and the old non-canonical `/workforce` nav link in the live build; the new redirect test passes. The preview guards prove the source is correct.
+- `/api/stats`: 229 resources, 14 service types, 24/7, `database`; D1 229, 0 pending help, 0 pending submissions, 0 test rows, 1 open report (`res-1`, untouched), 8 never-verified, 14 no-phone. No data edits.
+- Headers unchanged and good: HSTS, CSP report-only, XFO/DENY, RP/PP on `/`, `/directory/`, `/technology-access/`.
+
+**Git/blocker:** commit on `test/guard-legacy-redirects-2026-12-25`, fast-forward merged to local `main` (now **65 commits ahead of `origin/main`**). `git push origin main` is **blocked by the cron approval gate** (no user present; not retried by another route). Production remains `deb3eda1-5400-4274-9aa9-a406cc8222a0`; the guards, docs, and the 64 prior commits stay unpushed.
+
+**Recommendations:**
+
+1. Human: `git push origin main`, then `npm run deploy` if the 65 commits should ship; re-run production smoke (expect 32/32) and re-curl `/sitemap.xml` (301) and `/workforce/` (200).
+2. Work the worksheet — verify 033/035/037 in a browser or the 211 CLI, decide the five 403-challenge CareerSource rows from the org's contact route, use the VA program page (not the homepage) for 037, and repair the 14 listed 404 URLs through normal review. No invented data.
+3. Resolve or document-close report #1 (`res-1`, needs reporter contact).
+4. Set `TURNSTILE_SECRET` or keep/document the review-gated fallback (production has no secret; the fallback is the live behavior).
+5. Server-side directory pagination/incremental render remains the only expected fix for the directory TBT/LCP band (~0.89 / 1700 / 440).
+6. Optionally configure `CRM_OPPORTUNITIES_URL` + Access tokens only if the CRM feed is wanted instead of the Workforce Hub.
+
+**Previous tasks:** still helpful — human push/merge/deploy, the worksheet (now with the build-level redirect guards), the `res-31`/`res-83` duplicate review, report #1, Turnstile/CRM options, directory SSR pagination, wishlist stock counts. Retired — the `/sitemap.xml` 404 and non-canonical `/workforce` link (source fixed, deploy pending), the blanket "all eight candidates return 200" note (superseded by section 9: 3/8 200, 5/8 Cloudflare 403), the stale link-audit CSV claim (snapshot only), the wishlist fake-stock worry, the jobs double-encode defect, the per-row data backlog, the distribution-runbook gap, the Playwright browser-binary note, the bare-dev links failure, and the `fetchText` helper bug in the new guard (fixed before commit).
+
 ## 2026-12-25 (thirty-first) — retired-root redirect tests + candidate reach re-check; local 64/64, a11y 70/70, D1 4/4 (no deploy; push gated)
 
 **What changed:**
