@@ -62,6 +62,31 @@ test.describe('production routes and metadata', () => {
     expect(new URL(page.url()).pathname).toBe('/directory');
   });
 
+  test('/api/stats reports the live database and matches /api/resources', async ({ request }) => {
+    // The stats route falls back to the bundled snapshot when D1 is unavailable.
+    // That fallback is intentional for no-D1 environments, but production must
+    // not silently serve a stale snapshot; assert the source there and keep the
+    // count consistent with the directory API in every environment.
+    const statsRes = await request.get('/api/stats');
+    expect(statsRes.ok(), '/api/stats should respond').toBeTruthy();
+    const stats = await statsRes.json();
+    expect(stats.helpAvailable).toBe('24/7');
+    expect(stats.resources).toBeGreaterThanOrEqual(229);
+    expect(stats.serviceTypes).toBeGreaterThan(0);
+
+    if (!PROD) {
+      // Local preview has no D1 binding and /api/resources can 500 there. The
+      // production consistency/source checks below are the real guard.
+      return;
+    }
+
+    const resourcesRes = await request.get('/api/resources?limit=1');
+    expect(resourcesRes.ok(), '/api/resources should respond').toBeTruthy();
+    const resources = await resourcesRes.json();
+    expect(resources.total).toBe(stats.resources);
+    expect(stats.source, 'production /api/stats should come from D1').toBe('database');
+  });
+
   test('security headers are present and the analytics origin is allowlisted', async ({ page }) => {
     // '/' is a prerendered page served from public/_headers; '/directory/' is
     // SSR and gets its CSP from src/middleware.ts. Both must carry the fix.
