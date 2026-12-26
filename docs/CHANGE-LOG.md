@@ -1267,4 +1267,29 @@ menu" (done, covered by `tests/operations.spec.mjs`); the ad-hoc
 
 **Previous tasks:** still helpful — human push/Dependabot confirmation, the data-hygiene worksheet, report #1, Turnstile/CRM options, directory SSR pagination, wishlist stock counts. Retired — the wishlist item verification (verified and deployed); the jobs double-encode defect (fixed and regression-tested); the stale deployment-header claim (superseded by `ec595286`); the separate per-row data backlog (consolidated in the worksheet); the "careersource pages 403 to curl" note (superseded by browser-UA 200s); the distribution-runbook gap (runbook is current); the Playwright 1.65 browser binary (superseded by the 1.66.1 install); the bare-dev links failure (fixed by building/previewing for that suite).
 
+## 2026-12-25 (twenty-third) — directory lazy-loads Leaflet; TBT 460→310ms; deployed (f8892518)
+
+**What changed:**
+
+- `public/js/directory.js`: Leaflet is no longer in the initial page payload. A `loadLeaflet()` helper injects the CSS and JS on first use of the map view, caches the promise, and resets it on failure so a retry works. `showMapView()` awaits it before `initMap()`; on load failure it falls back to the list view (with a console warning) instead of leaving a blank map.
+- `src/components/DirectoryApp.astro`: removed the static unpkg Leaflet `<link>` and deferred `<script>`; the library is now client-loaded on demand.
+- `tests/directory.spec.mjs`: new regression test (service workers blocked, so the fresh bundle is used) asserting zero unpkg Leaflet requests after the directory settles, then markers initialize after `#view-map`, and toggling list→map→list does not re-fetch the library.
+- `docs/CHANGE-LOG.md`: this record. No data, D1, Worker config, or dependency change.
+
+**Verification:**
+
+- Build artifact: `.cloudflare/output/v1/workers/default/assets/js/directory.js` contains `loadLeaflet` (2 refs); the SSR chunk contains no `unpkg.com/leaflet`; production `/directory/` HTML has 0 Leaflet script tags and `/js/directory.js` serves the loader (2 refs).
+- Local full suite `npm run test:all`: **73 passed, 0 failed, 4 skipped** (smoke 29, a11y 18, directory 14 incl. the new test, intake 2, links 9, operations 1).
+- Production directory suite `BASE_URL=https://baseimpact.org npm run test:directory`: **14/14**, including the lazy-load test.
+- Production smoke: **33/33** (headers, redirects, sitemap, live directory filters, jobs feed).
+- Mobile Lighthouse, 3-run median: home **1.00 / LCP 1600 / TBT 60 / CLS 0**; directory **0.92 / LCP 1700 / TBT 310 / CLS 0.003** (was 0.88 / 1700 / 460 / 0.001). Both within budget.
+- Manual production probe: 0 Leaflet requests on initial load; after `#view-map`, 4 requests (CSS/JS) and **229 markers**, 18 tiles loaded. Dev console errors are unrelated (Cloudflare Insights CORS on localhost, local Turnstile 110200).
+- D1 remote unchanged: 229 resources, 0 help requests, 0 submissions, 0 pending, 0 test rows. `npm audit --omit=dev`: 0.
+
+**Deploy/git:** `npm run deploy` (build + `cf deploy`) succeeded — Worker version `f8892518-1220-4a7b-a1a6-ae52f982e989`, re-uploaded `/js/directory.js` (the only asset change). Commit `6d76a16` on `perf/directory-lazy-leaflet`, fast-forward merged to local `main` (now **72 commits ahead of `origin/main`**). `git push origin main` remains blocked by the cron approval gate (no user present), so the remote sync waits for a human; production already carries the fix.
+
+**Recommendations:** (1) human-push `main` (72 commits) and let Actions/Dependabot run; (2) work the data-hygiene worksheet — verify the 8 candidates and 14 no-phone rows via the 211 CLI/official sites, checking duplicates first, no invented data; follow up `res-tech-6` (502) and treat `res-findhelp-1` as a bot-challenge false alarm; (3) resolve or document-close report #1 (`res-1`, needs reporter contact); (4) have staff enter wishlist stock counts (all `available: null`) or confirm the inventory is intentionally unstocked; (5) set `TURNSTILE_SECRET` or keep/document the review-gated fallback (production has no secret); (6) server-side directory pagination/incremental render is the next expected performance step (TBT 310ms is better but the directory is still the heaviest page); (7) optionally configure `CRM_OPPORTUNITIES_URL` + Access tokens only if the CRM feed is wanted instead of the Workforce Hub.
+
+**Previous tasks:** still helpful — human push, the data-hygiene worksheet, report #1, wishlist stock counts, Turnstile/CRM options, directory SSR pagination. Retired — the static Leaflet payload on the directory (now lazy-loaded and regression-tested); the bare-dev links failure; the earlier directory TBT baseline of 460ms (superseded by 310ms).
+
 
