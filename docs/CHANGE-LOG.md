@@ -2,7 +2,38 @@
 
 Repo: `/home/ubuntu/baseimpact-org` · Production domain: `https://baseimpact.org` (only domain)
 
-> **Deployment status (2026-12-25):** Live via `cf deploy` with Astro 7.5.3 / @astrojs/cloudflare 15. Latest live version `deb3eda1-5400-4274-9aa9-a406cc8222a0` (full-site a11y sweep + prose link/headline contrast fixes; source commit `6e52cf4`). Before that: `cbe94014-dc8f-4d98-bc94-bc52014d56f1` (jobs page double-encode fix + regression test; source commit `4d05f38`). Before that: `d780ab28-9d05-4d36-9c03-bfb1682368b7` (operations round trip + persistent restore panel; it includes the eighth run's `3a1265ef-8d85-47c8-b589-92de9dad21dc` and every prior source fix). Previous: `417dfd01-0689-4b93-8f62-2e4c5b6ad9e8` (duplicate CoC post drafted + sitemap no-redirect test). `fa4e3f90-470e-4cb9-87d9-38f92c7daef1` (filter toggle accessible-name fix), `936eed47-68c2-494e-b086-0124ae280c30` (directory no-reappend render), `e27f7ffb-b174-48ad-a10c-14b0c2371373` (jobs transit/SNAP cards), `fa9cb298-cd2f-4fe1-9a6a-77966e47315b` (directory CPU cache + service-worker header fix), `021e692c-f220-475f-8049-a0039ce139ec` (directory cache), `9445edca-2b08-4499-ada4-4787d907a7f1` (CSP analytics origin), `e7a5fe8a-5673-4242-92fe-c480b1abefee` (OG images), upgrade deploy `908198de-aa7b-4e7c-8dea-2aad2c0ae258`. To redeploy: `npm run deploy`. The eighth run's `3a1265ef` is included in d780ab28; `4d05f38` (fifteenth run) is the first source change deployed after d780ab28.
+> **Deployment status (2026-12-25):** Live via `cf deploy` with Astro 7.5.3 / @astrojs/cloudflare 15. Latest live version `deb3eda1-5400-4274-9aa9-a406cc8222a0` (full-site a11y sweep + prose link/headline contrast fixes; source commit `6e52cf4`). Before that: `cbe94014-dc8f-4d98-bc94-bc52014d56f1` (jobs page double-encode fix + regression test; source commit `4d05f38`). Before that: `d780ab28-9d05-4d36-9c03-bfb1682368b7` (operations round trip + persistent restore panel; it includes the eighth run's `3a1265ef-8d85-47c8-b589-92de9dad21dc` and every prior source fix). Previous: `417dfd01-0689-4b93-8f62-2e4c5b6ad9e8` (duplicate CoC post drafted + sitemap no-redirect test). `fa4e3f90-470e-4cb9-87d9-38f92c7daef1` (filter toggle accessible-name fix), `936eed47-68c2-494e-b086-0124ae280c30` (directory no-reappend render), `e27f7ffb-b174-48ad-a10c-14b0c2371373` (jobs transit/SNAP cards), `fa9cb298-cd2f-4fe1-9a6a-77966e47315b` (directory CPU cache + service-worker header fix), `021e692c-f220-475f-8049-a0039ce139ec` (directory cache), `9445edca-2b08-4499-ada4-4787d907a7f1` (CSP analytics origin), `e7a5fe8a-5673-4242-92fe-c480b1abefee` (OG images), upgrade deploy `908198de-aa7b-4e7c-8dea-2aad2c0ae258`. To redeploy: `npm run deploy`. The eighth run's `3a1265ef` is included in d780ab28; `4d05f38` (fifteenth run) is the first source change deployed after d780ab28. **Not deployed:** the `/sitemap.xml` redirect is committed on `fix/sitemap-xml-redirect` (328f475) and is waiting for the cron push gate (see the twenty-seventh entry).
+
+## 2026-12-25 (twenty-seventh) — `/sitemap.xml` now 301s to the sitemap index; local 62/62, built-preview 27/27, sweep 70/70 (no deploy; merge/push gated)
+
+**What changed:**
+- `src/pages/sitemap.xml.ts` (new): SSR endpoint that returns `301` → `/sitemap-index.xml` with `Cache-Control: public, max-age=3600`. The build emits the index at `/sitemap-index.xml`, but the conventional `/sitemap.xml` path returned the 404 page. The endpoint is SSR (`export const prerender = false` at module level, no frontmatter) so it works in dev, `astro preview`, and the deployed Worker.
+- `tests/smoke.spec.mjs`: adds `/sitemap.xml redirects to the sitemap index`, asserting the 301, the `Location`, HSTS on the redirect, and that the index returns 200 (the target check is production-only because sitemap files are build artifacts).
+- Rejected after testing: a middleware redirect (static output never routes `/sitemap.xml` through the middleware — preview still 404'd) and a `public/_redirects` line (dev/preview don't apply `_redirects`, so it wouldn't be locally verifiable; the Worker route is the single mechanism). Both were reverted before commit.
+
+**Verification:**
+- `npm run build` passes; `/sitemap.xml` appears as an SSR route in the build manifest.
+- Local `npm run test:all`: **62/62 passed, 0 failed** — smoke 27/27 (new test included), a11y 18/18, directory 13/13, intake 2/2, links 1/1, operations 1/1.
+- Built preview (`BUILD_PREVIEW=1 npm run test:smoke`): **27/27**, including the new redirect test — so the endpoint works in the production build artifact, not just dev.
+- `npm run test:a11y:all` (build + full sweep): **70/70 pages clean**, exit 0.
+- Direct preview check: `GET /sitemap.xml` → `301` + `location: /sitemap-index.xml`; `/sitemap-index.xml` → 200.
+- `/api/stats`: 229 resources, 14 service types, 24/7, `database`. D1 remote: 0 pending help, 0 pending submissions, 1 open report (`res-1`, untouched), 8 never-verified, 14 no-phone. No data edits, no test rows.
+- Headers/redirects unchanged elsewhere: HSTS, CSP report-only, XFO/DENY, RP/PP; `/jobs/`→`/jobs-training/`, `/lifeline/`→`/id-and-phone/`, `/search/`→`/directory` 301s; sitemap 70 URLs, no retired roots.
+- Mobile Lighthouse (3-run median) unchanged band: home 1.00/1600/50/0; `/directory/` ~0.90/1700/380/0.001 — within budget, directory not claimed as improved.
+
+**Git/blocker:** committed on `fix/sitemap-xml-redirect` (328f475), 1 commit ahead of local `main` (c51e221); working tree clean. `git push origin main` is **blocked by the cron approval gate** (no user present; not retried by another route). Local merge to `main` and the deploy were therefore left for the user, so production still runs `deb3eda1-5400-4274-9aa9-a406cc8222a0` and does not run ahead of the commit.
+
+**Recommendations:**
+1. Human: `git checkout main && git merge --ff-only fix/sitemap-xml-redirect && git push origin main`, then `npm run deploy` (build + `cf deploy`). After deploy, run `BASE_URL=https://baseimpact.org npm run test:all` (expect 65/65 with the new smoke test) and re-curl `/sitemap.xml` for the 301.
+2. Human-review `res-31`/`res-83`, then `check:data-duplicates:strict` green.
+3. Work the worksheet — verify the 8 candidates and 14 no-phone rows via CLI/official sites, no invented data; follow up on `res-tech-6` (502), treat `res-findhelp-1` as a bot-challenge false alarm.
+4. Resolve or document-close report #1 (`res-1`, needs reporter contact).
+5. Set `TURNSTILE_SECRET` or keep/document the review-gated fallback.
+6. Server-side directory pagination/incremental render remains the only expected fix for the directory TBT/LCP band (~0.90 / 1700 / 380).
+7. Optionally configure `CRM_OPPORTUNITIES_URL` + Access tokens only if the CRM feed is wanted instead of the Workforce Hub.
+8. Keep `test:a11y:all` in the recurring check (~95 s, self-contained); do not run it concurrently with another build.
+
+**Previous tasks:** still helpful — human push/merge/deploy of this fix, the `res-31`/`res-83` duplicate review, the data-hygiene worksheet, report #1, Turnstile/CRM options, directory SSR pagination, wishlist stock counts. Retired — the wishlist item verification, the jobs double-encode defect, the stale deployment-header claim, the separate per-row data backlog, the "careersource pages 403 to curl" note, the distribution-runbook gap, the Playwright browser-binary note, the bare-dev links failure, the "full-site sweep is flaky" impression, the "a11y sweep needs a manually started server" limitation, and the "`/sitemap.xml` 404" defect (fixed by the endpoint; the middleware and `_redirects` variants were tested and rejected).
 
 ## 2026-12-25 (twenty-sixth) — a11y sweep is self-contained; local 61/61, production 64/64, sweeps 70/70 (no deploy; push gated)
 
