@@ -57,14 +57,21 @@ from D1 at request time, and the live page already serves the new URLs.
 **Live site**
 
 - `https://baseimpact.org/directory/` returns **200** (2.2 MB SSR HTML) and
-  contains `goodwillcfl.org`, `internetessentials.com/apply` (apex), and the
-  Paycom career page — the D1 patch is live immediately, no rebuild needed.
+  contains `goodwillcfl.org`, `internetessentials.com/apply` (apex), the Paycom
+  career page, the Titusville 6092 list, the APD apply path, and the Grace
+  pantry page. A grep for the four stale broken URLs (`.../View/4732`,
+  `goodwillcf.org`, `www.internetessentials.com/apply`,
+  `apd.myflorida.com/services/apply.htm`) returns **0** — the D1 patch is live
+  immediately, no rebuild needed.
 
-**Test suite — `npm run test:all` (local build + preview)**
+**Test suite**
 
-- **89 passed, 6 skipped, 0 failed**, exit 0: smoke 40 (+6 production-only
-  skips), a11y 18, directory 15, intake 2, links 9, operations 5.
-- Build passes; `npm audit`: 0 vulnerabilities.
+- Local `npm run test:all` (build + preview): **89 passed, 6 skipped, 0 failed**,
+  exit 0: smoke 40 (+6 production-only skips), a11y 18, directory 15, intake 2,
+  links 9, operations 5. Build passes; `npm audit`: 0 vulnerabilities.
+- Production `BASE_URL=https://baseimpact.org npm run test:all`: **95 passed,
+  0 failed, 0 skipped** (smoke 46, a11y 18, directory 15, intake 2, links 9,
+  operations 5), exit 0.
 
 **Counts (unchanged, as expected for a URL-only patch)**
 
@@ -86,9 +93,10 @@ unchanged). Last recorded median: `/` 0.99/1600/80/0,
 
 ## Git
 
-- Branch `data/production-link-patch-run65`, commit(s) with docs + the two SQL
-  files, ff-merged to local `main`. Pushed only if the full suite is green and
-  the change is non-destructive (docs + already-verified data corrections).
+- Branch `data/production-link-patch-run65`, commit `83e8ab8`, ff-merged to
+  local `main` (now 119 commits ahead of `origin/main`). **Push is blocked by
+  the cron approval gate** (`git push` to the default branch needs a user
+  present), so it is waiting for the user; no remote write was attempted.
 
 ## Recommendations
 

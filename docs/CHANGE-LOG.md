@@ -1971,7 +1971,12 @@ Leaflet payload (run 23); the `/reports/` email exposure (run 45).
 - Headers/redirects/sitemap unchanged (no deploy): HSTS, CSP report-only, XFO DENY, nosniff, referrer-policy, permissions-policy on `/`, `/directory/`, `/technology-access/`; 301s for `/jobs/`, `/lifeline/`, `/search/`; sitemap 70 URLs, no retired roots.
 - Mobile Lighthouse not re-run (data-only; performance input unchanged). Last median: `/` 0.99/1600/80/0, `/directory/` 0.92/1700/310/0.003 (watch, within budget), `/operations/` 0.99/900/110/0, `/jobs-training/` 0.99/900/120/0.001.
 
-**Git/blocker:** commit on `data/production-link-patch-run65`, ff-merge to local `main`, push origin if the cron gate allows and the suite is green (docs + verified data corrections, non-destructive). Otherwise a human must push.
+**Git/blocker:** committed on `data/production-link-patch-run65` (`83e8ab8`)
+and ff-merged to local `main` (119 commits ahead of `origin/main`). Push is
+**blocked by the cron approval gate** — no user present to approve a write to
+the default branch — so it is waiting for the user. Full suite is green
+(local 89/6 skipped, production 95/0/0), so the only thing between here and
+origin is that approval.
 
 **Recommendations:** (1) human push `main` if gated, then check Actions/Dependabot alerts; (2) data hygiene remains human — 8 candidates, 14 no-phone rows, `res-1`, and the `res-31`/`res-83` duplicate decision; (3) directory SSR pagination watch (TBT ~310ms, Lighthouse 0.92 on `/directory/`); (4) optional `TURNSTILE_SECRET` and optional `CRM_OPPORTUNITIES_URL` + Access tokens instead of the Workforce Hub; (5) if APD rate-limits a future audit, retry after a pause — its 404s are block pages, not dead links.
 
