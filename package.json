@@ -28,6 +28,7 @@
     "check:data-duplicates": "node scripts/check-duplicates.mjs",
     "check:data-duplicates:strict": "node scripts/check-duplicates.mjs --strict",
     "test:all": "npm run test:smoke && npm run test:a11y && npm run test:directory && npm run test:intake && npm run test:links && npm run test:operations",
+    "test:prod": "BASE_URL=https://baseimpact.org npm run test:all",
     "deploy": "npm run build && npx cf deploy"
   },
   "dependencies": {
