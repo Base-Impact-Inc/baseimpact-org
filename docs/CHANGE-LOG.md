@@ -1950,3 +1950,29 @@ Leaflet payload (run 23); the `/reports/` email exposure (run 45).
 **Recommendations:** (1) human applies the consolidated patch via the new checklist through normal data entry, then re-runs the audit and `npm run check:link-patch` (expect 0 broken/PASS); APD may rate-limit; (2) human-push `main` so CI/Dependabot run; (3) enter `res-job-2` → `goodwillcfl.org` and `res-tech-1` → Xfinity/apex, then re-audit; (4) resolve `res-31`/`res-83` after confirmation; (5) directory SSR pagination watch (TBT 310ms, Lighthouse 0.92); (6) data hygiene / Turnstile / CRM options unchanged from run 63.
 
 **Previous tasks:** still helpful — human push/Dependabot, the production patch (now checklist-guided and guarded), `res-job-2`/`res-tech-1`, the data-hygiene worksheet, Turnstile/CRM options, and directory SSR pagination. Retired — the idea that the production patch was applied (it is not; production D1 still has the old URLs), and the separate run-58/run-59 SQL blocks (superseded by the consolidated file).
+
+
+## 2026-12-26 (sixty-fifth) — production link patch applied; 0 broken / 672 slots; follow-up for res-job-2/res-tech-1; no deploy
+
+**What changed:**
+
+- **Applied `docs/production-link-patch-2026-12-26.sql` to production D1** (`baseimpact-verify`): 12 statements, 14 rows written, bookmark `00000ce6-00000006-0000514d-b3498950bbaa9aee00079760c71a4609`. All 28 URL assignments across 14 listings: Titusville 2025 list (`res-12`/`res-13`/`res-18`), Christian Service Center (`res-58`), River Run (`res-99`), Love INC (`res-gas-brev-3`), EmployFlorida (`res-job-1`), HUD (`res-nat-4`), T-Mobile (`res-tech-2`), Everyone On (`res-tech-4`), APD apply page (`res-apd-1`), Grace Pantry (`res-88`), and the ECLCCR&R candidate (`cand-findhelp-022`).
+- **Follow-up patch `docs/production-link-patch-2026-12-26-followup.sql`** (2 rows, 4 writes) after reading the post-patch audit: `res-job-2` — `goodwillcf.org` is NXDOMAIN, so `website`/`source_url` → `https://www.goodwillcfl.org/` and `service_url` → the organization's Paycom career portal (`/v4/ats/web.php/portal/32E954E2CDA35AB3EDFED87C404E3A85/career-page`, 200); `res-tech-1` — `www.internetessentials.com` has no `www` SAN (cert error), so `service_url` → apex `https://internetessentials.com/apply`.
+- Marked both patch files applied with bookmarks; added the follow-up table to `docs/production-link-patch-checklist-2026-12-26.md`; added `docs/run-65-recurring-verification-2026-12-26.md`; `CHANGE-LOG.md` entry. No site code/content/dependency changes. No deploy (directory is SSR from D1; live page already serves the new URLs).
+
+**Verification:**
+
+- Link audit **after** the patch: **672 slots, 0 broken**, 0 error, 0 cert; 476 ok, 183 blocked (all 403 bot walls), 13 other-http (all Facebook 400s). The 13 Facebook 400s were confirmed audit false positives — headless Chromium returns 200 with real titles for all three distinct URLs. Before the patch: 26 broken.
+- `npm run check:link-patch` against the new CSV: **PASS**, `Broken slots: 0; patch assignments: 28`.
+- Row read-back: all 14 patched rows changed only in the intended fields; `res-job-2`/`res-tech-1` show the new values. Pre-patch backup kept at `/tmp/backup-linkpatch-rows.pre.json`.
+- Live `https://baseimpact.org/directory/` 200 (2.2 MB SSR HTML) contains `goodwillcfl.org`, `internetessentials.com/apply` (apex) and the Paycom career page — D1 patch live with no rebuild.
+- `npm run test:all`: **89 passed, 6 skipped, 0 failed**, exit 0 (smoke 40 + 6 production-only skips, a11y 18, directory 15, intake 2, links 9, operations 5); build passes; `npm audit` 0.
+- `/api/stats`: 229/14/24-7/database. Remote D1: 229 resources, 0 pending help, 0 pending submissions, 1 open report (`res-1`), 0 test rows; review queue 8 candidates, 14 no-phone (13 with website), 1 duplicate group (`res-31`/`res-83`, strict exits 1 pending confirmation).
+- Headers/redirects/sitemap unchanged (no deploy): HSTS, CSP report-only, XFO DENY, nosniff, referrer-policy, permissions-policy on `/`, `/directory/`, `/technology-access/`; 301s for `/jobs/`, `/lifeline/`, `/search/`; sitemap 70 URLs, no retired roots.
+- Mobile Lighthouse not re-run (data-only; performance input unchanged). Last median: `/` 0.99/1600/80/0, `/directory/` 0.92/1700/310/0.003 (watch, within budget), `/operations/` 0.99/900/110/0, `/jobs-training/` 0.99/900/120/0.001.
+
+**Git/blocker:** commit on `data/production-link-patch-run65`, ff-merge to local `main`, push origin if the cron gate allows and the suite is green (docs + verified data corrections, non-destructive). Otherwise a human must push.
+
+**Recommendations:** (1) human push `main` if gated, then check Actions/Dependabot alerts; (2) data hygiene remains human — 8 candidates, 14 no-phone rows, `res-1`, and the `res-31`/`res-83` duplicate decision; (3) directory SSR pagination watch (TBT ~310ms, Lighthouse 0.92 on `/directory/`); (4) optional `TURNSTILE_SECRET` and optional `CRM_OPPORTUNITIES_URL` + Access tokens instead of the Workforce Hub; (5) if APD rate-limits a future audit, retry after a pause — its 404s are block pages, not dead links.
+
+**Previous tasks:** still helpful — human push/Dependabot, the data-hygiene worksheet, `res-1`/`res-31`-`res-83` review, Turnstile/CRM options, directory SSR pagination. Retired — "production link patch not applied" (it is applied, 0 broken), the separate run-58/run-59 SQL blocks (superseded), and the `res-job-2`/`res-tech-1` follow-ups (now fixed).

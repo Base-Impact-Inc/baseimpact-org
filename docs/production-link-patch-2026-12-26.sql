@@ -1,9 +1,15 @@
--- Base Impact — production resource-link repair patch (reviewed, NOT applied)
+-- Base Impact — production resource-link repair patch (APPLIED 2026-12-26)
 -- Generated 2026-12-26; consolidates the run-58 and run-59 blocks.
+--
+-- APPLIED to production D1 (baseimpact-verify) on 2026-12-26 by the run-65
+-- recurring job: 12 statements, 14 rows written, bookmark
+-- 00000ce6-00000006-0000514d-b3498950bbaa9aee00079760c71a4609.
+-- Follow-up corrections for res-job-2 and res-tech-1 are in
+-- docs/production-link-patch-2026-12-26-followup.sql (2 rows).
 --
 -- Why this file exists
 -- --------------------
--- The production D1 still carries the old URLs found by the link audit:
+-- The production D1 carried old URLs found by the link audit:
 --   26 broken slots across 12 listings / 14 unique URLs.
 -- This file is the complete, reviewed patch. It includes cand-findhelp-022,
 -- which the run-58 SQL block listed in its table but omitted from its SQL;
