@@ -254,6 +254,19 @@ test('/sitemap.xml redirects to the sitemap index', async ({ request }) => {
   expect(idx.status(), 'sitemap index should return 200').toBe(200);
 });
 
+test('workforce hub is linked with its canonical trailing slash', async ({ page, request }) => {
+  const res = await page.goto('/jobs-training/');
+  expect(res?.status()).toBe(200);
+  const hrefs = await page
+    .locator('a[href]')
+    .evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+  expect(hrefs, 'nav Workforce Hub link').toContain('/workforce/');
+  expect(hrefs.filter((h) => h === '/workforce'), 'non-canonical workforce link').toEqual([]);
+
+  const canonical = await request.get('/workforce/');
+  expect(canonical.status(), '/workforce/ should return 200').toBe(200);
+});
+
 test('sitemap excludes retired roots', async ({ request }) => {
   test.skip(!PROD, 'Sitemap is generated in the build artifact, not the dev server');
   test.setTimeout(30_000);
