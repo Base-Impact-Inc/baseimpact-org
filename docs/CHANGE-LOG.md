@@ -1993,3 +1993,15 @@ origin is that approval.
 **Recommendations:** (1) human-push `main` so CI/Dependabot run; (2) manually sync `AGENTS.md` (protected) or approve the edit; (3) data hygiene — 8 candidates, 14 no-phone, `res-1`, `res-31`/`res-83` decision; (4) optional Turnstile/CRM; (5) directory SSR pagination watch (TBT ~300ms, 0.93).
 
 **Previous tasks:** still helpful — human push/Dependabot, data-hygiene worksheet, `res-1`/duplicate review, Turnstile/CRM, directory SSR pagination, manual AGENTS sync. Retired — the dual-grid description in the spec (corrected); run-58/run-59 SQL blocks; `res-job-2`/`res-tech-1` follow-ups.
+
+## 2026-12-26 (sixty-seventh) — `/jobs/resources/` h1→h3 heading fix + a11y coverage; deployed
+
+**What changed:** the three `/jobs/resources/` section titles were `h3` under the page `h1`, skipping `h2` (axe `heading-order`, moderate). They are now `h2` with identical classes, so layout is unchanged. `tests/a11y.spec.mjs` adds `/jobs/resources/` to the WCAG page sweep and a regression test that fails on any heading-level skip. Deployed Worker `76680bd0-b00a-480b-8adb-1820ab3a1175` (only `/jobs/resources/index.html` re-uploaded).
+
+**Verification:** build passes. Local `npm run test:all`: **91 passed, 6 skipped, 0 failed**. Production full suite after deploy: **97 passed, 0 failed, 0 skipped** (46/20/15/2/9/5), exit 0. Live `/jobs/resources/`: axe 0 violations; headings `H1` → three `H2`s; copy intact; mobile Lighthouse 1.00 / 900ms / 90ms / 0. `/api/stats` 229/14/24-7/database; remote D1 229 resources, 0 pending help/submissions, 0 test rows, 1 open report (`res-1`), no data edits. Sitemap 70/200; headers/redirects intact; `npm audit` 0; link-patch guard PASS. Live `/jobs-training/` still 110 roles.
+
+**Git/blocker:** commit `d60255f` ff-merged to local `main` (122 ahead of `origin/main`). Push blocked by the cron approval gate; production carries and verifies the fix. **Correction:** run-66's "live remains run-51 `86cc4738`" was stale — live was run-57 `c46c4553` before this deploy (verified via Sample badges, transit/SNAP flags, `/operations` Backup card, `/jobs/matches` honesty copy); runs 58–66 were docs/tests/D1-patch only.
+
+**Recommendations:** (1) human-push `main` so CI/Dependabot run; (2) manually sync protected `AGENTS.md`; (3) data hygiene — 8 candidates, 14 no-phone, `res-1`, `res-31`/`res-83` decision; (4) optional Turnstile secret / CRM URL; (5) `/directory/` SSR pagination watch only (TBT ~300ms, 0.93).
+
+**Previous tasks:** still helpful — human push/Dependabot, `AGENTS.md` sync, data-hygiene worksheet, Turnstile/CRM, directory SSR pagination. Retired — `/jobs/resources/` heading-order violation (fixed + tested) and run-66's stale deploy-version note (corrected here).
