@@ -4,6 +4,34 @@ Repo: `/home/ubuntu/baseimpact-org` · Production domain: `https://baseimpact.or
 
 > **Deployment status (2026-12-25):** Live via `cf deploy` with Astro 7.5.3 / @astrojs/cloudflare 15. Latest live version `deb3eda1-5400-4274-9aa9-a406cc8222a0` (full-site a11y sweep + prose link/headline contrast fixes; source commit `6e52cf4`). Before that: `cbe94014-dc8f-4d98-bc94-bc52014d56f1` (jobs page double-encode fix + regression test; source commit `4d05f38`). Before that: `d780ab28-9d05-4d36-9c03-bfb1682368b7` (operations round trip + persistent restore panel; it includes the eighth run's `3a1265ef-8d85-47c8-b589-92de9dad21dc` and every prior source fix). Previous: `417dfd01-0689-4b93-8f62-2e4c5b6ad9e8` (duplicate CoC post drafted + sitemap no-redirect test). `fa4e3f90-470e-4cb9-87d9-38f92c7daef1` (filter toggle accessible-name fix), `936eed47-68c2-494e-b086-0124ae280c30` (directory no-reappend render), `e27f7ffb-b174-48ad-a10c-14b0c2371373` (jobs transit/SNAP cards), `fa9cb298-cd2f-4fe1-9a6a-77966e47315b` (directory CPU cache + service-worker header fix), `021e692c-f220-475f-8049-a0039ce139ec` (directory cache), `9445edca-2b08-4499-ada4-4787d907a7f1` (CSP analytics origin), `e7a5fe8a-5673-4242-92fe-c480b1abefee` (OG images), upgrade deploy `908198de-aa7b-4e7c-8dea-2aad2c0ae258`. To redeploy: `npm run deploy`. The eighth run's `3a1265ef` is included in d780ab28; `4d05f38` (fifteenth run) is the first source change deployed after d780ab28.
 
+## 2026-12-25 (twenty-sixth) — a11y sweep is self-contained; local 61/61, production 64/64, sweeps 70/70 (no deploy; push gated)
+
+**What changed:**
+- `scripts/a11y-sweep-serve.mjs` (new): builds the site, serves the production preview on a private port (4322, so it never collides with a dev server), runs the existing sweep against that origin, and always tears the server down. The preview is spawned detached and killed as a process group, so a surviving `astro preview` grandchild cannot hold the caller's stdout pipe open.
+- `package.json`: `test:a11y:all` now runs the wrapper (was `node scripts/a11y-sweep.mjs`, which exited 2 with `ECONNREFUSED` when no server was listening on 4321).
+- `docs/accessibility-compliance-report.md`: documents the self-contained command, the private preview port, the `BASE_URL` escape hatch, and the ~95 s build+sweep.
+- `docs/CHANGE-LOG.md`: this record.
+
+**Bug fixed:** with nothing listening on 4321, `npm run test:a11y:all` died before sweeping (`ECONNREFUSED`, exit 1). When piped (`npm run test:a11y:all | tail`), an orphaned preview could keep the pipe open and hang the caller after the sweep succeeded. Both are gone; the wrapper builds, sweeps, and exits cleanly with no leftover process.
+
+**Verification:**
+- `npm run build` passes.
+- `npm run test:a11y:all` with no server running: **70/70 pages clean**, exit 0, **~95 s including the build**; no leftover listener on 4322. (Direct `node scripts/a11y-sweep.mjs` with no server still exits 2 — that is the documented escape hatch's precondition, not the default path.)
+- Local `npm run test:all`: **61/61 passed, 0 failed** — smoke 26/26, a11y 18/18, directory 13/13, intake 2/2, links 1/1, operations 1/1.
+- Production suite (`BASE_URL=https://baseimpact.org npm run test:all`): **64/64 passed, 0 failed** — smoke 29/29, a11y 18/18, directory 13/13, intake 2/2, links 1/1, operations 1/1.
+- Production a11y sweep (`BASE_URL=https://baseimpact.org node scripts/a11y-sweep.mjs`): **70/70 clean**.
+- Mobile Lighthouse (3-run median): home **1.00 / LCP 1600 / TBT 50 / CLS 0**; `/directory/` **0.89 / 1700 / 410 / 0.003** — both within budget. Directory remains its known 0.86–0.92 band, not claimed as improved.
+- `npm audit`: **0** (prod + dev). Duplicate report: 229 checked, still the one known group (`res-31`/`res-83`, Brevard Homeless Coalition on `brevardhomelesscoalition.org`); strict exits 1 by design until a human resolves it.
+- `/api/stats`: 229 resources, 14 service types, 24/7, `database`. D1 remote: 0 pending help, 0 pending submissions, 1 open report (`res-1`, untouched), 8 never-verified, 14 no-phone. No data edits, no test rows.
+- Headers/redirects/sitemap unchanged and good: HSTS, CSP report-only, XFO/DENY, RP/PP on `/`, `/directory/`, `/technology-access/`; `/jobs/`→`/jobs-training/`, `/lifeline/`→`/id-and-phone/`, `/search/`→`/directory` 301s; sitemap 70 URLs, no retired roots.
+- `/jobs-training/`: 110 open roles, 18 rendered ("Showing 18 of 110"); `CRM_OPPORTUNITIES_URL` unset in production. `/workforce/` and `/find-work/` 200; `/operations/` 200 (export/import round trip already covered by `test:operations`).
+
+**Git/blocker:** committed on `test/a11y-sweep-self-contained`, fast-forward merged to local `main` (57 commits ahead of `origin/main`). `git push origin main` is blocked by the cron approval gate (no user present; not retried by another route), so a human push is needed for Actions/Dependabot. No deploy this run; Worker unchanged at `deb3eda1-5400-4274-9aa9-a406cc8222a0`.
+
+**Recommendations:** (1) human-push `main` (57 commits) and re-run Actions/Dependabot; optionally deploy only after the push, since production should not run ahead of origin/main. (2) Human-review `res-31`/`res-83`, then `check:data-duplicates:strict` green. (3) Work the worksheet — verify the 8 candidates and 14 no-phone rows via CLI/official sites, no invented data; follow up on `res-tech-6` (502), treat `res-findhelp-1` as a bot-challenge false alarm. (4) Resolve or document-close report #1 (`res-1`, needs reporter contact). (5) Set `TURNSTILE_SECRET` or keep/document the review-gated fallback. (6) Server-side directory pagination/incremental render remains the only expected fix for the directory TBT/LCP band. (7) Optionally configure `CRM_OPPORTUNITIES_URL` + Access tokens only if the CRM feed is wanted. (8) Keep `test:a11y:all` in the recurring check (now self-contained, ~95 s); do not run it concurrently with another build, since it builds and serves its own preview.
+
+**Previous tasks:** still helpful — human push/Dependabot confirmation, the `res-31`/`res-83` duplicate review, the data-hygiene worksheet, report #1, Turnstile/CRM options, directory SSR pagination, wishlist stock counts. Retired — the wishlist item verification, the jobs double-encode defect, the stale deployment-header claim, the separate per-row data backlog, the "careersource pages 403 to curl" note, the distribution-runbook gap, the Playwright browser-binary note, the bare-dev links failure, the "full-site sweep is flaky" impression, and now the "a11y sweep needs a manually started server" limitation (fixed by the wrapper; the underlying `scripts/a11y-sweep.mjs` still requires `BASE_URL`/a running server when invoked directly). New this run: the self-contained sweep wrapper and the pipe-hang/process-group fix.
+
 ## 2026-12-25 (twenty-fifth) — duplicate-name check added; local 61/61, production 64/64, sweeps 70/70 (no deploy; push gated)
 
 **What changed:**

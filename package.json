@@ -23,7 +23,7 @@
     "test:intake": "playwright test tests/intake.spec.mjs",
     "test:links": "npm run build && BUILD_PREVIEW=1 npx playwright test tests/links.spec.mjs",
     "perf:lighthouse": "node scripts/lighthouse-runner.mjs",
-    "test:a11y:all": "node scripts/a11y-sweep.mjs",
+    "test:a11y:all": "node scripts/a11y-sweep-serve.mjs",
     "test:directory:d1": "bash scripts/test-d1.sh",
     "check:data-duplicates": "node scripts/check-duplicates.mjs",
     "check:data-duplicates:strict": "node scripts/check-duplicates.mjs --strict",

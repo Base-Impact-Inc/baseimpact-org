@@ -71,10 +71,13 @@ The 8 needs-review nodes are the same third-party iframe and minor identical-lin
 
 ## Full-site sweep (2026-12-25, built preview, 70/70 routes)
 
-`scripts/a11y-sweep.mjs` (`npm run test:a11y:all`) runs axe-core 4.14 with WCAG 2.1
-A/AA tags against every URL in `/sitemap-index.xml` → `/sitemap-0.xml`, sequentially,
-on a built preview (honours `BASE_URL`, so previews are tested, not production).
-Result: **70/70 pages, 0 violations**.
+`npm run test:a11y:all` builds the site and serves the production preview on a
+private port (4322, so it never collides with a dev server), runs
+`scripts/a11y-sweep.mjs` against that origin, and shuts the server down — no
+manual dev/preview server is needed. The sweep itself still accepts
+`BASE_URL=... node scripts/a11y-sweep.mjs` when a server is already running
+(previews are tested, not production). Full command: ~95 s including the build;
+70 pages, 0 violations.
 
 The first full run, before the fixes below, found five real issues — all fixed:
 
