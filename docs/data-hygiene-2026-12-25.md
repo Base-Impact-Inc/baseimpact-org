@@ -258,7 +258,7 @@ have an empty `services` array, so thin fields are an accepted pattern for
 phone-based and portal entries; the cost sentinel is specific to this cluster.
 
 The content itself checks out (section 10.4), so the rows are not wrong — they are
-unre-confirmed and publicly thin, which is the actual risk: a person searching for
+unconfirmed and publicly thin, which is the actual risk: a person searching for
 food or shelter work sees "See source listing" instead of a cost. Three options,
 all requiring a human decision through the normal review/data-entry path:
 

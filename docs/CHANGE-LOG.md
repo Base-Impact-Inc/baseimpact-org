@@ -2,7 +2,93 @@
 
 Repo: `/home/ubuntu/baseimpact-org` · Production domain: `https://baseimpact.org` (only domain)
 
-> **Deployment status (2026-12-25):** Live via `cf deploy` with Astro 7.5.3 / @astrojs/cloudflare 15. Latest live version `deb3eda1-5400-4274-9aa9-a406cc8222a0` (full-site a11y sweep + prose link/headline contrast fixes; source commit `6e52cf4`). Before that: `cbe94014-dc8f-4d98-bc94-bc52014d56f1` (jobs page double-encode fix + regression test; source commit `4d05f38`). Before that: `d780ab28-9d05-4d36-9c03-bfb1682368b7` (operations round trip + persistent restore panel; it includes the eighth run's `3a1265ef-8d85-47c8-b589-92de9dad21dc` and every prior source fix). Previous: `417dfd01-0689-4b93-8f62-2e4c5b6ad9e8` (duplicate CoC post drafted + sitemap no-redirect test). `fa4e3f90-470e-4cb9-87d9-38f92c7daef1` (filter toggle accessible-name fix), `936eed47-68c2-494e-b086-0124ae280c30` (directory no-reappend render), `e27f7ffb-b174-48ad-a10c-14b0c2371373` (jobs transit/SNAP cards), `fa9cb298-cd2f-4fe1-9a6a-77966e47315b` (directory CPU cache + service-worker header fix), `021e692c-f220-475f-8049-a0039ce139ec` (directory cache), `9445edca-2b08-4499-ada4-4787d907a7f1` (CSP analytics origin), `e7a5fe8a-5673-4242-92fe-c480b1abefee` (OG images), upgrade deploy `908198de-aa7b-4e7c-8dea-2aad2c0ae258`. To redeploy: `npm run deploy`. The eighth run's `3a1265ef` is included in d780ab28; `4d05f38` (fifteenth run) is the first source change deployed after d780ab28. **Live since the thirty-sixth run (2026-12-25):** `e0629ea9-f094-4ca0-937b-c936445134f4`, deployed from local `main` commit `73db787`; it includes the queued `/sitemap.xml` 301, canonical `/workforce/`, and `/api/resources` fixes. Local `main` is 69 commits ahead of `origin/main` (at `a1ca688`, plus the 37th docs-only commit not yet pushed); the cron push gate still blocks automated pushes, so a human must push to keep the remote in step — the production content is already live.
+> **Deployment status (2026-12-25):** Live via `cf deploy` with Astro 7.5.3 / @astrojs/cloudflare 15. Latest live version `deb3eda1-5400-4274-9aa9-a406cc8222a0` (full-site a11y sweep + prose link/headline contrast fixes; source commit `6e52cf4`). Before that: `cbe94014-dc8f-4d98-bc94-bc52014d56f1` (jobs page double-encode fix + regression test; source commit `4d05f38`). Before that: `d780ab28-9d05-4d36-9c03-bfb1682368b7` (operations round trip + persistent restore panel; it includes the eighth run's `3a1265ef-8d85-47c8-b589-92de9dad21dc` and every prior source fix). Previous: `417dfd01-0689-4b93-8f62-2e4c5b6ad9e8` (duplicate CoC post drafted + sitemap no-redirect test). `fa4e3f90-470e-4cb9-87d9-38f92c7daef1` (filter toggle accessible-name fix), `936eed47-68c2-494e-b086-0124ae280c30` (directory no-reappend render), `e27f7ffb-b174-48ad-a10c-14b0c2371373` (jobs transit/SNAP cards), `fa9cb298-cd2f-4fe1-9a6a-77966e47315b` (directory CPU cache + service-worker header fix), `021e692c-f220-475f-8049-a0039ce139ec` (directory cache), `9445edca-2b08-4499-ada4-4787d907a7f1` (CSP analytics origin), `e7a5fe8a-5673-4242-92fe-c480b1abefee` (OG images), upgrade deploy `908198de-aa7b-4e7c-8dea-2aad2c0ae258`. To redeploy: `npm run deploy`. The eighth run's `3a1265ef` is included in d780ab28; `4d05f38` (fifteenth run) is the first source change deployed after d780ab28. **Live since the thirty-sixth run (2026-12-25):** `e0629ea9-f094-4ca0-937b-c936445134f4`, deployed from local `main` commit `73db787`; it includes the queued `/sitemap.xml` 301, canonical `/workforce/`, and `/api/resources` fixes. Local `main` was 69 commits ahead of `origin/main` at that point (at `a1ca688`, plus the 37th docs-only commit not yet pushed); the cron push gate still blocks automated pushes, so a human must push to keep the remote in step — the production content is already live. As of 2026-12-26 it is 75 commits ahead, including two docs-only commits for this run.
+
+## 2026-12-26 (thirty-ninth) — candidate content verification + the unverified rows are public; docs-only, no deploy
+
+**What changed:**
+- `docs/data-hygiene-2026-12-25.md` §10.4 (new): read-only content verification of all
+  eight `cand-expand-033`–`040` rows against their 211brevard.org source records (all
+  HTTP 200 with a Chrome UA). Every stored address and main line matches its source
+  record; `cand-expand-033` is also confirmed on bacemploy.com itself (1845 Cogswell
+  Street, Rockledge 32955 + 321-632-8610). 036 and 037 each publish a second line that
+  is not stored (321-394-0553 for the MFEA program; 877-424-3838 is the national VA
+  line and is not a Brevard local). 038's address belongs to the co-located partner
+  Family Promise of Brevard, and 039 is co-located with `res-gas-brev-4` (identical
+  Palm Bay address and phone) — both are co-location questions for a human, not
+  same-name duplicates. The five careersourcebfv.com pages still return HTTP 403
+  "Attention Required!" to scripted fetches, so those page copies remain unconfirmed;
+  the 211 records are consistent and are the strongest evidence without browser access.
+- `docs/data-hygiene-2026-12-25.md` §10.5 (new): answers whether `last_verified IS NULL`
+  hides a row — it does not. `/api/resources?limit=300` returns all 229 rows including
+  the eight, so they are live and searchable today with `cost: "See source listing"`,
+  empty `services`, and "Call for hours" hours. Those eight are the only rows using
+  that cost sentinel (54 rows use "Call for hours" and 106 have empty `services`, which
+  is an accepted pattern for phone/portal entries). The rows are not wrong — they are
+  unconfirmed and publicly thin. Three options are recorded for a human decision
+  (verify and enter real cost data — preferred; hold them back via the review/publish
+  path; or leave live). No row was hidden, edited, or published, and the 54/106 were
+  deliberately left alone.
+- `docs/CHANGE-LOG.md`: this record.
+
+**Verification (real runs):**
+- Full suite `npm run test:all`: **73 passed, 0 failed, 4 skipped** (smoke 29, a11y 18,
+  directory 14 incl. lazy-Leaflet, intake 2, links 9, operations 1) — run before this
+  docs-only commit; the commit changes Markdown only, no site/Worker/test/D1 code.
+- Production smoke: **33/33**. `/api/stats`: 229 resources, 14 service types, 24/7,
+  `database`.
+- D1 remote (read-only): 229 resources, 0 pending help, 0 pending submissions, 0 test
+  rows, 1 open report (`res-1`, still no details/email), 8 never-verified candidates,
+  14 no-phone rows (5 non-mobile, all already documented in §10.1), 1 duplicate group
+  (`res-31`/`res-83`). `npm run check:data-duplicates`: the same 1 group; the new
+  co-location findings (`res-gas-brev-4`/`cand-expand-039`) are not flagged by that
+  script, which by design only matches normalized name + domain.
+- `/api/resources?limit=300`: 229 rows, 40 `cand-expand-*` rows served publicly,
+  including the 8 unverified candidates — the basis for §10.5.
+- Data queries: `cost = 'See source listing'` → 8 rows (exactly 033–040, all
+  `last_verified` NULL, all `services` `[]`); `hours_text = 'Call for hours'` → 54;
+  empty `services` → 106.
+- `npm audit` (prod and all): 0 vulnerabilities. Mobile Lighthouse, 3-run median: home
+  **1.00 / LCP 1600 / TBT 60 / CLS 0**; directory **0.93 / LCP 1700 / TBT 280 /
+  CLS 0.003** — both within budget (directory TBT 330→280).
+- Headers/redirects/sitemap unchanged and good: HSTS, CSP report-only, XFO/DENY, RP/PP
+  on `/`, `/directory/`, `/technology-access/`; `/jobs/`→`/jobs-training/`,
+  `/lifeline/`→`/id-and-phone/`, `/search`→`/directory`, `/sitemap.xml`→`/sitemap-index.xml`.
+- `/jobs-training/`: Workforce Hub `/api/live-jobs` returns 200 with **96 jobs**; the
+  page shows 18 cards + "See all live jobs" and a "updated 12/26/2026, 5:11:12" stamp;
+  `/workforce/` and `/find-work/` CTAs present; `CRM_OPPORTUNITIES_URL` unset.
+- `/operations`: device-local MVP; export/import round trip passes (1/1). Production
+  `/api/wishlist-status` and `/api/wishlist-vote` return 200 — the 500s seen in the
+  full-site sweep are the known local preview-only limitation, not a production fault.
+
+**Deploy/git:** no deploy (docs-only; production unchanged). Commit `242a5ce` on
+`docs/data-hygiene-content-verification-2026-12-26`, fast-forward merged to local `main`
+(now **75 commits ahead of `origin/main`**). `git push origin main` is blocked by the
+cron approval gate (no user present), so the remote sync waits for a human.
+
+**Recommendations:** (1) human-push `main` (75 commits) and let Actions/Dependabot run;
+(2) staff data entry for the eight rows using the §10.4 addresses/main lines, then set
+`last_verified` — preferred over holding them back, since the content checks out; if the
+team prefers, hold 033–040 back through the review/publish path instead of deleting;
+(3) human decision on the two co-location pairs (`res-gas-brev-4`/`039`, and whether
+`038` should carry a "co-located with Family Promise of Brevard" note); (4) resolve or
+document-close report #1 (`res-1`, no reporter contact since 2026-11-13); (5) wishlist
+stock counts (all 19 `available: null`) or confirm the inventory is intentionally
+unstocked; (6) `TURNSTILE_SECRET` optional — §6b documents the review-gated fallback;
+(7) server-side directory pagination/incremental render remains the next performance
+step (directory TBT 280ms, within budget); (8) optionally configure
+`CRM_OPPORTUNITIES_URL` + Access tokens only if the CRM feed is wanted instead of the
+Workforce Hub.
+
+**Previous tasks:** still helpful — human push, the data-hygiene worksheet (now with
+content verification and the public-exposure finding), the `res-31`/`res-83` duplicate
+review, report #1, the two co-location decisions, wishlist stock counts, Turnstile/CRM
+options, directory SSR pagination. Retired — the candidate reachability ambiguity (all
+8 reachable and now content-verified against their sources), the bare-dev links failure
+(fixed by building/previewing), the static Leaflet payload (lazy-loaded/regression-tested),
+the earlier directory TBT baseline of 460ms and the 330ms blip (superseded by 280–330ms),
+the local wishlist-500 mystery (confirmed local preview-only; production 200), and the
+assumption that unverified rows are hidden from the public directory (they are not).
 
 ## 2026-12-25 (thirty-eighth) — data-hygiene recheck: three contacts ready for entry; res-31/res-83 duplicate remains
 
