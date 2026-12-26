@@ -88,3 +88,22 @@ All 21 listed URLs were fetched once with a browser User-Agent and a 12s timeout
 - Backlog unchanged and read-only: **8 never-verified candidates** (`cand-expand-033`–`040`), **14 rows with no phone** (13 with websites), and **1 open resource report** (#1, `res-1`, `[other]`, since 2026-11-13, no details/email). Still 0 pending help requests, 0 pending provider submissions, and 0 test rows in D1. No rows were edited, merged, or published.
 - Reach check unchanged: 19 of 21 listed URLs return HTTP 200; `res-findhelp-1` is a Cloudflare bot challenge (403), and `res-tech-6` returns 502 (likely offline). A 200 is only a reachability signal, not verification.
 - `/api/wishlist-status` still returns 19 inventory rows with `available: null` plus 1 giveaway; the wishlist page has 20 items. Staff-entered stock counts are pending, or the inventory table is intentionally unstocked — operational data only, no rows were changed.
+
+## 7. Duplicate check (added the twenty-fifth run, 2026-12-25)
+
+Read-only check of all **229** resources for exact **normalized name + domain** duplicates. Different names sharing a domain are not flagged — 27 domains are shared by different-named entries (branch offices, program pages, parent/program) and are legitimate.
+
+**One group found:**
+
+| IDs | Name | Domain | Notes |
+| --- | --- | --- | --- |
+| `res-31`, `res-83` | Brevard Homeless Coalition | brevardhomelesscoalition.org | `res-31` is mobile-only with no phone, last verified 2026-09-26. `res-83` has (321) 285-6640, last verified 2026-11-01. This may be one entry with a mobile-only variant or a true duplicate. A human decides which is canonical; no rows were edited. |
+
+Commands:
+
+```bash
+npm run check:data-duplicates             # report only, exit 0
+npm run check:data-duplicates:strict      # exit 1 if any duplicate exists (currently 1)
+```
+
+The checker is `scripts/check-duplicates.mjs`; it uses `--json` for machine output and never writes to D1. It is intentionally not in `test:all` so the full suite stays green while the one known item waits for human review; use `--strict` as the merge/retire gate. After a human resolves `res-31`/`res-83`, re-run strict and it should report "No exact duplicates found."

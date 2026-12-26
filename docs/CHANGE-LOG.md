@@ -4,6 +4,40 @@ Repo: `/home/ubuntu/baseimpact-org` · Production domain: `https://baseimpact.or
 
 > **Deployment status (2026-12-25):** Live via `cf deploy` with Astro 7.5.3 / @astrojs/cloudflare 15. Latest live version `deb3eda1-5400-4274-9aa9-a406cc8222a0` (full-site a11y sweep + prose link/headline contrast fixes; source commit `6e52cf4`). Before that: `cbe94014-dc8f-4d98-bc94-bc52014d56f1` (jobs page double-encode fix + regression test; source commit `4d05f38`). Before that: `d780ab28-9d05-4d36-9c03-bfb1682368b7` (operations round trip + persistent restore panel; it includes the eighth run's `3a1265ef-8d85-47c8-b589-92de9dad21dc` and every prior source fix). Previous: `417dfd01-0689-4b93-8f62-2e4c5b6ad9e8` (duplicate CoC post drafted + sitemap no-redirect test). `fa4e3f90-470e-4cb9-87d9-38f92c7daef1` (filter toggle accessible-name fix), `936eed47-68c2-494e-b086-0124ae280c30` (directory no-reappend render), `e27f7ffb-b174-48ad-a10c-14b0c2371373` (jobs transit/SNAP cards), `fa9cb298-cd2f-4fe1-9a6a-77966e47315b` (directory CPU cache + service-worker header fix), `021e692c-f220-475f-8049-a0039ce139ec` (directory cache), `9445edca-2b08-4499-ada4-4787d907a7f1` (CSP analytics origin), `e7a5fe8a-5673-4242-92fe-c480b1abefee` (OG images), upgrade deploy `908198de-aa7b-4e7c-8dea-2aad2c0ae258`. To redeploy: `npm run deploy`. The eighth run's `3a1265ef` is included in d780ab28; `4d05f38` (fifteenth run) is the first source change deployed after d780ab28.
 
+## 2026-12-25 (twenty-fifth) — duplicate-name check added; local 61/61, production 64/64, sweeps 70/70 (no deploy; push gated)
+
+**What changed:**
+
+- `scripts/check-duplicates.mjs` (new): read-only D1 checker that flags resources sharing a **normalized name + domain** (the strong duplicate signal). Different names sharing a domain are not flagged — branch offices and program pages are legitimate. Supports `--json` and `--strict` (exit 1 when a duplicate exists). Report mode exits 0.
+- `package.json`: `check:data-duplicates` (report, exit 0) and `check:data-duplicates:strict` (gate). Deliberately not in `test:all`, so the full suite stays green and CI does not fail on the one known human-review item.
+- `docs/data-hygiene-2026-12-25.md`: new section 7 with the duplicate finding and the commands.
+- `docs/CHANGE-LOG.md`: this record.
+
+**Duplicate finding (read-only, no rows edited):** 229 resources checked — **1 duplicate group**:
+`res-31` and `res-83` are both "Brevard Homeless Coalition" on `brevardhomelesscoalition.org`. `res-31` is mobile-only with no phone, last verified 2026-09-26; `res-83` has (321) 285-6640, last verified 2026-11-01. This may be one entry with a mobile-only variant or a true duplicate; a human must decide which is canonical. `check:data-duplicates:strict` exits 1 until that review/merge is done. The other 228 rows have no exact name+domain duplicate; 27 domains are shared by different-named entries (legitimate branches/programs) and are not flagged.
+
+**Verification:**
+
+- `npm run build` passes (scripts/docs only; no site/Worker/data change).
+- Local `npm run test:all`: **61/61 passed, 0 failed** — smoke 26/26, a11y 18/18 (16 routes + 2), directory 13/13, intake 2/2, links 1/1, operations 1/1.
+- Full a11y sweep on the built preview: **70/70 clean** (solo rerun). The first sweep in this run ran concurrently with `test:links` (which rebuilds dist) and reported five document-title/html-has-lang failures on the first pages (`/accessibility/`, `/ai-hardware-campaign/`, `/apply/`, `/blog/`, `/blog/ai-hardware-campaign/`). That is a build/serve race, not a site defect; the solo rerun and the production sweep are clean. Do not run the sweep concurrently with a build.
+- Production suite (`BASE_URL=https://baseimpact.org npm run test:all`): **64/64 passed, 0 failed** — smoke 29/29, a11y 18/18, directory 13/13, intake 2/2, links 1/1, operations 1/1.
+- Production a11y sweep (`BASE_URL=https://baseimpact.org node scripts/a11y-sweep.mjs`): **70/70 pages clean**.
+- Mobile Lighthouse (3-run median via the runner): home **1.00 / LCP 1600 / TBT 50 / CLS 0**; `/directory/` **0.89 / 1700 / 410 / 0** — both within budget. Directory remains the known 0.86–0.92 band, not claimed as improved.
+- `npm audit`: **0** (prod + dev).
+- Headers/redirects/sitemap unchanged and good: HSTS, CSP report-only, XFO/DENY, RP/PP on `/`, `/directory/`, `/technology-access/`; `/jobs/`→`/jobs-training/`, `/lifeline/`→`/id-and-phone/`, `/search/`→`/directory`; sitemap 70 URLs, no retired roots.
+- `/api/stats`: 229 resources, 14 service types, 24/7, `database`. D1 remote: 229 resources, 8 never-verified candidates (`cand-expand-033`–`040`), 14 no-phone (13 with websites; the 5 non-mobile are `res-8`, `res-20`, `res-24`, `res-27`, `res-70`, 4 with websites), 0 pending help, 0 pending submissions, 1 open report (`res-1`, untouched). No data edits, no test rows.
+- `/jobs-training/`: 110 open roles from the Workforce Hub, 18 rendered with "Showing 18 of 110"; `CRM_OPPORTUNITIES_URL` unset in production so the optional CRM feed is unused. `/workforce/` and `/find-work/` 200.
+- `/operations/`: 200; device-local MVP; export/import round-trip passes; `docs/distribution-runbook.md` current.
+- Turnstile: production secrets are only `CONTACT_NOTIFY_TO` — no `TURNSTILE_SECRET` — so the review-gated fallback is the live behavior (intake 2/2).
+- Duplicate check: report mode green (1 known group, explained); strict exits 1 by design until a human resolves `res-31`/`res-83`.
+
+**Git/blocker:** committed on `check/data-duplicates`, fast-forward merged to local `main`. `git push origin main` is blocked by the cron approval gate (no user present; not retried by another route). Local `main` is **56 commits ahead of `origin/main`**; a human push is needed so Actions/Dependabot re-run. Worker unchanged at `deb3eda1-5400-4274-9aa9-a406cc8222a0`; no deploy this run. The un-pushed toolchain bump (`3a359d5`: wrangler 4.177, Playwright 1.66.1, sitemap 3.7.8, vite-plugin 2.2.3) would need a human push and an optional `npm run deploy`; deploying it now would put production ahead of origin/main.
+
+**Recommendations:** (1) human-push `main` (56 commits) and re-run Actions/Dependabot; optionally `npm run deploy` for the toolchain bump; (2) human-review `res-31`/`res-83` (keep one canonical, retire/merge the other), then `check:data-duplicates:strict` green; (3) work the worksheet — verify the 8 candidates and 14 no-phone rows via CLI/official sites, no invented data; follow up on `res-tech-6` (502), treat `res-findhelp-1` as a bot-challenge false alarm; (4) resolve or document-close report #1 (`res-1`, needs reporter contact); (5) server-side directory pagination/incremental render remains the only expected fix for the directory TBT/LCP band; (6) set `TURNSTILE_SECRET` or keep/document the review-gated fallback; (7) optionally configure `CRM_OPPORTUNITIES_URL` + Access tokens only if the CRM feed is wanted instead of the Workforce Hub.
+
+**Previous tasks:** still helpful — human push/Dependabot confirmation, the `res-31`/`res-83` duplicate review, the data-hygiene worksheet, report #1, Turnstile/CRM options, directory SSR pagination, wishlist stock counts. Retired — the wishlist item verification, the jobs double-encode defect, the stale deployment-header claim, the separate per-row data backlog, the "careersource pages 403 to curl" note, the distribution-runbook gap, the Playwright browser-binary note, the bare-dev links failure, and the earlier "full-site sweep is flaky" impression (it is clean solo and in production; the only caveat is not running it concurrently with a build). New this run: the duplicate-name checker and the `res-31`/`res-83` finding.
+
 ## 2026-12-25 (twenty-fourth) — full-site a11y sweep (70/70 live) and three a11y fixes deployed
 
 **What changed:**
