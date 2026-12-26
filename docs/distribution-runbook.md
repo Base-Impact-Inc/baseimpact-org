@@ -84,5 +84,37 @@ exporting from each and merging in the shared sheet, keeping one canonical recor
 the source device/time for each row. Do not merge duplicate check-ins silently — resolve
 them against the sign-in source.
 
+### Minimum shared-sheet schema (when you move off the MVP)
+
+Use one workbook or Airtable base with these fields. Keep one canonical person row; check-ins
+and distributions reference it.
+
+| Table | Fields |
+|---|---|
+| `sessions` | `session_id`, `event_name`, `event_type` (Event / Distribution day), `event_date`, `location`, `created_by`, `created_at` |
+| `people` | `person_id`, `display_name_or_alias`, `consent_recorded` (Yes / No / Unknown), `consent_date`, `consent_method` (paper / verbal / digital), `created_at` |
+| `check_ins` | `session_id`, `person_id`, `checked_in_at`, `source_device` |
+| `distributions` | `session_id`, `person_id`, `item_id`, `quantity`, `unit`, `given_at`, `source_device` |
+| `items` | `item_id`, `name`, `unit`, `category` |
+| `exports` | `export_id`, `generated_at`, `exported_by`, `schema_version`, `row_count`, `file_name` |
+
+Rules:
+- Capture consent before the first check-in for that person. The device-local MVP does not
+  store a consent field, so record it on the paper sign-in or a separate consent line; do not
+  backfill "Yes" from memory. Unknown consent means the row stays restricted and out of any
+  wide export.
+- Never put SSNs, medical information, shelter addresses, or other sensitive data in these
+  fields. If a volunteer needs to record a need, use a separate restricted record with its own
+  access controls.
+- Merge duplicate people only against the paper sign-in source, and record the merge (old ID →
+  new ID, who/when) in an audit note.
+- Include `schema_version` and `generated_at` in every export so a sheet can be validated after
+  import; keep the JSON backup as the restore path.
+- Delete or anonymize rows on the organization's retention schedule. An export is only as safe
+  as the shared drive's permissions.
+
+The device-local MVP's JSON backup (sessions, people, items) is the migration source; map its
+fields into these tables and keep one canonical record per person.
+
 **Retired / not needed:** a separate public "distribution" page. The tool is staff-only in
 practice (it holds PII) and stays at `/operations/`.
