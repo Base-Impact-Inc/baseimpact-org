@@ -2027,3 +2027,61 @@ origin is that approval.
 **Recommendations:** (1) human-push `main` so CI/Dependabot run; (2) data hygiene — 8 candidates, 14 no-phone (13 with website), `res-1`, `res-31`/`res-83` decision, no invented data; (3) optional `TURNSTILE_SECRET` or `CRM_OPPORTUNITIES_URL` + Access tokens; (4) `/directory/` SSR pagination watch only (0.92/1700/310/0.003).
 
 **Previous tasks:** still helpful — human push/Dependabot, data-hygiene worksheet, `res-1`/duplicate review, Turnstile/CRM, directory SSR pagination. Retired — the `/reports/` reporter-email exposure finding (section 11 now superseded by section 13; redaction implemented and tested), and run-68's CSS-only deploy item.
+
+## 2026-12-26 (seventieth) — `/jobs-training/` feed timestamp in Eastern Time (EST/EDT); deployed
+
+**What changed:**
+- `src/lib/jobs/format-updated.js` (new): `formatUpdated(iso)` uses
+  `Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', timeZoneName: 'short' })`,
+  returning `''` for missing/invalid input.
+- `src/pages/jobs-training.astro`: replaced `new Date(fetchedAt).toLocaleString()`
+  (Worker UTC) with `formatUpdated(liveData?.fetchedAt)`. The intro now reads
+  “updated 12/26/2026, 9:05:48 AM EST” instead of “2:05:48 PM”.
+- `tests/smoke.spec.mjs`: unit test pins EST (`12/26/2026, 9:05:48 AM EST`) and
+  DST (`07/26/2026, 10:05:48 AM EDT`) plus empty/invalid input; production test
+  asserts the live intro timestamp ends in `EST`/`EDT` and not `UTC`/`GMT`
+  (skips only the honest “Live feed warming up” fallback).
+- `docs/run-70-jobs-timestamp-2026-12-26.md` (new) + `CHANGE-LOG.md`.
+
+**Verification:**
+- Build passes. Local `npm run test:all`: **97 passed, 6 skipped (production-only), 0 failed**
+  (smoke 43 incl. both new tests, mobile 3, a11y 20, directory 15, intake 2,
+  links 9, operations 5), exit 0.
+- Deploy: `npm run deploy` → Worker `b9bce2e6-7f83-4148-8524-87566479c214`
+  (previous `7f00d856-8684-4e8e-91db-60bc3d5276f6`); no static asset updates,
+  the Worker script changed. `/jobs-training/` is not edge-cached (no
+  `cf-cache-status`), so the fix is live immediately.
+- Production probe: the page now renders “updated 12/26/2026, 9:05:48 AM EST”;
+  before, the same Hub `fetchedAt` (`2026-12-26T14:05:48.642Z`) rendered
+  “2:05:48 PM” — an exact +5h UTC bug. The page still shows 110 roles / 18 cards
+  / “Showing 18 of 110”.
+- Production full suite after deploy: **103 passed, 0 failed, 0 skipped**
+  (smoke 49 incl. both new tests, mobile 3, a11y 20, directory 15, intake 2,
+  links 9, operations 5), exit 0.
+- Mobile Lighthouse post-deploy `/jobs-training/`: **0.99 / 900 / 110 / 0.001**,
+  within budget. Full-site a11y sweep: **70/70 clean**.
+- `/api/stats` 229/14/24-7/`database`; remote D1 229 resources, 0 pending help,
+  0 pending submissions, 0 test rows, 1 open `res-1`; no data edits. `npm audit`
+  0. `check:data-duplicates:strict` still exits 1 with the known
+  `res-31`/`res-83` group (human decision pending).
+
+**Git/blocker:** commit `3557dea` on `fix/jobs-timestamp-eastern`, ff-merged to
+local `main` (**127 commits ahead of `origin/main`**). `git push origin main` is
+blocked by the cron approval gate (no user present); production carries and
+verifies the fix, but a human push is required to sync the remote and let
+Actions/Dependabot run.
+
+**Recommendations:** (1) human-push `main` (127 ahead) so CI/Dependabot run —
+no further deploy needed, the fix is live; (2) keep the formatter and live
+EST/EDT tests together if the Hub field/copy changes; (3) data hygiene remains
+human — 8 candidates, 14 no-phone (13 with website), `res-1`,
+`res-31`/`res-83` decision, no invented data; (4) optional `TURNSTILE_SECRET`
+and optional `CRM_OPPORTUNITIES_URL` + Access tokens; (5) `/directory/` SSR
+pagination watch only (0.92–0.93 / 1700 / 300–380 / 0.003, within budget);
+(6) manually sync the protected `AGENTS.md` (retired `*-mobile` IDs).
+
+**Previous tasks:** still helpful — human push/Dependabot, data-hygiene
+worksheet, `res-1`/duplicate review, Turnstile/CRM, directory SSR pagination,
+manual `AGENTS.md` sync. Retired — the “jobs feed timestamp shows UTC” gap
+(fixed and regression-tested); run-69’s test-only deploy gate (this run had a
+source fix and deployed).
