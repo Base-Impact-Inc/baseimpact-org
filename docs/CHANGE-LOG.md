@@ -8,6 +8,8 @@ Repo: `/home/ubuntu/baseimpact-org` · Production domain: `https://baseimpact.or
 
 **Deployment status (2026-12-26, forty-sixth):** Live via `cf deploy` with Worker `77e9b6af-1c77-47d3-897f-a1ed3133bfb5` (accept `closed-or-moved` reports for listings removed from the directory; `schema_version`/`generated_at` on the `/operations` JSON backup; source commit `8a06e4d`). Before that: `0e4f78b7-1f2e-4855-afa2-edd927eb471a` (reports contact redaction + `/reports/` CLS fix). Production suites: 82 passed, 0 failed. Local `main` is 87 commits ahead of `origin/main`; the push remains blocked by the cron approval gate.
 
+**Deployment status (2026-12-26, forty-seventh):** Live via `cf deploy` with Worker `31ff48a6-4933-4b32-ac42-cba39957d67b` (picture band reserves a 3:2 box, eager/high band images, two band-optimized WebP variants, CLS regression test; source commit `05e139e`). Before that: `77e9b6af-1c77-47d3-897f-a1ed3133bfb5`. Production suites: 83 passed, 0 failed. Local `main` is 88 commits ahead of `origin/main`; the push remains blocked by the cron approval gate.
+
 ## 2026-12-26 (forty-fifth) — reports contact redaction + `/reports/` CLS fix; deployed
 
 **What changed:**
@@ -64,6 +66,86 @@ Repo: `/home/ubuntu/baseimpact-org` · Production domain: `https://baseimpact.or
 **Recommendations:** (1) human-push `main` (87 commits) and run Actions/Dependabot; (2) `/operations/` CLS 0.122 — server-render the PIN/setup shell (one source of truth, client reuses it); (3) resolve/document-close report #1 (`res-1`); (4) empty-boards decision; (5) data entry for the 8 candidates; (6) co-location decisions; (7) wishlist stock counts; (8) Turnstile/CRM options; (9) directory SSR pagination (watch only, TBT 290ms); (10) correction to the run-45 record: `/reports/` **is** in the sitemap (70 URLs) and has no `noindex` — the run-45 note said it was not. The Access-vs-public policy question is unchanged.
 
 **Previous tasks:** still helpful — human push/Dependabot confirmation, the `/reports/` Access-vs-public decision (redaction done), the empty-boards decision, data entry for the 8 candidates, the co-location decisions, report #1, Turnstile/CRM options, directory SSR pagination (watch only), and the `/operations/` shell-render CLS fix. Retired — the "report for a removed listing returns 404" gap (fixed and regression-tested locally and against production, test row cleaned up); the assumption that the ops backup needed no metadata (it now carries `schema_version`/`generated_at`, asserted); the run-45 sitemap claim (corrected).
+
+## 2026-12-26 (forty-seventh) — picture band reserves its 3:2 box, eager band images, CLS regression test; deployed
+
+**What changed:**
+
+- `src/styles/global.css`: `.picture-band` reserves a 3:2 box (capped at
+  `40vh`) with `position: relative`; the image is `position: absolute;
+  inset: 0` inside it. Previously the band height came from the lazy image, so
+  decoding pushed the page up ~22px at the top and ~77px on mobile
+  (`/wishlist/` CLS 0.056; `/technology-access/` LCP 3600ms). The reserved box
+  is independent of the photo's aspect ratio and decode timing.
+- 17 pages: band images are `loading="eager" fetchpriority="high"`
+  (impact, partners, connect, guide, how-to-help, ai-hardware-campaign,
+  wishlist, contact, donate, about, financials, volunteer, programs,
+  technology-access, grants, purpose, join); `/apply/` was already eager.
+  The band is first content after the header on every one of these pages.
+- Five pages use band-optimized WebP variants:
+  `food-pantry-volunteers-band.webp` (1600x722, 77,430 bytes) on
+  `/wishlist/`, `/donate/`, `/programs/`, `/financials/` (was 2400x1083,
+  153,478 bytes), and `device-repair-tech-band.webp` (1152x768 center-cropped
+  to 3:2, 150,094 bytes) on `/technology-access/` (was 1152x1536 portrait,
+  243,810 bytes). The originals remain for other pages.
+- `tests/smoke.spec.mjs`: new regression test blocks the band WebP, asserts the
+  reserved 3:2 height before load and unchanged after; verified it fails on the
+  old CSS (`/wishlist/` 161.5px vs 238.7px expected at 390x844).
+- `docs/run-47-picture-band-2026-12-26.md` (new) + this record + the status line.
+
+**Verification:**
+
+- Build passes; deploy: `npm run deploy` → Worker
+  `31ff48a6-4933-4b32-ac42-cba39957d67b` (previous `77e9b6af`); new static
+  assets are the two band WebPs plus the worker/CSS bundle.
+- Local `npm run test:all`: **77 passed, 0 failed, 6 skipped** (smoke 33 incl.
+  the new test, a11y 18, directory 14, intake 2, links 9, operations 1).
+- Built preview smoke+a11y+directory: **65 passed, 0 failed, 6 skipped**
+  (PROD-only skips by design).
+- Production: smoke **39/39** (incl. the new test), a11y **18/18**, directory
+  **14/14**, intake **2/2**, operations **1/1**, links **9/9** — **83 passed,
+  0 failed, 0 skipped**.
+- D1 harness **10/10** (unchanged; no D1 edits).
+- Production Lighthouse, clean 3-run median: `/wishlist/` **0.99 / 1900 / 70 /
+  0** (was 0.98 / 2300 / 60 / **0.056**); `/technology-access/` **0.98 / 2300 /
+  100 / 0** (was 0.90 / 3600 / 110 / **0.034**); `/donate/` **0.98 / 2000 /
+  70 / 0**; `/programs/` **1.00 / 1700 / 60 / 0**; home **1.00 / 1600 / 50 /
+  0**; directory **0.93 / 1700 / 280 / 0.001**. All within budget; both
+  previously failing pages at CLS 0.
+- New assets serve `200 image/webp` at 77,430 / 150,094 bytes. Build artifact:
+  the four band pages' HTML references the `-band.webp` files; the built CSS
+  contains the `aspect-ratio` rule.
+- `/api/stats` 229/14/24-7/`database`; D1 229 resources, 0 pending, 0 test rows,
+  1 open report; review script 0 pending / 8 candidates / 14 no-phone / 1
+  report; no data edits. `/jobs-training/` 110 roles / 18 cards; hub 110;
+  `CRM_OPPORTUNITIES_URL` unset; `/workforce/` 200, `/find-work/` 200.
+  `npm audit` 0.
+
+**Git/blocker:** commit `05e139e` on `perf/picture-band-layout-stability`,
+fast-forward merged to local `main` (**88 ahead, 0 behind**). `git push origin
+main` is blocked by the cron approval gate (no user present; not retried by
+another route); the remote sync and CI/Dependabot wait for a human.
+Production carries and verifies the change.
+
+**Recommendations:** (1) human-push `main` (88 commits) and run
+Actions/Dependabot; (2) `/operations/` CLS 0.122 unchanged (internal,
+client-rendered shell — server-render the PIN/setup shell if desired);
+(3) resolve/document-close report #1 (`res-1`); (4) empty-boards decision;
+(5) data entry for the 8 candidates; (6) co-location decisions; (7) wishlist
+stock counts; (8) Turnstile/CRM options; (9) directory SSR pagination watch
+only (clean TBT 280ms); (10) the new smoke test pins the 3:2 band contract —
+update CSS and test together if a band ever needs a different ratio/cap.
+
+**Previous tasks:** still helpful — human push/Dependabot confirmation, the
+`/operations/` shell-render CLS fix, report #1, the empty-boards decision, data
+entry for the 8 candidates, the co-location decisions, wishlist stock counts,
+Turnstile/CRM options, and directory SSR pagination (watch only; TBT 280ms
+clean). Retired — the picture-band CLS failure on `/wishlist/` (0.056 → 0) and
+the `/technology-access/` LCP (3600 → 2300), now regression-tested with a test
+that fails on the old CSS; the oversized 2400x1083/1152x1536 band images on
+those five pages (replaced with 1600x722 / 1152x768 variants; originals
+retained for other page uses). The `/operations/` CLS remains a separate known
+item, not a regression.
 
 ## 2026-12-26 (forty-fourth) — full re-verification; clean directory Lighthouse after parallel-load artifact; docs-only, no deploy
 
