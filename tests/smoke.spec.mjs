@@ -241,6 +241,24 @@ test('sitemap URLs all resolve', async ({ request }) => {
   expect(bad, `non-200 or redirecting sitemap URLs: ${bad.join(', ')}`).toEqual([]);
 });
 
+test('/jobs and /lifeline redirect to their current pages', async ({ request }) => {
+  // The recurring production check covers these retired roots; the links suite
+  // only walks the sitemap, which intentionally excludes them. Cover both the
+  // slash and no-slash forms so a missing _redirects entry fails the build's
+  // smoke run instead of shipping a 404.
+  test.skip(!PROD, 'Retired-root redirects are edge/_redirects behavior on the deployed site');
+  for (const [from, to] of [
+    ['/jobs', '/jobs-training/'],
+    ['/jobs/', '/jobs-training/'],
+    ['/lifeline', '/id-and-phone/'],
+    ['/lifeline/', '/id-and-phone/'],
+  ]) {
+    const res = await request.get(from, { maxRedirects: 0 });
+    expect([301, 308], `${from} should permanently redirect`).toContain(res.status());
+    expect(res.headers().location, `${from} target`).toContain(to);
+  }
+});
+
 test('/sitemap.xml redirects to the sitemap index', async ({ request }) => {
   const res = await request.get('/sitemap.xml', { maxRedirects: 0 });
   expect(res.status(), '/sitemap.xml should 301 to the index').toBe(301);

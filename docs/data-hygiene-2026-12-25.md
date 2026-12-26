@@ -149,3 +149,27 @@ normal data-entry/review process; do not invent replacement URLs. `res-tech-6`
 row-level CSV is the previous snapshot; re-running the script refreshes it, but
 bot-wall classifications (183 blocked) can fluctuate between runs, so treat
 per-row statuses as a snapshot, not a verdict.
+
+## 9. Candidate re-check with a Chrome UA (added the thirty-first run, 2026-12-25)
+
+Re-fetched the 8 never-verified candidates with a Chrome User-Agent and a 25s
+timeout (read-only; no data written). Results differ from the blanket
+"all eight return 200" note in section 4 because Cloudflare's bot management is
+inconsistent per request:
+
+| ID | HTTP | Title / result | Note |
+| --- | --- | --- | --- |
+| `cand-expand-033` | 200 | BAC — persons with disabilities employment and training | Reachable; still needs contact/program verification before `last_verified`. |
+| `cand-expand-034` | 403 | Cloudflare "Attention Required!" | WAF challenge, not evidence the Titusville page is dead. |
+| `cand-expand-035` | 200 | Employ Florida (VOSNET) | Reachable; statewide portal, mobile-only by design. |
+| `cand-expand-036` | 403 | Cloudflare "Attention Required!" | WAF challenge on the Military Family EAP page. |
+| `cand-expand-037` | 200 | VA.gov Home | Reachable, but the row points at the VA homepage, not the specific homeless-prevention/employment program. Review should use the program page, not the homepage. |
+| `cand-expand-038` | 403 | Cloudflare "Attention Required!" | WAF challenge on the Firehouse Talent Hub page. |
+| `cand-expand-039` | 403 | Cloudflare "Attention Required!" | WAF challenge on the Palm Bay page. |
+| `cand-expand-040` | 403 | Cloudflare "Attention Required!" | WAF challenge on the EFSC Talent Hub page. |
+
+3/8 reachable (200), 5/8 behind a Cloudflare challenge (403). A 200 is still not
+verification; the 403s are not dead links. No `last_verified` values or rows were
+changed. The review queue should open 033/035/037 in a browser (or use the 211
+CLI) and decide 034/036/038/039/040 from the org's own contact route; for 037,
+replace the homepage with the specific program page when the entry is verified.
