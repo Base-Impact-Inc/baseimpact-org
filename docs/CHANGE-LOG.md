@@ -4,6 +4,40 @@ Repo: `/home/ubuntu/baseimpact-org` · Production domain: `https://baseimpact.or
 
 > **Deployment status (2026-12-25):** Live via `cf deploy` with Astro 7.5.3 / @astrojs/cloudflare 15. Latest live version `deb3eda1-5400-4274-9aa9-a406cc8222a0` (full-site a11y sweep + prose link/headline contrast fixes; source commit `6e52cf4`). Before that: `cbe94014-dc8f-4d98-bc94-bc52014d56f1` (jobs page double-encode fix + regression test; source commit `4d05f38`). Before that: `d780ab28-9d05-4d36-9c03-bfb1682368b7` (operations round trip + persistent restore panel; it includes the eighth run's `3a1265ef-8d85-47c8-b589-92de9dad21dc` and every prior source fix). Previous: `417dfd01-0689-4b93-8f62-2e4c5b6ad9e8` (duplicate CoC post drafted + sitemap no-redirect test). `fa4e3f90-470e-4cb9-87d9-38f92c7daef1` (filter toggle accessible-name fix), `936eed47-68c2-494e-b086-0124ae280c30` (directory no-reappend render), `e27f7ffb-b174-48ad-a10c-14b0c2371373` (jobs transit/SNAP cards), `fa9cb298-cd2f-4fe1-9a6a-77966e47315b` (directory CPU cache + service-worker header fix), `021e692c-f220-475f-8049-a0039ce139ec` (directory cache), `9445edca-2b08-4499-ada4-4787d907a7f1` (CSP analytics origin), `e7a5fe8a-5673-4242-92fe-c480b1abefee` (OG images), upgrade deploy `908198de-aa7b-4e7c-8dea-2aad2c0ae258`. To redeploy: `npm run deploy`. The eighth run's `3a1265ef` is included in d780ab28; `4d05f38` (fifteenth run) is the first source change deployed after d780ab28. **Live since the thirty-sixth run (2026-12-25):** `e0629ea9-f094-4ca0-937b-c936445134f4`, deployed from local `main` commit `73db787`; it includes the queued `/sitemap.xml` 301, canonical `/workforce/`, and `/api/resources` fixes. Local `main` is 69 commits ahead of `origin/main` (at `a1ca688`, plus the 37th docs-only commit not yet pushed); the cron push gate still blocks automated pushes, so a human must push to keep the remote in step — the production content is already live.
 
+## 2026-12-25 (thirty-eighth) — data-hygiene recheck: three contacts ready for entry; res-31/res-83 duplicate remains
+
+**What changed:**
+- `docs/data-hygiene-2026-12-25.md`: added section 10, a late-evening read-only recheck. Verified `res-24` Matthew's Hope (407-905-9500, ext. 1 Winter Garden / ext. 2 Cocoa), `res-27` Family Promise Space Coast (321-241-6800, call/text), and recorded `res-20` Hummingbird (843-478-2753, personal cell/text — confirm before entry), `res-70` HSNC (only an Orlando mailing/media line; keep blank), and `res-8` (no phone found; keep blank). All eight candidates returned HTTP 200 with a Chrome UA; the section 9 403s were transient WAF challenges. Documented the `res-31`/`res-83` duplicate pair and that no rows were edited, merged, or marked verified.
+- `docs/ASTRO-CLOUDFLARE-SPEC.md`: added section 6b, documenting the Turnstile behavior (secret set → server-verified, stores nothing; unset → review-gated fallback, rate-limited, pending/review tables) and its tradeoff. This discharges the recurring "keep/document the fallback" recommendation; setting the secret remains optional.
+- `docs/CHANGE-LOG.md`: this record.
+- No site, Worker, dependency, or D1 change; no deploy.
+
+**Verification:**
+- Full suite `npm run test:all`: **73 passed, 0 failed, 4 skipped** (smoke 29, a11y 18, directory 14 incl. the lazy-Leaflet test, intake 2, links 9, operations 1).
+- Production smoke: **33/33**. `/api/stats`: 229 resources, 14 service types, 24/7, `database`.
+- D1 remote (read-only): 229 resources, 0 pending help, 0 pending submissions, 0 test rows, 1 open report (`res-1`), 8 never-verified candidates, 14 no-phone rows, 1 duplicate group (`res-31`/`res-83`). `npm run check:data-duplicates`: the same 1 group, no new duplicates.
+- `npm audit --omit=dev`: 0 vulnerabilities.
+- Mobile Lighthouse, 3-run median: home **1.00 / LCP 1600 / TBT 60 / CLS 0**; directory **0.92 / LCP 1700 / TBT 330 / CLS 0.003** — both within budget. Directory TBT moved 310→330ms, within run-to-run noise.
+- Headers/redirects/sitemap unchanged and good: HSTS, CSP report-only, XFO/DENY, RP/PP on `/`, `/directory/`, `/technology-access/`; `/jobs/`→`/jobs-training/`, `/lifeline/`→`/id-and-phone/`, `/search/`→`/directory`, `/sitemap.xml`→`/sitemap-index.xml`.
+- `/jobs-training/`: Workforce Hub `/api/live-jobs` returns 200 with jobs; production page shows 18 cards + "See all live jobs"; `CRM_OPPORTUNITIES_URL` unset; `/workforce/` and `/find-work/` link to `/jobs-training`.
+- `/operations`: device-local MVP; export/import round trip passes; runbook current (consent/export schema documented; the MVP intentionally has no consent field, and the page already asks before collecting names).
+- `/wishlist/`: 19 inventory rows all `available: null` + 1 giveaway; operational data only, no edits.
+
+**Git/blocker:** committed on `docs/data-hygiene-recheck-2026-12-25`, fast-forward merged to local `main`. `git push origin main` is blocked by the cron approval gate; a human push is required to sync the remote (now 73 commits ahead). Production is unchanged (docs-only; no deploy needed).
+
+**Recommendations:**
+1. Human: `git push origin main` (fast-forward) to sync `origin`; let Actions/Dependabot run. No redeploy needed.
+2. Staff data entry: add the ready contacts (`res-24` ext. 2, `res-27`, and decide on `res-20`'s text-only cell) through the normal review/data-entry process, then set `last_verified`. Keep `res-70`/`res-8` blank pending a confirmed Brevard line/211 CLI.
+3. Human-review the `res-31`/`res-83` duplicate and run `check:data-duplicates:strict`; do not merge silently.
+4. Work the worksheet: verify the 8 candidates (all reachable; still need contact/program verification) and the remaining no-phone rows via the 211 CLI/official sites; follow up `res-tech-6` (502); treat `res-findhelp-1` as a bot-challenge false alarm.
+5. Resolve or document-close report #1 (`res-1`, needs reporter contact).
+6. Have staff enter wishlist stock counts (all 19 `available: null`) or confirm the inventory is intentionally unstocked.
+7. Optional: set `TURNSTILE_SECRET` (with the matching site key) when bot filtering is wanted; section 6b documents the review-gated fallback and its tradeoff. The fallback is the current, supported production behavior.
+8. Server-side directory pagination/incremental render remains the next performance step (directory TBT ~330ms, within budget but the heaviest page).
+9. Optionally configure `CRM_OPPORTUNITIES_URL` + Access tokens only if the CRM feed is wanted instead of the Workforce Hub.
+
+**Previous tasks:** still helpful — human push, the worksheet (now with the late-evening recheck), the `res-31`/`res-83` duplicate review, report #1, wishlist stock counts, Turnstile/CRM options, directory SSR pagination. Retired — the candidate reachability ambiguity (section 9's 3/8 vs section 4's all-200 is resolved: all 8 are reachable with a browser UA; verification still pending), the bare-dev links failure, the static Leaflet payload (lazy-loaded and regression-tested), the earlier directory TBT baseline of 460ms (superseded by ~310–330ms), and the local wishlist-500 mystery (documented local-only).
+
 ## 2026-12-25 (thirty-seventh) — docs: local-D1 wishlist scope; no site/data change; production green
 
 **What changed:**

@@ -117,6 +117,33 @@ browser fetches to external geocoders fail with opaque errors even when `curl` w
   local D1 has those tables. Production returns 200 with the real inventory; verify the live
   `/api/wishlist-status` before calling a local 500 a production regression.
 
+## 6b. Intake forms: Turnstile and the review-gated fallback
+
+`/api/help-request`, `/api/resource-registration`, `/api/contact`, and `/api/report`
+read an optional `TURNSTILE_SECRET` from the Worker environment. The behavior is
+explicit and differs by whether that secret is set:
+
+- **Secret set:** the API verifies the Turnstile token server-side. A missing or failed
+  check returns an error (403/400 depending on the endpoint) and stores nothing. The
+  widget may still render its challenge.
+- **Secret unset (production today):** the API does not verify the token. It still
+  validates fields, enforces a per-IP rate limit (5/hour for help/resource submissions;
+  the contact/report endpoints have their own limits), and stores the submission: help
+  requests and resource submissions as `pending` for staff review
+  (`node scripts/review-submissions.mjs`), and contact messages/report rows in their
+  tables. Nothing is published to the directory from these paths.
+
+This is the **review-gated fallback**, not bot-proofing. Without a secret, automated
+submissions can reach the queue; the queue and rate limit are the control. With a
+secret, bots are filtered at the edge but a legitimate submission without a valid token
+is rejected. The tradeoff is intentional and documented so nobody mistakes a pending row
+for a published listing or a failed form for a broken endpoint.
+
+To enforce bot checking: set `TURNSTILE_SECRET` (and keep the widget site key configured
+in `TurnstileWidget.astro`), rebuild/redeploy, then re-run `test:intake` (2/2) and a real
+submit. Until then, keep the fallback and monitor pending rows. Do not claim the forms
+are bot-proof in copy or handoffs while the secret is unset.
+
 ## 7. Pre-deploy checklist (copy into every deploy)
 
 ```

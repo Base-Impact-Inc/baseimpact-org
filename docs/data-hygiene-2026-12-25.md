@@ -175,3 +175,40 @@ verification; the 403s are not dead links. No `last_verified` values or rows wer
 changed. The review queue should open 033/035/037 in a browser (or use the 211
 CLI) and decide 034/036/038/039/040 from the org's own contact route; for 037,
 replace the homepage with the specific program page when the entry is verified.
+
+## 10. Contact recheck and candidate reachability — 2026-12-25 (late evening, read-only)
+
+Re-checked the five non-mobile no-phone rows and the 8 candidates directly against
+their official pages. No rows were edited, merged, or marked verified.
+
+### 10.1 Phone/contact findings
+
+| ID | Name | Finding | Source | Recommended entry |
+| --- | --- | --- | --- | --- |
+| res-24 | Matthew's Hope Ministries | Main line **407-905-9500**, ext. 1 (Winter Garden) / ext. 2 (Cocoa). The directory address is Cocoa, so ext. 2 is the match. | matthewshopeministries.org contact page (administrative offices list) | Ready for staff data entry: `407-905-9500` (ext. 2 for the Cocoa row). |
+| res-27 | Family Promise Space Coast | **321-241-6800** — "Call or Text" to make an appointment. | fpspacecoast.org/needhelp | Ready for staff data entry: `321-241-6800` (note call/text). |
+| res-20 | Hummingbird Pantry | **843-478-2753**, published as a "Cell Number ... PLEASE TEXT." It is a personal cell, not a published main line. | hummingbirdpantry.org/contact | Verify with staff/program whether a text-only cell is appropriate before entering; do not present it as a general office line. |
+| res-70 | Homeless Services Network — Coordinated Entry Hub | Only **(407) 893-0133** found, described as the Orlando mailing/media line. It is not confirmed as the Brevard coordinated-entry line. | hsncfl.org help/contact page | Keep `phone` blank until staff confirm the correct Brevard/coordinated-entry line. |
+| res-8 | Under The Bridge Ministries | No phone in the hopenb.org homelessness-care page (JS/form-based). | hopenb.org/services/homelessness-care/ | Keep blank; use the 211 Brevard CLI or the source page's contact route. |
+
+### 10.2 Candidate reachability recheck
+
+All eight `cand-expand-033`–`040` URLs returned **HTTP 200** with a Chrome User-Agent
+on this recheck (bacemploy.com, the five careersourcebfv.com pages, employflorida.com,
+and va.gov). The 403s in section 9 were transient Cloudflare/WAF challenges, not dead
+links. Reachability remains only a signal: no candidate was marked `last_verified` or
+published, and the duplicate/merge decisions in sections 1, 7, and 9 still need human
+review (especially 034/036/038/039 as possible CareerSource locations and 037 as a
+possible VA-program duplicate).
+
+### 10.3 Status
+
+- No D1 edits: `resources`, `help_requests`, and `resource_submissions` unchanged
+  (229 resources, 0 pending help, 0 pending submissions, 0 test rows).
+- The three phones above are verified source contacts, not verified directory records:
+  staff must enter them through the normal data-entry/review process and set
+  `last_verified` after entry.
+- The duplicate pair remains `res-31` (mobile-only, no phone, verified 2026-09-26) and
+  `res-83` (phone `(321) 285-6640`, verified 2026-11-01). A human should decide which
+  is canonical; `res-83` currently carries the phone and the later verification date,
+  but no row was retired or merged.
