@@ -151,6 +151,19 @@ test.describe('production routes and metadata', () => {
       expect(hasLink || hasFallback, `job card ${i} should offer an apply action`).toBeTruthy();
     }
 
+    // The page SSR-fetches the same hub feed. Guard against a stale page whose
+    // count has drifted; the hub is itself cached ~5 min, so allow for jobs
+    // being added/removed between the page render and this fetch.
+    const hubRes = await fetch('https://baseimpact.ai.studio/api/live-jobs');
+    expect(hubRes.ok, 'Workforce Hub live-jobs feed should respond').toBe(true);
+    const hub = await hubRes.json();
+    const hubCount = Array.isArray(hub.jobs) ? hub.jobs.length : 0;
+    expect(hubCount, 'hub should return jobs').toBeGreaterThan(0);
+    expect(
+      Math.abs(reported - hubCount),
+      `page reports ${reported} roles but the hub has ${hubCount}`
+    ).toBeLessThanOrEqual(10);
+
     // The live feed carries transit and SNAP flags; verify the page surfaces them
     // rather than dropping the data. (The feed is live, so this also guards the
     // render path against silently ignoring new job fields.)
