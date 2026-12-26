@@ -2,7 +2,39 @@
 
 Repo: `/home/ubuntu/baseimpact-org` · Production domain: `https://baseimpact.org` (only domain)
 
-> **Deployment status (2026-12-25):** Live via `cf deploy` with Astro 7.5.3 / @astrojs/cloudflare 15. Latest live version `deb3eda1-5400-4274-9aa9-a406cc8222a0` (full-site a11y sweep + prose link/headline contrast fixes; source commit `6e52cf4`). Before that: `cbe94014-dc8f-4d98-bc94-bc52014d56f1` (jobs page double-encode fix + regression test; source commit `4d05f38`). Before that: `d780ab28-9d05-4d36-9c03-bfb1682368b7` (operations round trip + persistent restore panel; it includes the eighth run's `3a1265ef-8d85-47c8-b589-92de9dad21dc` and every prior source fix). Previous: `417dfd01-0689-4b93-8f62-2e4c5b6ad9e8` (duplicate CoC post drafted + sitemap no-redirect test). `fa4e3f90-470e-4cb9-87d9-38f92c7daef1` (filter toggle accessible-name fix), `936eed47-68c2-494e-b086-0124ae280c30` (directory no-reappend render), `e27f7ffb-b174-48ad-a10c-14b0c2371373` (jobs transit/SNAP cards), `fa9cb298-cd2f-4fe1-9a6a-77966e47315b` (directory CPU cache + service-worker header fix), `021e692c-f220-475f-8049-a0039ce139ec` (directory cache), `9445edca-2b08-4499-ada4-4787d907a7f1` (CSP analytics origin), `e7a5fe8a-5673-4242-92fe-c480b1abefee` (OG images), upgrade deploy `908198de-aa7b-4e7c-8dea-2aad2c0ae258`. To redeploy: `npm run deploy`. The eighth run's `3a1265ef` is included in d780ab28; `4d05f38` (fifteenth run) is the first source change deployed after d780ab28. **Live since the thirty-sixth run (2026-12-25):** `e0629ea9-f094-4ca0-937b-c936445134f4`, deployed from local `main` commit `73db787`; it includes the queued `/sitemap.xml` 301, canonical `/workforce/`, and `/api/resources` fixes. Local `main` is 68 commits ahead of `origin/main` (at `a1ca688`); the cron push gate still blocks automated pushes, so a human must push to keep the remote in step — the production content is already live.
+> **Deployment status (2026-12-25):** Live via `cf deploy` with Astro 7.5.3 / @astrojs/cloudflare 15. Latest live version `deb3eda1-5400-4274-9aa9-a406cc8222a0` (full-site a11y sweep + prose link/headline contrast fixes; source commit `6e52cf4`). Before that: `cbe94014-dc8f-4d98-bc94-bc52014d56f1` (jobs page double-encode fix + regression test; source commit `4d05f38`). Before that: `d780ab28-9d05-4d36-9c03-bfb1682368b7` (operations round trip + persistent restore panel; it includes the eighth run's `3a1265ef-8d85-47c8-b589-92de9dad21dc` and every prior source fix). Previous: `417dfd01-0689-4b93-8f62-2e4c5b6ad9e8` (duplicate CoC post drafted + sitemap no-redirect test). `fa4e3f90-470e-4cb9-87d9-38f92c7daef1` (filter toggle accessible-name fix), `936eed47-68c2-494e-b086-0124ae280c30` (directory no-reappend render), `e27f7ffb-b174-48ad-a10c-14b0c2371373` (jobs transit/SNAP cards), `fa9cb298-cd2f-4fe1-9a6a-77966e47315b` (directory CPU cache + service-worker header fix), `021e692c-f220-475f-8049-a0039ce139ec` (directory cache), `9445edca-2b08-4499-ada4-4787d907a7f1` (CSP analytics origin), `e7a5fe8a-5673-4242-92fe-c480b1abefee` (OG images), upgrade deploy `908198de-aa7b-4e7c-8dea-2aad2c0ae258`. To redeploy: `npm run deploy`. The eighth run's `3a1265ef` is included in d780ab28; `4d05f38` (fifteenth run) is the first source change deployed after d780ab28. **Live since the thirty-sixth run (2026-12-25):** `e0629ea9-f094-4ca0-937b-c936445134f4`, deployed from local `main` commit `73db787`; it includes the queued `/sitemap.xml` 301, canonical `/workforce/`, and `/api/resources` fixes. Local `main` is 69 commits ahead of `origin/main` (at `a1ca688`, plus the 37th docs-only commit not yet pushed); the cron push gate still blocks automated pushes, so a human must push to keep the remote in step — the production content is already live.
+
+## 2026-12-25 (thirty-seventh) — docs: local-D1 wishlist scope; no site/data change; production green
+
+**What changed:**
+- `README.md`: the dev paragraph now states that the bundled seed covers `resources` only, so the wishlist API routes 500 locally until `wishlist_inventory` / `wishlist_giveaways` exist in local D1, and that this is local-only (production returns 200).
+- `docs/ASTRO-CLOUDFLARE-SPEC.md` §6: same scope note as a bullet, so the next operator doesn't mistake the local 500 for a production regression.
+- `docs/CHANGE-LOG.md`: this record.
+- No site, Worker, dependency, or D1 change; no deploy (push is approval-gated).
+
+**Verification:**
+- Production smoke (`BASE_URL=https://baseimpact.org`): **33/33 passed**. `/api/stats` → 229 resources, 14 service types, 24/7, `database`; `sitemap-index.xml` 200.
+- Full local suite `npm run test:all`: **72 passed, 0 failed, 4 skipped** (smoke 29/29 + 4 dev-only skips, a11y 18/18, directory 13/13, intake 2/2, links 9/9, operations 1/1). `npm run test:directory:d1`: **7/7**.
+- Broad a11y sweep (`npm run test:a11y:all`): **70/70 pages clean**.
+- D1 remote (read-only): 229 resources, 0 `help_requests`, 0 `resource_submissions`, 0 pending, 0 test rows. Duplicate check still 1 group (`res-31`/`res-83`).
+- `/api/wishlist-status` production: **200**, 19 inventory rows, 0 with a staff-entered count, 1 giveaway. `/api/wishlist-vote` GET: **200** `{"counts":{}}`. Confirmed the local-only 500 cause: `astro dev`/`astro preview` have no `wishlist_inventory`/`wishlist_giveaways` tables (the bundled seed doesn't create them), while production does.
+- `/jobs-training/`: 110 open roles from the Workforce Hub, 18 rendered + "See all live jobs" link, `CRM_OPPORTUNITIES_URL` unset; `/workforce/` and `/find-work/` 200. `/operations/` documents the device-local MVP and its hosted-backend path.
+- Headers/redirects/sitemap unchanged and good: HSTS, CSP report-only, XFO/DENY, RP/PP on `/`, `/directory/`, `/technology-access/`; `/jobs/`→`/jobs-training/`, `/lifeline/`→`/id-and-phone/`, `/search/`→`/directory`, `/sitemap.xml`→`/sitemap-index.xml`.
+- `npm audit --omit=dev`: 0 vulnerabilities. No test rows left.
+
+**Git/blocker:** committed on `docs/local-d1-wishlist-scope`, fast-forward merged to local `main`. `git push origin main` is **blocked by the cron approval gate** (“cron jobs run without a user present to approve it”); not retried by another route. Production is unchanged (no deploy needed for a docs-only commit), and `origin/main` still lacks the queue of commits — a human push is required to sync the remote.
+
+**Recommendations:**
+1. Human: `git push origin main` (fast-forward) to sync the remote. No redeploy is needed for this docs-only bundle.
+2. Human-review `res-31`/`res-83`, then `check:data-duplicates:strict` green.
+3. Work the worksheet — verify the 8 candidates and 14 no-phone rows via the 211 CLI/official sites; follow up `res-tech-6` (502); treat `res-findhelp-1` as a bot-challenge false alarm. No invented data.
+4. Resolve or document-close report #1 (`res-1`, needs reporter contact).
+5. Have staff enter wishlist stock counts (all 19 rows are `available: null`) or confirm the inventory table is intentionally unstocked; the local 500 is documented and is not a production issue.
+6. Set `TURNSTILE_SECRET` or keep/document the review-gated fallback (production has no secret).
+7. Server-side directory pagination/incremental render remains the only expected fix for the directory TBT/LCP band (~0.89 / 1700 / 430).
+8. Optionally configure `CRM_OPPORTUNITIES_URL` + Access tokens only if the CRM feed is wanted instead of the Workforce Hub.
+
+**Previous tasks:** still helpful — human push to sync `origin`, the worksheet (with the shared-sheet schema), the `res-31`/`res-83` duplicate review, report #1, wishlist stock counts, Turnstile/CRM options, directory SSR pagination. Retired — the local wishlist-500 mystery (now explained and documented as local-only), the deploy-pending status of `/sitemap.xml`, `/api/resources`, and canonical `/workforce/` (live and verified 33/33), and the distribution-runbook gap (filled).
 
 ## 2026-12-25 (thirty-sixth) — deployed the queued fixes (`/sitemap.xml` 301, canonical `/workforce/`, `/api/resources`); production smoke 33/33
 

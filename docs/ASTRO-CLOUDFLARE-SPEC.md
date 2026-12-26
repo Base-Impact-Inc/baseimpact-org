@@ -112,6 +112,10 @@ browser fetches to external geocoders fail with opaque errors even when `curl` w
 - Never wrap seeds in `BEGIN`/`COMMIT` — wrangler rejects explicit transactions.
 - Seeding changes data, not the worker. If live rows look stale, rebuild+redeploy first, then
   verify remote row count with `wrangler d1 execute ... --remote` and grep the live page.
+- The bundled seed covers `resources` only. `wishlist_inventory` / `wishlist_giveaways` are not
+  seeded locally, so the wishlist API routes return 500 in `astro dev` / `astro preview` until
+  local D1 has those tables. Production returns 200 with the real inventory; verify the live
+  `/api/wishlist-status` before calling a local 500 a production regression.
 
 ## 7. Pre-deploy checklist (copy into every deploy)
 
