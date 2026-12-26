@@ -290,3 +290,76 @@ test.describe('map library loading', () => {
     expect(leafletRequests.length).toBe(afterFirstMap);
   });
 });
+
+test.describe('single-grid contract', () => {
+  // The directory renders one grid. The mobile layout is the same #resource-grid
+  // under responsive CSS; the retired two-grid IDs must not come back.
+  const CORE_IDS = [
+    'clear-all-filters',
+    'clear-saved',
+    'county-filter',
+    'distance-mode',
+    'empty-state',
+    'export-saved',
+    'filter-bar',
+    'filter-collapse',
+    'filter-summary-count',
+    'filter-toggle',
+    'load-more',
+    'load-sentinel',
+    'load-spinner',
+    'load-status',
+    'location-status',
+    'map-container',
+    'map-legend',
+    'open-now',
+    'pagination',
+    'print-list',
+    'radius-select',
+    'resource-data',
+    'resource-grid',
+    'results-count',
+    'save-all-btn',
+    'saved-bar',
+    'saved-count',
+    'search-clear',
+    'search-input',
+    'sort-select',
+    'state-filter',
+    'use-location-btn',
+    'view-list',
+    'view-map',
+    'viewing-text',
+    'zip-input',
+  ];
+  const RETIRED_IDS = [
+    'resource-grid-mobile',
+    'mobile-list',
+    'mobile-map',
+    'map-container-mobile',
+    'map-legend-mobile',
+    'results-count-mobile',
+    'load-more-mobile',
+    'pagination-mobile',
+    'empty-state-mobile',
+  ];
+
+  test('renders every core ID once and no retired mobile-grid IDs', async ({ page }) => {
+    await page.goto('/directory');
+    const counts = await page.evaluate((ids) => {
+      const out = {};
+      for (const id of ids) out[id] = document.querySelectorAll(`[id="${id}"]`).length;
+      return out;
+    }, CORE_IDS);
+
+    for (const [id, count] of Object.entries(counts)) {
+      expect(count, `#${id} should render exactly once`).toBe(1);
+    }
+    for (const id of RETIRED_IDS) {
+      expect(await page.locator(`#${id}`).count(), `#${id} should not exist`).toBe(0);
+    }
+    // The mobile filter sheet reuses the empty-state clear control (hidden
+    // until the list is empty, so only attachment is asserted here).
+    await expect(page.locator('#clear-all-filters')).toBeAttached();
+  });
+});

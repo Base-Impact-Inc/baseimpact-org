@@ -77,7 +77,9 @@
 
   // --- Clear filters ---
   const clearAllFiltersBtn = $('clear-all-filters');
-  const clearAllFiltersBtnMobile = $('clear-all-filters-mobile');
+
+  // The mobile filter sheet reuses the empty-state clear control; there is no
+  // separate #clear-all-filters-mobile element in the template.
   const filterCollapse = $('filter-collapse');
   const filterToggleBtn = $('filter-toggle');
   const filterBar = $('filter-bar');
@@ -887,9 +889,7 @@
     render();
   }
 
-  [clearAllFiltersBtn, clearAllFiltersBtnMobile].forEach((btn) => {
-    btn?.addEventListener('click', clearAllFilters);
-  });
+  clearAllFiltersBtn?.addEventListener('click', clearAllFilters);
 
   // --- Save buttons ---
   function updateSaveButtons() {
