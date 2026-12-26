@@ -341,3 +341,30 @@ with the review team and are never shown on the page.
   change is needed for the current exposure. If reports ever become
   confidential, revisit only that decision; the current design assumes public
   transparency with redacted reporter contact details.
+
+## 14. Link audit re-run — 2026-12-26 (recurring check)
+
+`python3 scripts/audit-resource-links.py docs/resource-link-audit.csv` was
+re-run read-only against production D1. This supersedes the 28 broken 404 slots
+across 14 unique URLs listed in section 8 (and the run-59 local-patch notes in
+section 12): the production link patch is live, and the fresh audit finds **no
+broken resource URLs**.
+
+- 229 rows, 672 URL slots, 399 unique URLs — all 399 checked.
+- **476 ok**, **183 blocked** (403/429 bot walls, mostly findhelp.org), **13
+  other-http** (400/405, mostly Facebook pages and findhelp HEAD; not treated
+  as broken).
+- **0 broken (404/410), 0 server (5xx), 0 cert, 0 network, 0 redirect, 0
+  error.**
+- The refreshed CSV differs from the committed snapshot by one `res-apd-1`
+  row losing its stale "GET fallback" note (the re-run fetched it directly).
+  No resource data was edited, merged, or published.
+- Backlog unchanged: 8 never-verified candidates, 14 rows with no phone
+  (13 with a website), 1 open resource report (`res-1`); 0 pending help,
+  0 pending submissions, 0 test rows. `check:data-duplicates:strict` still
+  exits 1 with the known `res-31`/`res-83` group — a human decision is still
+  pending.
+
+A 200 is only a reachability signal, not verification. The 183 bot-wall rows
+and 13 other-HTTP rows remain a snapshot, not a verdict; the 0 broken result
+is the actionable part.

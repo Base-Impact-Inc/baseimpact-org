@@ -560,7 +560,7 @@ res-98,New Pentecostal Church of the Living God,source_url,https://facebook.com/
 res-99,River Run Christian Church,website,https://www.riverrunchristian.com/findhelp,200,https://www.riverrunchristian.com/findhelp,ok,,
 res-99,River Run Christian Church,service_url,https://www.riverrunchristian.com/findhelp,200,https://www.riverrunchristian.com/findhelp,ok,,
 res-99,River Run Christian Church,source_url,https://www.riverrunchristian.com/findhelp,200,https://www.riverrunchristian.com/findhelp,ok,,
-res-apd-1,Florida Agency for Persons with Disabilities — APD,website,https://apd.myflorida.com/,200,https://apd.myflorida.com/,ok,GET fallback,
+res-apd-1,Florida Agency for Persons with Disabilities — APD,website,https://apd.myflorida.com/,200,https://apd.myflorida.com/,ok,,
 res-apd-1,Florida Agency for Persons with Disabilities — APD,service_url,https://apd.myflorida.com/pathways-to-services/apply-for-services,200,https://apd.myflorida.com/pathways-to-services/apply-for-services,ok,GET fallback,
 res-apd-1,Florida Agency for Persons with Disabilities — APD,source_url,https://apd.myflorida.com/pathways-to-services/apply-for-services,200,https://apd.myflorida.com/pathways-to-services/apply-for-services,ok,GET fallback,
 res-brevard-100,CareerSource Brevard Flagler Volusia,website,https://careersourcebfv.com/,200,https://careersourcebfv.com/,ok,,

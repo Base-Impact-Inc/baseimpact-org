@@ -2085,3 +2085,76 @@ worksheet, `res-1`/duplicate review, Turnstile/CRM, directory SSR pagination,
 manual `AGENTS.md` sync. Retired — the “jobs feed timestamp shows UTC” gap
 (fixed and regression-tested); run-69’s test-only deploy gate (this run had a
 source fix and deployed).
+
+## 2026-12-26 (seventy-second) — recurring verification; refreshed link audit, no code/deploy
+
+**What changed:**
+- `docs/data-hygiene-2026-12-25.md` §14: records the production link-audit
+  re-run and supersedes the 28 broken 404 slots / 14 URLs in §8.
+- `docs/resource-link-audit.csv`: refreshed from production D1 (one
+  `res-apd-1` row loses its stale "GET fallback" note).
+- No code, no D1 data, no deploy.
+
+**Verification:**
+- Build passes. Local `npm run test:all`: **97 passed, 6 skipped
+  (production-only), 0 failed** (smoke 43, mobile 3, a11y 20, directory 15,
+  intake 2, links 9, operations 5), exit 0.
+- Production: smoke **49**, directory **15**, a11y **20**, intake **2**,
+  links **9/9** — all green (86 + 9).
+- Mobile Lighthouse (production, 3 runs, median): home **0.99 / 1600 / 80 /
+  0**; directory **0.92 / 1700 / 300 / 0.001**; operations **0.98 / 1900 /
+  100 / 0**; jobs-training **0.99 / 900 / 100 / 0.001** — all within budget.
+- Resource link audit: **229 rows, 672 slots, 399 unique URLs, all checked —
+  476 ok, 183 blocked (bot walls), 13 other-http (400/405, not broken), 0
+  broken/404, 0 server/5xx, 0 cert, 0 network, 0 redirect, 0 error.** This
+  clears the §8 backlog (28 broken slots across 14 URLs) from the previous
+  snapshot.
+- Headers/redirects/sitemap: HSTS, CSP report-only, XFO/Referrer-Policy/
+  Permissions-Policy on `/`, `/directory/`, `/technology-access/`;
+  `/jobs/` → `/jobs-training/`, `/lifeline/` → `/id-and-phone/`,
+  `/search/` → `/directory`; sitemap excludes retired roots and internal
+  tools.
+- `/api/stats`: **229 resources, 14 service types, 24/7, `database`**.
+  Remote D1: **229 resources, 0 pending help, 0 pending submissions, 0 test
+  rows**. Review queue unchanged: 8 never-verified candidates
+  (`cand-expand-033`–`040`), 14 no-phone rows (13 with a website, `res-8`
+  none), 1 open report (`res-1`). No D1 edits, no invented data.
+- CRM/distribution: Workforce Hub `/api/live-jobs` returns **110 jobs** with
+  fresh `fetchedAt` (`2026-12-26T14:38:20Z`); `/jobs-training/` shows
+  **18 of 110**. `CRM_OPPORTUNITIES_URL` is unset, so the Hub feed is used.
+  `/workforce/`, `/find-work/`, `/operations/`, `/jobs-training/` all 200.
+  `/operations/` remains the device-local check-in/distribution MVP; the
+  shared multi-staff list still needs a CRM/spreadsheet (runbook in
+  `docs/distribution-runbook.md`).
+- Turnstile: `wrangler secret list` shows only `CONTACT_NOTIFY_TO`;
+  `TURNSTILE_SECRET` is unset, so production is the review-gated fallback
+  (intake 2/2). Optional real secret remains a human decision.
+- `npm audit`: **0 vulnerabilities**; `test:links`: **9/9**;
+  `check:data-duplicates:strict`: exits 1 with the known `res-31`/`res-83`
+  group (human decision pending).
+
+**Git/blocker:** commit on `docs/link-audit-refresh-2026-12-26`, ff-merged to local `main` (**129 commits ahead of `origin/main`**). `git push origin main`
+is blocked by the cron approval gate (no user to approve a default-branch
+write); left for the human, not retried. This is the only thing between the
+tree and CI/Dependabot.
+
+**Recommendations:**
+1. Human-push `main` (129 ahead) so CI/Dependabot run; no deploy needed for
+   this docs/audit-only change.
+2. Data hygiene stays human: 8 candidates (source records match; 033/035/037
+   reachable, 034/036/038/039/040 behind Cloudflare challenges), 14 no-phone
+   rows (`res-24`/`res-27` have published numbers per §10.1 but are not yet
+   entered), `res-1`, and the `res-31`/`res-83` duplicate decision. Use the
+   211 CLI/provider contact; do not invent data.
+3. Optional real `TURNSTILE_SECRET`; optional `CRM_OPPORTUNITIES_URL` +
+   Access tokens only if the CRM feed should replace/add to the Workforce Hub.
+4. Directory incremental SSR remains the only known performance gap (0.92 /
+   300ms TBT, within budget); it needs a behavior change plus the full
+   directory/a11y suite, not a quick patch.
+5. Manual `AGENTS.md` sync (retired `*-mobile` IDs).
+
+**Previous tasks:** still helpful — human push/Dependabot, data-hygiene
+worksheet, `res-1`/duplicate review, Turnstile/CRM, directory SSR pagination,
+manual `AGENTS.md` sync. Retired — the link-audit 404 backlog (fresh audit: 0
+broken), the jobs UTC timestamp gap (fixed and regression-tested), and the
+`/reports/` reporter-email exposure (redacted and tested).
