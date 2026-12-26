@@ -36,10 +36,12 @@
   serves for the post thumbnails.
 
 **Git/blocker:** commit `ce54aa0` on `main` (fast-forward from
-`perf/dorothy-day-band-image`). `git push origin main` is blocked by the cron
-approval gate (no user present; not retried by another route), so the remote sync
-and any CI/Dependabot run wait for a human. Production carries and verifies the
-change.
+`perf/dorothy-day-band-image`), with this record committed on top.
+`git push origin main` is blocked by the cron approval gate (no user present;
+not retried by another route), so the remote sync and any CI/Dependabot run wait
+for a human. Production carries and verifies the change. Local `main` is ahead
+of `origin/main`; the exact count changes with each record commit, so it is not
+tracked here.
 
 **Recommendations:**
 
