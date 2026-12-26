@@ -16,6 +16,8 @@ Repo: `/home/ubuntu/baseimpact-org` · Production domain: `https://baseimpact.or
 
 **Deployment status (2026-12-26, fifty-first):** Live via `cf deploy` with Worker `86cc4738-3c09-4cd7-867a-e5e47c3514cf` (`/operations` server-rendered PIN shell; source commit `aaee863`). Before that: `1e6682a3-25d3-4e83-b7a2-68aa3e43d988`. Production full suite: 89 passed, 0 failed, 0 skipped; `/operations/` mobile Lighthouse CLS 0.122 → 0.001. Full record: `docs/run-51-operations-ssr-shell-2026-12-26.md`. Local `main` ahead of `origin/main`; push blocked by the cron approval gate.
 
+**Deployment status (2026-12-26, fifty-second):** No deploy — test-only coverage for `/operations` distribution CSV and the all-sessions Google Sheets export; the live Worker remains `86cc4738-3c09-4cd7-867a-e5e47c3514cf` from run 51. Production full suite: 90 passed, 0 failed, 0 skipped. Local `main` is 102 commits ahead of `origin/main` after this commit; the push remains blocked by the cron approval gate.
+
 ## 2026-12-26 (fifty-first) — /operations server-rendered PIN shell; CLS 0.122 → 0.001; deployed
 
 **What changed:**
@@ -38,6 +40,27 @@ Repo: `/home/ubuntu/baseimpact-org` · Production domain: `https://baseimpact.or
 **Recommendations:** (1) human-push `main`; (2) `/operations/` CLS is fixed and regression-tested — keep the SSR shell/no-JS fallback on future edits; (3) data hygiene remains a human task (8 candidates, 14 no-phone, `res-1`, `res-tech-6` 502, `res-findhelp-1` bot challenge) — no invented data; (4) wishlist stock counts (19 null) or confirm intentional; (5) optional `TURNSTILE_SECRET`, review-gated fallback is production; (6) directory SSR pagination watch only (TBT 290ms, 0.93); (7) `CRM_OPPORTUNITIES_URL` only if the CRM feed is wanted.
 
 **Previous tasks:** still helpful — human push/Dependabot, data-hygiene worksheet, report #1, wishlist stock counts, Turnstile/CRM options, directory SSR pagination. Retired — the `/operations/` client-rendered empty shell / CLS 0.122 (fixed and regression-tested).
+
+## 2026-12-26 (fifty-second) — /operations distribution and Google Sheets export coverage; test-only
+
+**What changed:**
+- `tests/operations.spec.mjs`: new test asserts the Distribution CSV (`Session,Date,Type,Person,Item,Qty`, one row per gift, Alice Food 2, no row for a no-gift person) and the all-sessions Google Sheets CSV (`Date,Session,Type,Record,Person,Item,Qty`, three data rows: Alice check-in, Alice gift, Bob check-in, no PIN material). No production code, D1, Worker config, dependency, or copy change; the exports already worked.
+- `docs/run-52-operations-export-tests-2026-12-26.md` (new) + this record + the deployment-status line.
+
+**Verification:**
+- Build passes. Local `npm run test:all`: **84 passed, 0 failed, 6 skipped** (smoke 35 with dev-server sitemap skips; a11y 18; directory 15; intake 2; links 9; operations 5 incl. the new test).
+- Production full suite against `https://baseimpact.org`: **90 passed, 0 failed, 0 skipped** (smoke 41, a11y 18, directory 15, intake 2, links 9, operations 5 incl. the new test). The new test writes only its browser context’s `localStorage`; no server/D1/Worker records.
+- `/operations` JSON export/import round trip still passes, including wipe-and-restore. Full-site a11y sweep: **70/70 pages clean**.
+- Mobile Lighthouse clean single-URL runs: `/` **1.00 / 1600 / 60 / 0**; `/directory/` **0.92 / 1700 / 320 / 0.001** (known SSR band, watch); `/operations/` **0.99 / 900 / 110 / 0.001** (matches run 51; the combined 3-URL run’s 1900ms was transient — a clean re-run reproduced 900ms).
+- `/api/stats`: 229/14/24-7/database. D1: 229, 0 test rows, 14 no-phone (13 with websites), 8 never-verified, 1 open report (`res-1`), 0 pending help, 0 pending submissions. Group counts: Charity Free Services 127, Food Banks 60, Shelters & Housing 25, Gas & Transportation 9, Showers 4, Shelters 2, Churches 2. No data edits. `npm audit` (prod + dev): **0**.
+- Strict duplicate check: 1 known group, `res-31`/`res-83` (same name + domain) — human keep-one-canonical decision still required; no merge.
+- Headers/redirects/sitemap unchanged and good; `/jobs-training/` 110 Hub roles / 18 cards / “Showing 18 of 110” (Hub `fetchedAt` 2026-12-26T09:10:56Z); `/workforce/` and `/find-work` 200; `/reports/` public page shows only `info@baseimpact.org` and privacy tests pass.
+
+**Git/blocker:** commit on `improve/operations-export-tests`, ff-merged to local `main` (102 commits ahead of `origin/main`). `git push origin main` is blocked by the cron approval gate (no user present; not retried by another route), so remote sync/CI/Dependabot wait for a human. No deploy: test-only, production unchanged and already carries the behavior the test covers.
+
+**Recommendations:** (1) human-push `main` so Actions/Dependabot run; (2) resolve the `res-31`/`res-83` duplicate with a human canonical decision, then rerun strict green; (3) data hygiene remains human work (8 candidates, 14 no-phone, `res-1`, `res-tech-6` 502, `res-findhelp-1` bot challenge) — no invented data; (4) wishlist stock counts (19 null) or confirm intentional; (5) optional `TURNSTILE_SECRET` / `CRM_OPPORTUNITIES_URL` only if wanted; (6) directory SSR pagination watch only (TBT 320ms, 0.92); keep this export test on future export/import changes.
+
+**Previous tasks:** still helpful — human push/Dependabot, data-hygiene worksheet, report #1, wishlist stock counts, Turnstile/CRM options, directory SSR pagination. Retired — the “operations exports untested” gap (now covered by the distribution and Google Sheets export test); the `/operations/` client-rendered empty shell / CLS 0.122 (fixed and regression-tested in run 51).
 
 ## 2026-12-26 (forty-fifth) — reports contact redaction + `/reports/` CLS fix; deployed
 

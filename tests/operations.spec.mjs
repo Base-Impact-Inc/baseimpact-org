@@ -122,6 +122,54 @@ test.describe('/operations export/import round trip', () => {
   });
 });
 
+test.describe('/operations distribution and Google Sheets exports', () => {
+  test('distribution CSV and the all-sessions sheet export match the recorded gifts', async ({ page }) => {
+    await unlock(page, '1234');
+
+    await newSession(page, 'Export Coverage');
+    await checkIn(page, 'Alice');
+    await checkIn(page, 'Bob');
+    await page.locator('.ops-person', { hasText: 'Alice' }).click();
+    const food = page.locator('button[data-action="give-item"][data-id="i_food"]');
+    await food.click();
+    await food.click();
+
+    await page.getByRole('button', { name: 'Report', exact: true }).click();
+
+    // Distribution CSV is one row per gift; a person with no gifts has no row.
+    const [distributionDownload] = await Promise.all([
+      page.waitForEvent('download'),
+      page.locator('button[data-action="csv-distribution"]').click(),
+    ]);
+    const distributionPath = tmp('ops-distribution', '.csv');
+    await distributionDownload.saveAs(distributionPath);
+    const distribution = fs.readFileSync(distributionPath, 'utf8').trim().split('\n');
+    expect(distribution[0]).toBe('Session,Date,Type,Person,Item,Qty');
+    expect(distribution).toHaveLength(2); // header + Alice's single Food entry, qty 2
+    expect(distribution[1]).toContain('Alice');
+    expect(distribution[1]).toContain('Food,2');
+
+    // The Google Sheets export is the all-sessions migration path: one check-in
+    // row per person plus one gift row per item entry, in a stable column order.
+    const [sheetDownload] = await Promise.all([
+      page.waitForEvent('download'),
+      page.locator('button[data-action="csv-sheets"]').click(),
+    ]);
+    const sheetPath = tmp('ops-sheet', '.csv');
+    await sheetDownload.saveAs(sheetPath);
+    const sheet = fs.readFileSync(sheetPath, 'utf8').trim().split('\n');
+    expect(sheet[0]).toBe('Date,Session,Type,Record,Person,Item,Qty');
+    expect(sheet).toHaveLength(4); // header + Alice check-in + Alice gift + Bob check-in
+    const sheetText = sheet.join('\n');
+    expect(sheetText).toContain('Check-in,Alice');
+    expect(sheetText).toContain('Gift,Alice,Food,2');
+    expect(sheetText).toContain('Check-in,Bob');
+    // The sheet export is data only; it must never carry PIN material.
+    expect(sheetText).not.toContain('pinSalt');
+    expect(sheetText).not.toContain('pinHash');
+  });
+});
+
 test.describe('/operations server-rendered PIN shell', () => {
   test('ships the PIN setup form in the initial HTML and reuses it on load', async ({ page }) => {
     const response = await page.goto('/operations');
