@@ -10,6 +10,10 @@ Repo: `/home/ubuntu/baseimpact-org` · Production domain: `https://baseimpact.or
 
 **Deployment status (2026-12-26, forty-seventh):** Live via `cf deploy` with Worker `31ff48a6-4933-4b32-ac42-cba39957d67b` (picture band reserves a 3:2 box, eager/high band images, two band-optimized WebP variants, CLS regression test; source commit `05e139e`). Before that: `77e9b6af-1c77-47d3-897f-a1ed3133bfb5`. Production suites: 83 passed, 0 failed. Local `main` is ahead of `origin/main` (code deploy `05e139e` plus record-only docs commits); the push remains blocked by the cron approval gate.
 
+**Deployment status (2026-12-26, forty-eighth):** Live via `cf deploy` with Worker `2d2b9dc3-2fff-4c20-a74e-a3ac9c48773b` (Dorothy Day 1600x1067 WebP band image on `/grants/`, `/guide/`, `/impact/`; source commit `ce54aa0`). Before that: `31ff48a6-4933-4b32-ac42-cba39957d67b`. Production suites: 84 passed, 0 failed. Full record: `docs/run-48-dorothy-day-band-2026-12-26.md`. Local `main` ahead of `origin/main`; push blocked by the cron approval gate.
+
+**Deployment status (2026-12-26, fiftieth):** Live via `cf deploy` with Worker `1e6682a3-25d3-4e83-b7a2-68aa3e43d988` (single-grid contract: removed the dead `#clear-all-filters-mobile` lookup from `public/js/directory.js`, added the "single-grid contract" regression test and `docs/directory-contract.md`; source commit `073aaea`). Before that: `2d2b9dc3-2fff-4c20-a74e-a3ac9c48773b`. Production suites: 86 passed, 0 failed. Local `main` ahead of `origin/main`; push blocked by the cron approval gate.
+
 ## 2026-12-26 (forty-fifth) — reports contact redaction + `/reports/` CLS fix; deployed
 
 **What changed:**
@@ -66,6 +70,63 @@ Repo: `/home/ubuntu/baseimpact-org` · Production domain: `https://baseimpact.or
 **Recommendations:** (1) human-push `main` (87 commits) and run Actions/Dependabot; (2) `/operations/` CLS 0.122 — server-render the PIN/setup shell (one source of truth, client reuses it); (3) resolve/document-close report #1 (`res-1`); (4) empty-boards decision; (5) data entry for the 8 candidates; (6) co-location decisions; (7) wishlist stock counts; (8) Turnstile/CRM options; (9) directory SSR pagination (watch only, TBT 290ms); (10) correction to the run-45 record: `/reports/` **is** in the sitemap (70 URLs) and has no `noindex` — the run-45 note said it was not. The Access-vs-public policy question is unchanged.
 
 **Previous tasks:** still helpful — human push/Dependabot confirmation, the `/reports/` Access-vs-public decision (redaction done), the empty-boards decision, data entry for the 8 candidates, the co-location decisions, report #1, Turnstile/CRM options, directory SSR pagination (watch only), and the `/operations/` shell-render CLS fix. Retired — the "report for a removed listing returns 404" gap (fixed and regression-tested locally and against production, test row cleaned up); the assumption that the ops backup needed no metadata (it now carries `schema_version`/`generated_at`, asserted); the run-45 sitemap claim (corrected).
+
+## 2026-12-26 (fiftieth) — single directory grid: remove dead mobile lookup, pin the contract; deployed
+
+**What changed:**
+
+- `public/js/directory.js`: dropped the `clearAllFiltersBtnMobile` lookup for
+  `#clear-all-filters-mobile`, an ID that exists nowhere in the template (always
+  `null`). The mobile filter sheet reuses `#clear-all-filters`; the dead lookup
+  is gone and the single listener stays where it was. No behavior change.
+- `tests/directory.spec.mjs`: new "single-grid contract" test — every core ID the
+  client queries renders exactly once, the nine retired `*-mobile` grid/list/map
+  IDs are absent, and `#clear-all-filters` is attached.
+- `docs/directory-contract.md` (new): the verified single-grid contract, the full
+  client-queried ID list, the runtime transit-panel IDs, and the rule that the
+  mobile layout is the same grid under responsive CSS.
+- `docs/CHANGE-LOG.md`: this record + the forty-eighth/fiftieth status lines.
+
+**Verification (real runs):**
+
+- Local `npm run build` passes; local `npm run test:all`: **80 passed, 0 failed,
+  4 skipped** (smoke 35, a11y 18, directory 15 incl. the new test, intake 2,
+  links 9, operations 1).
+- Production full suite before and after deploy: **86 passed, 0 failed, 0 skipped**
+  (smoke 41, a11y 18, directory 15, intake 2, links 9, operations 1).
+- `npm run deploy` → Worker `1e6682a3-25d3-4e83-b7a2-68aa3e43d988` (previous
+  `2d2b9dc3`); only `/js/directory.js` was re-uploaded. Live asset re-fetched:
+  0 `clearAllFiltersBtnMobile` references, 1 `clearAllFiltersBtn` listener.
+- `/api/stats`: 229 resources, 14 service groups, 24/7, `database`. D1 remote:
+  229 resources, 0 pending help, 0 pending submissions, 1 open report (`res-1`).
+  No data edits.
+- Mobile Lighthouse, clean 3-run median: home **1.00 / LCP 1600 / TBT 60 / CLS 0**;
+  directory **0.93 / 1700 / 290 / 0.003** (unchanged; the JS cleanup is
+  behavior-neutral). Directory remains the only page below 1.00, TBT inside the
+  250–310ms band.
+- `npm audit --omit=dev`: 0.
+
+**Git/blocker:** commits on `fix/single-grid-contract`, fast-forward merged to
+local `main`; `git push origin main` is blocked by the cron approval gate (no
+user present), so the remote sync waits for a human. Production carries and
+verifies the change.
+
+**Recommendations:** (1) human-push `main` so Actions/Dependabot run; (2) a
+human should update the stale ID list in `AGENTS.md` (it still names the retired
+`*-mobile` grid IDs and the two-grid rule) — that file is protected from
+automated writes; `docs/directory-contract.md` carries the verified contract
+until then; (3) directory SSR pagination stays on watch (TBT 290ms, 0.93);
+(4) data hygiene: 8 never-verified candidates, 14 no-phone rows, open report
+`res-1` — human review, no invented data; (5) `/operations/` CLS 0.122
+(server-render the PIN/setup shell); (6) Turnstile/CRM options; (7) wishlist
+stock counts or confirm intentional.
+
+**Previous tasks:** still helpful — human push/Dependabot, the `AGENTS.md` contract
+correction (blocked: protected file), data entry for the 8 candidates, the
+co-location decisions, report #1, Turnstile/CRM options, directory SSR pagination
+(watch), `/operations/` shell-render CLS, wishlist stock counts. Retired — the
+dead `#clear-all-filters-mobile` lookup (removed, regression-tested); the stale
+two-grid contract in the old docs (superseded by `docs/directory-contract.md`).
 
 ## 2026-12-26 (forty-seventh) — picture band reserves its 3:2 box, eager band images, CLS regression test; deployed
 
