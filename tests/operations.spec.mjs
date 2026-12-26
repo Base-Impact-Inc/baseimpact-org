@@ -121,3 +121,39 @@ test.describe('/operations export/import round trip', () => {
     await expect.poll(() => sessionOption.count()).toBe(1);
   });
 });
+
+test.describe('/operations server-rendered PIN shell', () => {
+  test('ships the PIN setup form in the initial HTML and reuses it on load', async ({ page }) => {
+    const response = await page.goto('/operations');
+    expect(response?.status()).toBe(200);
+    const html = await response.text();
+    // The static first-paint card (unique comment) is in the server HTML.
+    expect(html).toContain('Server-rendered first paint');
+    // The form is present and usable from the initial shell, not only after JS replaces it.
+    await expect(page.locator('#ops-app .ops-setup')).toBeVisible();
+    await expect(page.locator('#pin1')).toHaveAttribute('placeholder', 'New PIN (4+ digits)');
+    await page.fill('#pin1', '2468');
+    await page.fill('#pin2', '2468');
+    await page.getByRole('button', { name: 'Set PIN & start' }).click();
+    await expect(page.locator('#checkin-form')).toBeVisible();
+  });
+
+  test('invalid PIN shows the message and keeps the setup shell', async ({ page }) => {
+    await page.goto('/operations');
+    await page.fill('#pin1', '12');
+    await page.fill('#pin2', '12');
+    await page.getByRole('button', { name: 'Set PIN & start' }).click();
+    await expect(page.locator('#pin-msg')).toHaveText('Use at least 4 digits.');
+    await expect(page.locator('#checkin-form')).toHaveCount(0);
+  });
+});
+
+test.describe('/operations without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('hides the inert shell and explains the requirement', async ({ page }) => {
+    await page.goto('/operations');
+    await expect(page.locator('#ops-app')).toBeHidden();
+    await expect(page.getByText(/needs JavaScript enabled/)).toBeVisible();
+  });
+});

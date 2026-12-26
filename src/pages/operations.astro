@@ -30,12 +30,28 @@ import Base from '../layouts/Base.astro';
   <section class="pb-vh-2">
     <div class="mx-auto max-w-6xl px-4">
       <div id="ops-app">
-        <noscript>
+        <!-- Server-rendered first paint: the same card pinSetupHtml() builds, so
+             the form is in the initial HTML instead of an empty shell that JS
+             later replaces (the shift Lighthouse reports as CLS). -->
+        <div class="card ops-setup">
+          <h2 style="font-size:1.25rem;">Set a PIN</h2>
+          <p class="ops-hint">This device holds names and what was given. Choose a 4+ digit PIN to lock it when you walk away.</p>
+          <form id="pin-form">
+            <input class="ops-pin" id="pin1" type="password" inputmode="numeric" placeholder="New PIN (4+ digits)" autocomplete="new-password" required />
+            <input class="ops-pin" id="pin2" type="password" inputmode="numeric" placeholder="Confirm PIN" autocomplete="new-password" required />
+            <button type="submit" class="btn btn-primary">Set PIN &amp; start</button>
+          </form>
+          <p class="ops-hint" id="pin-msg" role="alert"></p>
+        </div>
+      </div>
+      <noscript>
+        <style>#ops-app { display: none; }</style>
+        <div class="mx-auto max-w-6xl px-4">
           <p class="card p-4">
             This tool needs JavaScript enabled to check people in and save data on this device.
           </p>
-        </noscript>
-      </div>
+        </div>
+      </noscript>
     </div>
   </section>
 
@@ -1050,33 +1066,41 @@ import Base from '../layouts/Base.astro';
         }
       }
 
+      function bindPinSetup() {
+        const form = $('#pin-form');
+        if (!form || form.dataset.bound === '1') return;
+        form.dataset.bound = '1';
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const p1 = $('#pin1').value;
+          const p2 = $('#pin2').value;
+          const msg = $('#pin-msg');
+          if (p1.length < 4 || !/^\d+$/.test(p1)) {
+            msg.textContent = 'Use at least 4 digits.';
+            return;
+          }
+          if (p1 !== p2) {
+            msg.textContent = 'PINs do not match.';
+            return;
+          }
+          const salt = makeSalt();
+          state.pinSalt = salt;
+          state.pinHash = await sha256(salt + p1);
+          save();
+          sessionStorage.setItem(UNLOCK_KEY, '1');
+          render();
+        });
+      }
+
       function render() {
         const app = $('#ops-app');
         if (!app) return;
         if (!state.pinHash) {
-          app.innerHTML = pinSetupHtml();
-          const form = $('#pin-form');
-          if (form)
-            form.addEventListener('submit', async (e) => {
-              e.preventDefault();
-              const p1 = $('#pin1').value;
-              const p2 = $('#pin2').value;
-              const msg = $('#pin-msg');
-              if (p1.length < 4 || !/^\d+$/.test(p1)) {
-                msg.textContent = 'Use at least 4 digits.';
-                return;
-              }
-              if (p1 !== p2) {
-                msg.textContent = 'PINs do not match.';
-                return;
-              }
-              const salt = makeSalt();
-              state.pinSalt = salt;
-              state.pinHash = await sha256(salt + p1);
-              save();
-              sessionStorage.setItem(UNLOCK_KEY, '1');
-              render();
-            });
+          // The server ships the same form as the first paint; reuse it instead
+          // of replacing it (replacing the empty/early shell shifts the content
+          // below it, which is the CLS Lighthouse reports).
+          if (!$('#pin-form')) app.innerHTML = pinSetupHtml();
+          bindPinSetup();
           return;
         }
         if (!isUnlocked()) {
