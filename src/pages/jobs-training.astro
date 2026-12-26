@@ -10,6 +10,7 @@
 // it never shows fake listings.
 import Base from '../layouts/Base.astro';
 import WorkforceCta from '../components/WorkforceCta.astro';
+import { formatUpdated } from '../lib/jobs/format-updated.js';
 import { env } from 'cloudflare:workers';
 
 export const prerender = false;
@@ -45,7 +46,7 @@ const [crmData, liveData] = await Promise.all([
 const jobs = crmData?.jobs || [];
 const trainings = crmData?.trainings || [];
 const liveJobs = liveData?.jobs || [];
-const liveUpdated = liveData?.fetchedAt ? new Date(liveData.fetchedAt).toLocaleString() : '';
+const liveUpdated = formatUpdated(liveData?.fetchedAt);
 const ready = liveJobs.length + jobs.length + trainings.length > 0;
 
 // Astro HTML-escapes every expression and attribute value, so `esc` is a

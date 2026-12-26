@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { formatUpdated } from '../src/lib/jobs/format-updated.js';
 
 const PROD = /baseimpact\.org/.test(process.env.BASE_URL ?? '');
 
@@ -417,6 +418,34 @@ test('jobs page renders the Workforce Hub feed with real cards or an honest fall
     await expect(card.getByRole('heading', { level: 3 })).not.toHaveText('');
     await expect(card.getByRole('link', { name: 'Apply' })).toBeVisible();
   }
+});
+
+test('jobs feed formatter converts Hub UTC timestamps to Eastern Time', () => {
+  // The Worker SSRs in UTC. Without a pinned zone the Hub's 14:05Z fetch time
+  // would render as 2:05 PM instead of 9:05 AM EST; summer must be EDT.
+  expect(formatUpdated('2026-12-26T14:05:48.642Z')).toBe(
+    '12/26/2026, 9:05:48 AM EST'
+  );
+  expect(formatUpdated('2026-07-26T14:05:48.642Z')).toBe(
+    '07/26/2026, 10:05:48 AM EDT'
+  );
+  expect(formatUpdated('')).toBe('');
+  expect(formatUpdated('not-a-date')).toBe('');
+});
+
+test('jobs page timestamps the Hub update in Eastern Time, not UTC', async ({ page }) => {
+  // Regression guard for the UTC-by-default Worker timezone: visitors in
+  // Brevard County must see the update time with an EST/EDT label.
+  const res = await page.goto('/jobs-training/');
+  expect(res?.status()).toBe(200);
+
+  const text = await page.locator('body').innerText();
+  if (text.includes('Live feed warming up')) test.skip();
+
+  const match = text.match(/updated\s+(.+?)\.\s+Applying goes/);
+  expect(match, 'live intro should include an update time').not.toBeNull();
+  expect(match[1]).toMatch(/\b(EST|EDT)$/);
+  expect(match[1]).not.toMatch(/\b(UTC|GMT)\b/);
 });
 
 test('wishlist reports stock as not reported when counts are unavailable', async ({ page }) => {
