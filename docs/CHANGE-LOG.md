@@ -1888,3 +1888,29 @@ Leaflet payload (run 23); the `/reports/` email exposure (run 45).
 **Recommendations:** (1) human-push main; (2) a real matching feature needs a `talent_profiles` store plus an explicit matching job; until then this page is correct; (3) data hygiene stays human (8 candidates, 14 no-phone, res-1, res-31/res-83); (4) optional `TURNSTILE_SECRET`/`CRM_OPPORTUNITIES_URL`; (5) directory SSR pagination watch (TBT 280–350ms, Lighthouse 0.91–0.93); (6) decide whether to delete the now-unreachable `src/pages/jobs/index.astro` or repoint the `/jobs/` redirect deliberately.
 
 **Previous tasks:** still helpful — human push/Dependabot, data-hygiene worksheet, report #1, wishlist stock counts, Turnstile/CRM options, directory SSR pagination. Retired — run 55's `/jobs/matches/` stub recommendation (closed this run); run 54 wishlist NULL gap; run 52 operations exports; run 51 `/operations/` shell/CLS; run 23 static Leaflet; run 45 `/reports/` email exposure; the undefined signup handler (run 55).
+
+
+## 2026-12-26 (fifty-seventh) — sample gig/marketplace cards show a Sample badge instead of stale posted dates; deployed c46c4553
+
+**What changed:** `src/components/WorkBoard.astro` renders a small **Sample** badge on cards when the board is serving bundled samples (`source === 'snapshot'`), replacing `Posted 2026-01-12/14/15` that read like real, year-old listings on `/find-work/` and `/trade/`; live rows keep their real posted date. `tests/smoke.spec.mjs` extends the existing find-work board test: samples assert zero `Posted YYYY-MM-DD` and a visible `Sample` badge; live rows assert the sample label is absent. No new test count. Deployed Worker `c46c4553-2a56-482f-b0f5-b92b9f8f15d4`; production `/find-work/` and `/trade/` serve three `Sample` badges and zero posted dates (cache-bust checked).
+
+**Verification:** build passes; production full suite **95 passed, 0 failed, 0 skipped** (smoke 46, a11y 18, directory 15, intake 2, links 9, operations 5); a11y sweep 70/70 clean; Lighthouse `/` 1.00/1600/60/0, `/jobs/matches/` 0.99/900/100/0, `/directory/` 0.93/1700/260/0.003 (watch), `/jobs-training/` 0.94–0.99/900/150–270/0.001; headers/redirects/sitemap intact; `/api/stats` 229/14/24-7/database; D1 229 resources, 0 pending help/submissions, 1 open report (`res-1`), 0 `%test%` rows; `npm audit` 0. Full record: `docs/run-57-workboard-sample-dates-2026-12-26.md`.
+
+**Git/blocker:** commit `d89c00d` on `fix/workboard-sample-dates`, ff-merged to local `main` (110 commits ahead of `origin/main`); push blocked by the cron approval gate (no user; not retried). Production live via `cf deploy`.
+
+**Recommendations:** (1) human-push main so Actions/Dependabot run; (2) data hygiene stays human (8 candidates, 14 no-phone, res-1, res-31/res-83); (3) optional Turnstile secret / CRM feed; (4) directory SSR pagination watch (TBT 260ms, Lighthouse 0.93); (5) decide whether to delete the unreachable `src/pages/jobs/index.astro` or repoint `/jobs/` deliberately.
+
+**Previous tasks:** still helpful — human push/Dependabot, data-hygiene worksheet, report #1, Turnstile/CRM options, directory SSR pagination, `/jobs/index.astro` dead-code decision. Retired — run 56 `/jobs/matches/` stub (closed with an honest page); run 55 signup handler; run 54 wishlist NULL gap; run 52 operations exports; run 51 `/operations/` shell/CLS; run 23 static Leaflet; run 45 `/reports/` email exposure.
+
+
+## 2026-12-26 (fifty-eighth) — link audit: 20 of 21 broken 404 slots repaired on local D1 only; production untouched
+
+**What changed:** docs-only plus a verification patch. Re-audited published links: 21 404 slots across 12 listings/10 URLs (52 more rows were 403 bot challenges, not 404). Researched and HTTP-verified replacements for 9 dead URLs and applied a 20-slot patch to the **local** D1, then re-queried it. Production D1 was not modified (remote reads still show the old URLs). No deploy; live Worker remains `c46c4553`. Full record: `docs/run-58-link-repair-patch-2026-12-26.md` with the exact production patch SQL for the normal data-entry path.
+
+**Verification:** build passes; production full suite **95 passed, 0 failed, 0 skipped**; headers/redirects/sitemap intact; `/api/stats` 229/14/24-7/database; remote D1 229 resources, 0 pending help/submissions, 1 open report (`res-1`), 0 real test rows (two `%test%` hits are "TB testing"/"test items" substring false positives); Workforce Hub feed 110 jobs/110 unique IDs/0 missing required fields (6 title+org groups are distinct requisitions, not duplicates); Lighthouse all pages within budget (directory 0.92/1700/300/0.003 remains the watch); `npm audit` 0.
+
+**Git/blocker:** commit on `docs/run-58-link-repair`, ff-merged to local `main`; push blocked by the cron approval gate (no user; not retried). No deploy (docs/local verification only).
+
+**Recommendations:** (1) human applies the 20-slot patch through the normal data-entry path, then re-runs the link audit (expect only `res-mil-2` `source_url` 404 to remain); (2) trace a live replacement for that militaryonesource URL; (3) human-push main; (4) directory SSR pagination watch; (5) optional Turnstile/CRM.
+
+**Previous tasks:** still helpful — human push/Dependabot, data-hygiene worksheet, report #1, Turnstile/CRM options, directory SSR pagination, `/jobs/index.astro` dead-code decision. Retired — run 57 stale sample posted dates (closed by the c46c4553 deploy); run 56 `/jobs/matches/` stub; run 55 signup handler; run 54 wishlist NULL gap; run 52 exports; run 51 shell/CLS; run 23 Leaflet; run 45 reports exposure.
