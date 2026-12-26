@@ -107,8 +107,8 @@ challenges.
 
 1. Human applies the run-58 + run-59 production D1 patch, then re-runs the
    corrected remote audit; expect 0 broken.
-2. Human-push `main` (local main is 112 commits ahead of `origin/main`; the cron
-   push gate blocked the last push) so Actions/Dependabot run, then check GitHub
+2. Human-push `main` (local `main` is ahead of `origin/main`; the cron push
+   gate blocked the last push) so Actions/Dependabot run, then check GitHub
    Dependabot alerts.
 3. Review the 6 DNS/TLS errors (`res-57`, `res-job-2`, `res-tech-1`) and the 13
    other-http slots separately; they are not 404s and were not patched.
