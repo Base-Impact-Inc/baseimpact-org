@@ -107,3 +107,45 @@ npm run check:data-duplicates:strict      # exit 1 if any duplicate exists (curr
 ```
 
 The checker is `scripts/check-duplicates.mjs`; it uses `--json` for machine output and never writes to D1. It is intentionally not in `test:all` so the full suite stays green while the one known item waits for human review; use `--strict` as the merge/retire gate. After a human resolves `res-31`/`res-83`, re-run strict and it should report "No exact duplicates found."
+
+## 8. Link-audit refresh (added the twenty-ninth run, 2026-12-25)
+
+`python3 scripts/audit-resource-links.py docs/resource-link-audit.csv` was re-run
+read-only against production D1: **229 rows, 672 URL slots, 402 unique URLs** —
+442 OK, 183 blocked (403/429 bot walls, mostly findhelp.org, not broken),
+13 other HTTP (400/405, mostly Facebook pages and findhelp HEAD requests, not
+treated as broken), 28 broken 404 slots across **14 unique URLs**, and 6
+network-error slots across **5 unique URLs**. The previous snapshot had 10
+unique broken URLs; four are new (the three `apd.myflorida.com` paths and
+`gracebrevard.org/grace-pantry`).
+
+Unique 404 URLs and the rows that point at them:
+
+| URL | Rows |
+| --- | --- |
+| `apd.myflorida.com/` | `res-apd-1` |
+| `apd.myflorida.com/customers/services/` | `cand-expand-012` |
+| `apd.myflorida.com/services/apply.htm` | `res-apd-1` (2 slots) |
+| `floridajobs.org/job-seekers` | `res-job-1` |
+| `installations.militaryonesource.mil/.../naval-air-station-jacksonville/.../financial-assistance` | `res-mil-2` |
+| `loveincbrevard.com/need-help` | `res-gas-brev-3` (2 slots) |
+| `titusville.com/DocumentCenter/View/4732/Food-Pantries-List-North-Brevard-as-of-Oct-2024` | `res-12`, `res-13`, `res-18` (6 slots) |
+| `www.christianservicecenter.org/downtownorlando` | `res-58` (2 slots) |
+| `www.elcbrevard.org/p/103/resource-referral` | `cand-findhelp-022` |
+| `www.everyoneon.org/get-connected` | `res-tech-4` |
+| `www.gracebrevard.org/grace-pantry` | `res-88` (3 slots) |
+| `www.hud.gov/renting` | `res-nat-4` |
+| `www.riverrunchristian.com/find-help` | `res-99` (3 slots) |
+| `www.t-mobile.com/brand/project-10million` | `res-tech-2` (3 slots) |
+
+Unique network errors (DNS/SSL, retest before calling them dead):
+`goodwillcf.org/` and `goodwillcf.org/work-with-us/job-opportunities/` (`res-job-2`),
+`internetessentials.com/apply` (`res-tech-1`), and both `princeofpeaceormond.com`
+paths (`res-57`).
+
+No rows were edited, merged, or republished. These are repair targets for the
+normal data-entry/review process; do not invent replacement URLs. `res-tech-6`
+(World Computer Exchange) remains 502 per the earlier check. The committed
+row-level CSV is the previous snapshot; re-running the script refreshes it, but
+bot-wall classifications (183 blocked) can fluctuate between runs, so treat
+per-row statuses as a snapshot, not a verdict.

@@ -35,6 +35,37 @@ Repo: `/home/ubuntu/baseimpact-org` · Production domain: `https://baseimpact.or
 
 **Previous tasks:** still helpful — human push/merge/deploy of this fix, the `res-31`/`res-83` duplicate review, the data-hygiene worksheet, report #1, Turnstile/CRM options, directory SSR pagination, wishlist stock counts. Retired — the wishlist item verification, the jobs double-encode defect, the stale deployment-header claim, the separate per-row data backlog, the "careersource pages 403 to curl" note, the distribution-runbook gap, the Playwright browser-binary note, the bare-dev links failure, the "full-site sweep is flaky" impression, the "a11y sweep needs a manually started server" limitation, and the "`/sitemap.xml` 404" defect (fixed by the endpoint; the middleware and `_redirects` variants were tested and rejected).
 
+## 2026-12-25 (thirtieth) — resource link-audit refresh; docs only; local 64/64, a11y 70/70, D1 4/4 (no deploy; push gated)
+
+**What changed:**
+- Re-ran `scripts/audit-resource-links.py` read-only against production D1: 229 rows, 672 URL slots, 402 unique URLs. Result: 442 OK, 183 blocked (403/429 bot walls, mostly findhelp.org — not broken), 13 other HTTP (400/405, mostly Facebook/findhelp HEAD — not broken), 28 broken 404 slots across **14 unique URLs**, and 6 network-error slots across **5 unique URLs**. The committed CSV snapshot had 10 unique broken URLs; four are new (the three `apd.myflorida.com` paths and `gracebrevard.org/grace-pantry`).
+- `docs/data-hygiene-2026-12-25.md`: new section 8 lists the 14 unique 404 URLs with the rows that point at them, the 5 network errors, and the no-edit/no-invention rule. The regenerated CSV was **not** committed: 70 rows changed status, mostly flaky bot-wall/HEAD classifications, which would make the diff noisy. The doc notes the committed CSV is a prior snapshot and that re-running refreshes it.
+- No site, Worker, D1, or test change. No dependencies changed.
+
+**Verification:**
+- Link audit: as above; 442 OK, 183 blocked, 13 other HTTP, 28 broken slots / 14 unique URLs, 6 error slots / 5 unique URLs. All 14 broken 404 URLs are listed in the worksheet.
+- `npm run build` passes. Full `npm run test:all`: **64/64 passed, 0 failed** (smoke 29/29, a11y 18/18, directory 13/13, intake 2/2, links 1/1, operations 1/1).
+- `npm run test:a11y:all`: **70/70** pages clean. `npm run test:directory:d1`: **4/4**.
+- `npm audit --omit=dev`: **0** vulnerabilities.
+- Production: `/api/stats` 229 resources, 14 service types, 24/7, `database`; D1 229 resources, 0 pending help, 0 pending submissions, 0 test rows, 1 open report (`res-1`, untouched), 8 never-verified candidates, 14 no-phone (13 with websites).
+- Production smoke: **30/32** — the 2 failures are the known not-deployed `/sitemap.xml` 301 and canonical `/workforce/` link (source fixed, waiting on the human push).
+- Headers/redirects good: HSTS, CSP report-only, XFO/DENY, RP/PP on `/`, `/directory/`, `/technology-access/`; `/jobs/`→`/jobs-training/`, `/lifeline/`→`/id-and-phone/`, `/search/`→`/directory` 301s; `/sitemap.xml` still 404 on production (fix not deployed).
+- Jobs feed: `/jobs-training/` 200, **110 open roles** from the Workforce Hub, 18 rendered with "See all live jobs"; every rendered card has an apply URL. `CRM_OPPORTUNITIES_URL` unset (optional CRM feed unused).
+- Mobile Lighthouse (3-run median): home **1.00 / LCP 1600 / TBT 50 / CLS 0**; `/directory/` **0.89 / 1700 / 400 / 0.001** — both within budget; directory not claimed as improved.
+- `/workforce/` 200, `/operations/` 200 (device-local MVP), `/wishlist/` 200, `/technology-access/` 200.
+
+**Git/blocker:** docs-only change on `docs/link-audit-refresh-2026-12-25`, fast-forward merged to local `main`. `git push origin main` is **blocked by the cron approval gate** (no user present; not retried by another route), so production stays at `deb3eda1-5400-4274-9aa9-a406cc8222a0`; the sitemap/workforce/data-hygiene changes remain unpushed.
+
+**Recommendations:**
+1. Human: `git push origin main`, then `npm run deploy`; re-run production smoke (expect 32/32) and re-curl `/sitemap.xml` (301) and `/workforce/` (200).
+2. Work the worksheet — verify the 8 candidates and 14 no-phone rows via CLI/official sites; no invented data. Repair the 14 listed 404 URLs through the normal data-entry/review process (especially the shared `titusville.com` PDF used by `res-12`/`res-13`/`res-18`); retest `res-job-2`, `res-tech-1`, and `res-57` (DNS/SSL errors) before treating them as dead. Follow up `res-tech-6` (502); treat `res-findhelp-1` as a bot challenge.
+3. Resolve or document-close report #1 (`res-1`, needs reporter contact).
+4. Set `TURNSTILE_SECRET` or keep/document the review-gated fallback.
+5. Server-side directory pagination/incremental render remains the only expected fix for the directory TBT/LCP band (~0.89 / 1700 / 400).
+6. Optionally configure `CRM_OPPORTUNITIES_URL` + Access tokens only if the CRM feed is wanted instead of the Workforce Hub.
+
+**Previous tasks:** still helpful — human push/merge/deploy, the `res-31`/`res-83` duplicate review, the data-hygiene worksheet (now with the link-audit repair list), report #1, Turnstile/CRM options, directory SSR pagination, wishlist stock counts. Retired — the stale link-audit CSV claim (the committed CSV is a snapshot; the refresh is documented), the `/sitemap.xml` 404 and non-canonical `/workforce` link (fixed in source, awaiting deploy), the wishlist fake-stock worry (page already says "Not reported"; regression test added), the jobs double-encode defect, the stale deployment-header claim, the per-row data backlog, the "careersource pages 403 to curl" note, the distribution-runbook gap, the Playwright browser-binary note, the bare-dev links failure, and the "full-site sweep is flaky" impression.
+
 ## 2026-12-25 (twenty-ninth) — wishlist stock fallback regression test; local 64/64, built preview 29/29, a11y 70/70, D1 4/4 (no deploy; push gated)
 
 **What changed:**
