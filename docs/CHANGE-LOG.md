@@ -1797,4 +1797,28 @@ menu" (done, covered by `tests/operations.spec.mjs`); the ad-hoc
 
 **Previous tasks:** still helpful — human push, the data-hygiene worksheet, report #1, wishlist stock counts, Turnstile/CRM options, directory SSR pagination. Retired — the static Leaflet payload on the directory (now lazy-loaded and regression-tested); the bare-dev links failure; the earlier directory TBT baseline of 460ms (superseded by 310ms).
 
+## 2026-12-26 (fifty-third) — Lighthouse defaults cover `/operations/` and `/jobs-training/`; tooling/docs only, no deploy
+
+**What changed:**
+
+- `scripts/lighthouse-runner.mjs`: `DEFAULT_URLS` now includes `/operations/` and `/jobs-training/` (previously homepage + `/directory/`); header comment updated. Explicit URL args still override the defaults.
+- `docs/run-53-lighthouse-default-coverage-2026-12-26.md` (new) + this record.
+- No site code, D1, Worker config, dependency, or data change.
+
+**Verification:**
+
+- `npm run perf:lighthouse` with the new defaults (4 URLs × 3 runs, exit 0): `/` **0.99 / 1600 / 80 / 0**; `/directory/` **0.93 / 1700 / 280 / 0.003**; `/operations/` **0.98 / 1900 / 110 / 0**; `/jobs-training/` **0.99 / 900 / 120 / 0.001** — all within budget.
+- `/operations/` LCP is 1900ms in this combined run but 900ms in an isolated re-run (0.99 / 900 / 130 / 0.001): a sequential-run warm/contention artifact, inside budget either way; same pattern as run 52.
+- Production full suite: **90 passed, 0 failed, 0 skipped** (smoke 41, a11y 18, directory 15, intake 2, links 9, operations 5). Local full suite: **84 passed, 0 failed, 6 skipped** (smoke 35 with dev-server sitemap skips; a11y 18, directory 15, intake 2, links 9, operations 5).
+- `/api/stats`: 229 / 14 / 24-7 / `database`. D1 remote: 229 resources, 0 test rows, 14 no-phone (13 with websites), 8 never-verified, 1 open report (`res-1`), 0 pending help, 0 pending submissions. No data edits.
+- `npm audit` (prod + dev): 0. Headers/redirects/sitemap unchanged and good (HSTS, CSP report-only, XFO/DENY, RP/PP; `/jobs/`→`/jobs-training/`, `/lifeline/`→`/id-and-phone/`, `/search/`→`/directory`; sitemap 70 URLs all 200, retired roots absent).
+- `/jobs-training/`: 110 Hub roles, 18 rendered; Hub API 110 jobs with `fetchedAt`; `CRM_OPPORTUNITIES_URL` unset. `/workforce/` and `/find-work` 200, both CTA to `/jobs-training`.
+- `/operations/`: SSR PIN shell, all three exports + JSON round trip pass, no PIN material in exports.
+
+**Git/blocker:** commit on `hermes/lighthouse-default-coverage`, fast-forward merged to local `main`. `git push origin main` is blocked by the cron approval gate (no user; not retried), so remote sync/CI/Dependabot wait for a human. Local `main` is ahead of `origin/main`; no deploy (tooling/docs only; production already carries the behavior).
+
+**Recommendations:** (1) human-push `main` so Actions/Dependabot run; (2) resolve `res-31`/`res-83` with a human canonical decision, then strict duplicate check green; (3) data hygiene stays human — 8 candidates, 14 no-phone, report `res-1` (worksheet has source contacts ready for staff entry: `res-24` 407-905-9500 ext. 2, `res-27` 321-241-6800; `res-20` personal cell, `res-70` Orlando-only, `res-8` none — do not write directly to D1); `res-tech-6` 502 and `res-findhelp-1` bot challenge as before; (4) wishlist stock counts or confirm intentionally unstocked; (5) optional `TURNSTILE_SECRET`, review-gated fallback still production; `CRM_OPPORTUNITIES_URL` only if the CRM feed is wanted; (6) directory SSR pagination stays on watch (TBT 280–340ms, Lighthouse 0.92–0.93, within budget).
+
+**Previous tasks:** still helpful — human push/Dependabot, the data-hygiene worksheet, report #1, wishlist stock counts, Turnstile/CRM options, directory SSR pagination (watch). Retired — the “operations exports untested” gap (run 52 distribution/sheets test); the `/operations/` client-rendered empty shell / CLS 0.122 (run 51, fixed and regression-tested); the static Leaflet payload (run 23, lazy-loaded); the `/reports/` email exposure (run 45, redacted and regression-tested).
+
 

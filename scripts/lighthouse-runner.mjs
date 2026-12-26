@@ -11,8 +11,8 @@
  *   node scripts/lighthouse-runner.mjs [url ...]
  *   CHROME_PATH=/path/to/chrome node scripts/lighthouse-runner.mjs <url>
  *
- * Defaults to the production homepage and directory (mobile, simulated throttling,
- * performance category only, 3 runs, median). Exits non-zero when a budget fails.
+ * Defaults to the production homepage, directory, /operations/ and /jobs-training/
+ * (mobile, simulated throttling, performance category only, 3 runs, median). Exits non-zero when a budget fails.
  */
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -23,7 +23,12 @@ import { setTimeout as delay } from 'node:timers/promises';
 
 const require = createRequire(import.meta.url);
 
-const DEFAULT_URLS = ['https://baseimpact.org/', 'https://baseimpact.org/directory/'];
+const DEFAULT_URLS = [
+  'https://baseimpact.org/',
+  'https://baseimpact.org/directory/',
+  'https://baseimpact.org/operations/',
+  'https://baseimpact.org/jobs-training/',
+];
 const RUNS = 3;
 const PORT = Number(process.env.LH_PORT || 9333);
 const BUDGET = { performance: 0.85, lcpMs: 3500, tbtMs: 900, cls: 0.05 };
