@@ -6,6 +6,8 @@ Repo: `/home/ubuntu/baseimpact-org` · Production domain: `https://baseimpact.or
 
 **Deployment status (2026-12-26, forty-fifth):** Live via `cf deploy` with Worker `0e4f78b7-1f2e-4855-afa2-edd927eb471a` (reports contact redaction + `/reports/` CLS fix; source commit `6bc61f6`). Before that: `70c91e53-f65b-453d-acc5-e404124839ea` (the same privacy redaction, before the layout reorder). The `/reports/` public GET no longer returns the reporter email column and redacts addresses inside free-text details; `/reports/` renders the static "How reports work" block above the dynamic list (CLS 0.088 → 0). Production full suite: 81 passed, 0 failed. Local `main` is 84 commits ahead of `origin/main`; the push remains blocked by the cron approval gate.
 
+**Deployment status (2026-12-26, forty-sixth):** Live via `cf deploy` with Worker `77e9b6af-1c77-47d3-897f-a1ed3133bfb5` (accept `closed-or-moved` reports for listings removed from the directory; `schema_version`/`generated_at` on the `/operations` JSON backup; source commit `8a06e4d`). Before that: `0e4f78b7-1f2e-4855-afa2-edd927eb471a` (reports contact redaction + `/reports/` CLS fix). Production suites: 82 passed, 0 failed. Local `main` is 87 commits ahead of `origin/main`; the push remains blocked by the cron approval gate.
+
 ## 2026-12-26 (forty-fifth) — reports contact redaction + `/reports/` CLS fix; deployed
 
 **What changed:**
@@ -34,6 +36,34 @@ Repo: `/home/ubuntu/baseimpact-org` · Production domain: `https://baseimpact.or
 **Recommendations:** (1) human-push `main` (84 commits) and run Actions/Dependabot; (2) the `/reports/` redaction is done — the remaining choice is whether the queue itself should be private (Cloudflare Access), since the page is still reachable by URL though not in the sitemap; (3) resolve/document-close report #1 (`res-1`); (4) empty-boards decision; (5) data entry for the 8 candidates; (6) co-location decisions; (7) wishlist stock counts; (8) Turnstile/CRM options; (9) directory SSR pagination stays on watch only (clean TBT 290ms, previously 320ms).
 
 **Previous tasks:** still helpful — human push/Dependabot confirmation, the `/reports/` Access-vs-public decision (redaction is done; Access remains a choice), the empty-boards decision, data entry for the 8 candidates, the co-location decisions, report #1, Turnstile/CRM options, directory SSR pagination (watch only). Retired — the `/reports/` "email may be exposed" gap (fixed and regression-tested end to end); the `/reports/` CLS failure (fixed by reordering static content above the dynamic list); the assumption that the rendered contact block was the only exposure path (the API column and free-text details were both covered); the notion that a docs-only run needs no deploy (this run had a source change and deployed).
+
+## 2026-12-26 (forty-sixth) — reports for removed listings + self-describing ops backup; deployed
+
+**What changed:**
+
+- `src/pages/api/report.ts`: `closed-or-moved` is now accepted when the `resource_id` is no longer in the directory. The old 404 broke exactly that case (reporter from an old link or printed list). `wrong-phone`/`wrong-address`/`wrong-hours` still require a live row, so a missing listing cannot be used to file a fabricated data correction. Rate limit and human review unchanged.
+- `src/pages/operations.astro`: the JSON backup carries `schema_version: 1` and an ISO `generated_at`; import ignores them, so the restore path is unchanged and older backups still import. CSVs remain flat reconciliation views (a metadata row would break the sheet import); the JSON backup is the validated migration artifact.
+- `tests/d1.spec.mjs`: `closed-or-moved` for a removed listing is accepted and appears in the public list; the same missing listing with `wrong-phone` still 404s and stores nothing.
+- `tests/operations.spec.mjs`: round trip asserts the backup metadata, no PIN material, and restore after a wipe.
+- `tests/smoke.spec.mjs`: production test that `/reports/` renders exactly the cards/counter the API returns (the list is client-rendered; a failed fetch used to leave "No reports found" while rows existed).
+- `docs/run-46-report-closed-moved-2026-12-26.md` (new) + this record + the status line.
+
+**Verification:**
+
+- D1 harness: **10/10** (was 8/8), including both new report tests.
+- Local `npm run test:all`: **76 passed, 0 failed, 6 skipped** (smoke 32; skips are PROD-only/no-D1 by design).
+- Production: smoke **38/38** (incl. the new list test), a11y **18/18**, directory **14/14**, intake **2/2**, operations **1/1**, links **9/9** (build + preview) — **82 passed, 0 failed, 0 skipped**.
+- Build artifact: worker chunk contains `... && issueType !== "closed-or-moved"` → 404; operations bundle contains `schema_version`/`generated_at`.
+- Deploy: `npm run deploy` → Worker `77e9b6af-1c77-47d3-897f-a1ed3133bfb5` (previous `0e4f78b7`); only the operations bundle + `/operations/index.html` were new static assets, plus the worker script.
+- Production probes: `closed-or-moved` for a removed listing → 200 `{"ok":true}` and present in `/api/report?status=all`; `wrong-phone` for the same → 404. Test report + rate-limit rows deleted; D1 back to 1 report (`res-1`), 0 pending, 0 test rows, 0 leftover markers.
+- Lighthouse: `/reports/` **0.99 / 900 / 110 / 0**; `/operations/` **0.95 / 900 / 120 / 0.122** (pre-existing internal-tool CLS from the client-rendered app shell; not caused by this deploy; recommendation: server-render the PIN/setup shell).
+- a11y sweep after deploy: **70/70 clean**; `npm audit` 0; `/api/stats` 229/14/24-7/`database`; D1 229 resources, 0 pending, 0 test rows, 1 report.
+
+**Git/blocker:** commit `8a06e4d` on `fix/report-closed-moved-and-ops-backup`, fast-forward merged to local `main` (**87 ahead, 0 behind**). `git push origin main` is blocked by the cron approval gate; not retried. Production carries and verifies the change.
+
+**Recommendations:** (1) human-push `main` (87 commits) and run Actions/Dependabot; (2) `/operations/` CLS 0.122 — server-render the PIN/setup shell (one source of truth, client reuses it); (3) resolve/document-close report #1 (`res-1`); (4) empty-boards decision; (5) data entry for the 8 candidates; (6) co-location decisions; (7) wishlist stock counts; (8) Turnstile/CRM options; (9) directory SSR pagination (watch only, TBT 290ms); (10) correction to the run-45 record: `/reports/` **is** in the sitemap (70 URLs) and has no `noindex` — the run-45 note said it was not. The Access-vs-public policy question is unchanged.
+
+**Previous tasks:** still helpful — human push/Dependabot confirmation, the `/reports/` Access-vs-public decision (redaction done), the empty-boards decision, data entry for the 8 candidates, the co-location decisions, report #1, Turnstile/CRM options, directory SSR pagination (watch only), and the `/operations/` shell-render CLS fix. Retired — the "report for a removed listing returns 404" gap (fixed and regression-tested locally and against production, test row cleaned up); the assumption that the ops backup needed no metadata (it now carries `schema_version`/`generated_at`, asserted); the run-45 sitemap claim (corrected).
 
 ## 2026-12-26 (forty-fourth) — full re-verification; clean directory Lighthouse after parallel-load artifact; docs-only, no deploy
 
