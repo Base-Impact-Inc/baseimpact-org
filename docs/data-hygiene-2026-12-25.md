@@ -212,3 +212,62 @@ possible VA-program duplicate).
   `res-83` (phone `(321) 285-6640`, verified 2026-11-01). A human should decide which
   is canonical; `res-83` currently carries the phone and the later verification date,
   but no row was retired or merged.
+
+### 10.4 Candidate content verification (2026-12-26, read-only)
+
+Reachability (section 10.2) is not verification: a page can load and still carry stale
+contact data. This pass read each candidate's **source record** — the 211brevard.org
+search page named in `source_url` — and compared its published address and phone with
+the stored row. All eight source pages returned HTTP 200 with a Chrome User-Agent.
+
+| ID | Source-stated address | Source phone(s) | Stored address / phone | Result |
+| --- | --- | --- | --- | --- |
+| cand-expand-033 | 1845 Cogswell Street, Rockledge, FL 32955 | 321-632-8610 | same | Confirmed on the provider site itself (bacemploy.com): same street address and main line. |
+| cand-expand-034 | 3880 South Washington Avenue, Suite 214, Titusville, FL 32780 | (321) 504-7600 | same | Source record matches. Provider page is Cloudflare-403 to scripted fetches, so the page itself is unconfirmed. |
+| cand-expand-035 | No street address (statewide VOSNET portal) | (800) 438-4128 | same | Source record matches; the statewide/portal nature is consistent with the row. |
+| cand-expand-036 | 842 Falcon Avenue, Building 722B, Patrick Air Force Base, FL 32925 | (321) 394-0517 **and** 321-394-0553 | Address matches; only the first line is stored | Address matches. A second published line (321-394-0553) exists and is not stored — staff may add it as a second contact rather than overwrite the main line. |
+| cand-expand-037 | 2900 Veterans Way, Viera VA Clinic — Homeless Discovery II, Viera, FL 32940 | (321) 637-3788 **and** 877-424-3838 | Address matches; only the first line is stored | Address matches. `877-424-3838` is the national VA line, not a Brevard local; keep it out of `phone` unless a note explains it. |
+| cand-expand-038 | 114 First Street, **Family Promise of Brevard**, Cocoa, FL 32922 | (321) 504-7600 | same | Source matches, but the address belongs to a co-located partner organization, not a Firehouse-branded street address. Users searching for the hub may not recognize it; recommend a note ("co-located with Family Promise of Brevard, 114 First Street, Cocoa") rather than a bare address. |
+| cand-expand-039 | 5275 Babcock Street Northeast, Country Club Plaza Suite 8B, Palm Bay, FL 32905 | (321) 504-7600 | same | Source matches and the address/phone are **identical to `res-gas-brev-4`** (the same Palm Bay office, whose row is the transportation-assistance program). This is a co-located pair, not a same-name duplicate; the `check:data-duplicates` script does not flag it by design. A human should decide whether both rows earn their place. |
+| cand-expand-040 | 1519 Clearlake Road, Building 3, Room 274, Cocoa, FL 32922 | (321) 504-7600 | same | Source record matches. Provider page is Cloudflare-403 to scripted fetches. |
+
+Two further notes from the same pass:
+
+- The five `careersourcebfv.com` pages return **HTTP 403 "Attention Required!"** to
+  scripted requests with a Chrome UA (Cloudflare managed challenge). They are not dead;
+  a human or a JS-capable browser must confirm the page copy. The 211 records are
+  internally consistent with each other and with the stored rows, which is the strongest
+  evidence available without browser access.
+- `cand-expand-033`'s provider site also publishes a second line, 321-631-8207, and a
+  malformed link (`http://bacempoy...`). Neither is stored; the malformed link is a site
+  defect worth reporting to the provider, not a directory change.
+
+No row was edited, merged, marked verified, or published in this pass.
+
+### 10.5 Public exposure of the eight unverified rows (2026-12-26)
+
+A follow-up question was whether `last_verified IS NULL` hides a row from the public
+directory. It does not: `GET /api/resources?limit=300` returns **229 rows**,
+including `cand-expand-033`–`040`, and the directory read path serves the same D1
+rows. So all eight are live and searchable today, with `cost: "See source listing"`,
+empty `services`, and "Call for hours" hours.
+
+That sentinel is used by **exactly these eight rows** — no verified row carries
+`See source listing`. By contrast, 54 rows use `Call for hours` for hours and 106
+have an empty `services` array, so thin fields are an accepted pattern for
+phone-based and portal entries; the cost sentinel is specific to this cluster.
+
+The content itself checks out (section 10.4), so the rows are not wrong — they are
+unre-confirmed and publicly thin, which is the actual risk: a person searching for
+food or shelter work sees "See source listing" instead of a cost. Three options,
+all requiring a human decision through the normal review/data-entry path:
+
+1. **Preferred** — staff verify each row, enter a real cost/eligibility note, set
+   `last_verified`. The source records in 10.4 give them the exact addresses and
+   main lines to start from.
+2. Hold the eight back from the directory until entered, using the existing
+   review/publish path rather than a raw delete.
+3. Leave them live; the data matches the source of record.
+
+No row was hidden, edited, or published in this pass, and the 54 `Call for hours`
+/ 106 empty-`services` rows were deliberately left alone.
