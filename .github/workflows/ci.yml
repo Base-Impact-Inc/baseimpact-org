@@ -27,6 +27,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Check production link patch coverage
+        run: npm run check:link-patch
+
   d1-tests:
     name: D1 Directory Tests
     runs-on: ubuntu-latest
