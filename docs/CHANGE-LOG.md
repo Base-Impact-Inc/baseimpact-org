@@ -4,6 +4,37 @@ Repo: `/home/ubuntu/baseimpact-org` · Production domain: `https://baseimpact.or
 
 > **Deployment status (2026-12-25):** Live via `cf deploy` with Astro 7.5.3 / @astrojs/cloudflare 15. Latest live version `deb3eda1-5400-4274-9aa9-a406cc8222a0` (full-site a11y sweep + prose link/headline contrast fixes; source commit `6e52cf4`). Before that: `cbe94014-dc8f-4d98-bc94-bc52014d56f1` (jobs page double-encode fix + regression test; source commit `4d05f38`). Before that: `d780ab28-9d05-4d36-9c03-bfb1682368b7` (operations round trip + persistent restore panel; it includes the eighth run's `3a1265ef-8d85-47c8-b589-92de9dad21dc` and every prior source fix). Previous: `417dfd01-0689-4b93-8f62-2e4c5b6ad9e8` (duplicate CoC post drafted + sitemap no-redirect test). `fa4e3f90-470e-4cb9-87d9-38f92c7daef1` (filter toggle accessible-name fix), `936eed47-68c2-494e-b086-0124ae280c30` (directory no-reappend render), `e27f7ffb-b174-48ad-a10c-14b0c2371373` (jobs transit/SNAP cards), `fa9cb298-cd2f-4fe1-9a6a-77966e47315b` (directory CPU cache + service-worker header fix), `021e692c-f220-475f-8049-a0039ce139ec` (directory cache), `9445edca-2b08-4499-ada4-4787d907a7f1` (CSP analytics origin), `e7a5fe8a-5673-4242-92fe-c480b1abefee` (OG images), upgrade deploy `908198de-aa7b-4e7c-8dea-2aad2c0ae258`. To redeploy: `npm run deploy`. The eighth run's `3a1265ef` is included in d780ab28; `4d05f38` (fifteenth run) is the first source change deployed after d780ab28. **Not deployed:** the `/sitemap.xml` redirect is committed on `fix/sitemap-xml-redirect` (328f475) and is waiting for the cron push gate (see the twenty-seventh entry).
 
+## 2026-12-25 (thirty-third) — `/api/resources` moved from an unrouted Pages function to an Astro route; D1 Worker tests 7/7, local 72/72 (no deploy; push gated)
+
+**What changed:**
+- New `src/pages/api/resources.ts` ports `functions/api/resources.ts` with identical behavior: `county`/`group` filters, `lat`/`lng` haversine + `radius` filter + nearest-first sort, `q` search across name/description/address/tags, `limit` default 500 capped at 1000, `{resources, total, returned}` JSON, `Cache-Control: public, max-age=60`, and the 500 `{error, resources: []}` fallback. It uses `env` from `cloudflare:workers`, `prerender = false`, and the `CfEnv` cast pattern already used by `/api/report`.
+- Removed `functions/api/resources.ts`: under the current deploy (`cloudflare.config.ts` worker entrypoint `@astrojs/cloudflare/entrypoints/server`) `functions/` is not routed, which is why the documented endpoint 404'd in both production and `astro preview`. The old file stays in git history.
+- `docs/directory-database.md`: the Public API row now points at `src/pages/api/resources.ts`, with a note that the route must live in `src/pages/api/` because `functions/` is not routed by the Worker deploy.
+- `tests/d1.spec.mjs`: three new tests in the D1 Worker run (built Worker + local D1, 5-row fixture): documented shape/`limit` behavior, `group`+`county`+`q` filters, and `lat`/`lng` nearest-first ordering with `distanceMiles`. `test:directory:d1` goes 4/4 → 7/7.
+
+**Verification:**
+- `npm run test:directory:d1`: **7/7 passed** (was 4/4), including the three new `/api/resources` assertions against the actual built Worker with local D1.
+- `npm run test:all` local: **72/72 passed, 0 failed** — smoke 29/29 (redirect test skipped on dev), a11y 18/18, directory 13/13, intake 2/2, links 9/9, operations 1/1.
+- Production smoke (`BASE_URL=https://baseimpact.org`): **31/33** — the 2 failures are the known not-deployed `/sitemap.xml` 301 and the old non-canonical `/workforce` nav link in the live build; both are fixed in source by earlier commits. The new endpoint cannot be curled on production until the human push + deploy.
+- `npx tsc -p tsconfig.json --noEmit`: only the pre-existing `tsconfig.json` TS5101 `baseUrl` deprecation error (config, exit 0); no new type errors from the route.
+- `/api/stats` unchanged: 229 resources, 14 service types, 24/7, `database`; D1 remote 229, 0 pending help, 0 pending submissions, 0 test rows, 1 open report (`res-1`, untouched), 8 never-verified, 14 no-phone. No data edits.
+- Headers/redirects unchanged and good on `/`, `/directory/`, `/technology-access/`; `/jobs` → `/jobs-training/`, `/lifeline` → `/id-and-phone/`, `/search` → `/directory`.
+- Mobile Lighthouse (clean run, after killing a stray preview that had skewed one run): home **0.95 / LCP 1600 / TBT 250 / CLS 0**; `/directory/` **0.86 / 1700 / TBT 490 / CLS 0.001** — within budget. The earlier directory reading of 0.74 / 1290 was taken while the full suite was running and reproduced at 0.86 / 490 on a clean run (load variance, not a regression).
+- `/jobs-training/`: 110 open roles, 18 rendered ("Showing 18 of 110"), Workforce Hub + `/find-work` CTAs present.
+- `npm audit` unchanged from the last run: 0 (prod + dev); no dependency changes this run.
+
+**Git/blocker:** commit `fb9f829` on `fix/api-resources-astro-route-2026-12-26`, fast-forward merged to local `main` (now **66 commits ahead** of `origin/main`). `git push origin main` is **blocked by the cron approval gate** (no user present; not retried by another route). Production remains `deb3eda1-5400-4274-9aa9-a406cc8222a0`; `/api/resources` stays 404 there until a human pushes and runs `npm run deploy`.
+
+**Recommendations:**
+1. Human: `git push origin main`, then `npm run deploy` (build + `cf deploy`) to ship the `/api/resources` fix plus the earlier `/sitemap.xml` redirect and canonical `/workforce/` link; re-run production smoke (expect 33/33) and curl `/api/resources?limit=1` (expect 200 JSON).
+2. Work the worksheet — verify 033/035/037 in a browser or the 211 CLI, decide the five 403-challenge CareerSource rows from the org's contact route, use the VA program page (not the homepage) for 037, and repair the 14 listed 404 URLs through normal review. No invented data.
+3. Resolve or document-close report #1 (`res-1`, needs reporter contact).
+4. Set `TURNSTILE_SECRET` or keep/document the review-gated fallback (production has no secret; the fallback is the live behavior).
+5. Server-side directory pagination/incremental render remains the only expected fix for the directory TBT/LCP band (~0.86–0.88 / 1700 / 490).
+6. Optionally configure `CRM_OPPORTUNITIES_URL` + Access tokens only if the CRM feed is wanted instead of the Workforce Hub.
+
+**Previous tasks:** still helpful — human push/merge/deploy, the worksheet (now with the `/api/resources` route fix), the `res-31`/`res-83` duplicate review, report #1, Turnstile/CRM options, directory SSR pagination, wishlist stock counts. Retired — the `/api/resources` 404 as an open docs-only item (root cause found and fixed in source; deploy pending), the `/sitemap.xml` 404 and non-canonical `/workforce` link (source fixed, deploy pending), the blanket "all eight candidates return 200" note (superseded by section 9), the stale link-audit CSV claim (snapshot only), the wishlist fake-stock worry, the jobs double-encode defect, the per-row data backlog, the distribution-runbook gap, the Playwright browser-binary note, the bare-dev links failure, the `fetchText` helper bug, and the stray `astro preview` on 4322 that made one full-suite run fail (killed; re-run green).
+
 ## 2026-12-25 (thirty-second) — build-level guards for legacy redirects and the canonical /workforce/ link; local 72/72 (no deploy; push gated)
 
 **What changed:**
