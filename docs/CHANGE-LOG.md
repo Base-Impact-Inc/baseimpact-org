@@ -2195,3 +2195,21 @@ broken), the jobs UTC timestamp gap (fixed and regression-tested), and the
 ff-merged to local `main`. `git push origin main` is blocked by the cron approval
 gate (no user present), so remote sync/CI/Dependabot wait for a human. No deploy —
 test-only, and production already carries the behavior the test covers.
+
+## 2026-12-26 (run 74) — work boards: open-but-empty no longer shows samples; deployed
+
+**What changed:**
+- `src/lib/work-board/load.ts`: `loadOpen()` distinguishes a successful zero-row query (`rows: []`, source `empty`) from a missing/unreachable table or binding (`null`, source `snapshot`). The old code mapped zero rows to `null` and fell back to bundled samples — that was the bug. Removed the unused `tryLoad` helper.
+- `src/lib/work-board/types.ts`: `WorkBoardSource = 'database' | 'snapshot' | 'empty'`.
+- `src/components/WorkBoard.astro`: accepts `empty`; header says “No open listings yet.”; samples/sample dates only for `snapshot`; the existing empty state remains.
+- `tests/smoke.spec.mjs`: the `/find-work/` test accepts live rows, labelled samples, or an explicit empty state; asserts no cards/articles in the empty case. The old comment/expectation that empty meant samples is corrected.
+- `docs/run-74-workboard-empty-state-2026-12-26.md` (new) + this record.
+
+**Verification:**
+- Build passes. Production full suite after deploy: green (`103/0/0`); the `/find-work/` empty-state test passes against production D1 (0 open gigs/items).
+- Full-site a11y sweep: **70/70 pages clean**.
+- Live `/find-work/` and `/trade/`: one empty-state line each, **0** sample labels, **0** Sample badges, **0** `<article>` cards; no samples.
+- Deployed Worker `62b4650f-a899-48a7-b8ae-26e4afef0277`. `/api/stats` remains 229/14/24-7/`database`; D1 0 open gigs/items, 0 pending help/submissions, 0 test rows; no data edits.
+
+**Git/blocker:**
+- Code commit `d534c51` on `fix/workboard-empty-state`, ff-merged to local `main`; docs commit and push follow. The pre-existing uncommitted `scripts/a11y-sweep-serve.mjs` change is left out. The 5-minute cron job remains paused (resume declined on the schedule card; not retried).
