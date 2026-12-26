@@ -392,6 +392,58 @@ test('wishlist reports stock as not reported when counts are unavailable', async
   await expect(page.locator('body')).not.toContainText('Out of stock');
 });
 
+test('wishlist shows Not reported when inventory rows exist but counts are NULL', async ({ page }) => {
+  // This is the production shape: 19 inventory rows, every available count
+  // NULL because staff have not entered stock yet. The empty-inventory test
+  // above does not cover it — a null in a real row must still say
+  // "Not reported"/"Staff update pending", never "0" or a stock claim.
+  const inventory = Array.from({ length: 19 }, (_, i) => ({
+    item_id: i + 1,
+    needed: 1,
+    available: null,
+    reserved: 0,
+    given_out: 0,
+    updated_at: '2026-12-21 15:26:48',
+    note: null,
+  }));
+  await page.route('**/api/wishlist-status', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ inventory, giveaways: [] }),
+    })
+  );
+
+  await page.goto('/wishlist/');
+  const body = page.locator('body');
+  await expect(body).toContainText('Not reported');
+  await expect(body).toContainText('Staff update pending');
+  await expect(body).not.toContainText('In stock');
+  await expect(body).not.toContainText('Out of stock');
+});
+
+test('wishlist shows In stock when a count is present', async ({ page }) => {
+  // Companion to the NULL test: the positive path must render the real count
+  // and the stock label so the page does not flatten everything to
+  // "Not reported" once counts start arriving.
+  const inventory = [
+    { item_id: 1, needed: 1, available: 5, reserved: 0, given_out: 0, updated_at: null, note: null },
+    { item_id: 2, needed: 1, available: 0, reserved: 0, given_out: 0, updated_at: null, note: null },
+  ];
+  await page.route('**/api/wishlist-status', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ inventory, giveaways: [] }),
+    })
+  );
+
+  await page.goto('/wishlist/');
+  const body = page.locator('body');
+  await expect(body).toContainText('In stock');
+  await expect(body).toContainText('Out of stock');
+});
+
 test('public report API never exposes reporter contact details', async ({ request }) => {
   // Reporter emails are personal data held for the review team. The public
   // /api/report GET must not return the email column and must redact any
