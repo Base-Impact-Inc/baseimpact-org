@@ -2,7 +2,35 @@
 
 Repo: `/home/ubuntu/baseimpact-org` · Production domain: `https://baseimpact.org` (only domain)
 
-> **Deployment status (2026-12-25):** Live via `cf deploy` with Astro 7.5.3 / @astrojs/cloudflare 15. Latest live version `deb3eda1-5400-4274-9aa9-a406cc8222a0` (full-site a11y sweep + prose link/headline contrast fixes; source commit `6e52cf4`). Before that: `cbe94014-dc8f-4d98-bc94-bc52014d56f1` (jobs page double-encode fix + regression test; source commit `4d05f38`). Before that: `d780ab28-9d05-4d36-9c03-bfb1682368b7` (operations round trip + persistent restore panel; it includes the eighth run's `3a1265ef-8d85-47c8-b589-92de9dad21dc` and every prior source fix). Previous: `417dfd01-0689-4b93-8f62-2e4c5b6ad9e8` (duplicate CoC post drafted + sitemap no-redirect test). `fa4e3f90-470e-4cb9-87d9-38f92c7daef1` (filter toggle accessible-name fix), `936eed47-68c2-494e-b086-0124ae280c30` (directory no-reappend render), `e27f7ffb-b174-48ad-a10c-14b0c2371373` (jobs transit/SNAP cards), `fa9cb298-cd2f-4fe1-9a6a-77966e47315b` (directory CPU cache + service-worker header fix), `021e692c-f220-475f-8049-a0039ce139ec` (directory cache), `9445edca-2b08-4499-ada4-4787d907a7f1` (CSP analytics origin), `e7a5fe8a-5673-4242-92fe-c480b1abefee` (OG images), upgrade deploy `908198de-aa7b-4e7c-8dea-2aad2c0ae258`. To redeploy: `npm run deploy`. The eighth run's `3a1265ef` is included in d780ab28; `4d05f38` (fifteenth run) is the first source change deployed after d780ab28. **Not deployed:** the `/sitemap.xml` redirect is committed on `fix/sitemap-xml-redirect` (328f475) and is waiting for the cron push gate (see the twenty-seventh entry). Local `main` is 68 commits ahead of `origin/main`; the cron push gate blocks automated pushes, so a human must push and deploy.
+> **Deployment status (2026-12-25):** Live via `cf deploy` with Astro 7.5.3 / @astrojs/cloudflare 15. Latest live version `deb3eda1-5400-4274-9aa9-a406cc8222a0` (full-site a11y sweep + prose link/headline contrast fixes; source commit `6e52cf4`). Before that: `cbe94014-dc8f-4d98-bc94-bc52014d56f1` (jobs page double-encode fix + regression test; source commit `4d05f38`). Before that: `d780ab28-9d05-4d36-9c03-bfb1682368b7` (operations round trip + persistent restore panel; it includes the eighth run's `3a1265ef-8d85-47c8-b589-92de9dad21dc` and every prior source fix). Previous: `417dfd01-0689-4b93-8f62-2e4c5b6ad9e8` (duplicate CoC post drafted + sitemap no-redirect test). `fa4e3f90-470e-4cb9-87d9-38f92c7daef1` (filter toggle accessible-name fix), `936eed47-68c2-494e-b086-0124ae280c30` (directory no-reappend render), `e27f7ffb-b174-48ad-a10c-14b0c2371373` (jobs transit/SNAP cards), `fa9cb298-cd2f-4fe1-9a6a-77966e47315b` (directory CPU cache + service-worker header fix), `021e692c-f220-475f-8049-a0039ce139ec` (directory cache), `9445edca-2b08-4499-ada4-4787d907a7f1` (CSP analytics origin), `e7a5fe8a-5673-4242-92fe-c480b1abefee` (OG images), upgrade deploy `908198de-aa7b-4e7c-8dea-2aad2c0ae258`. To redeploy: `npm run deploy`. The eighth run's `3a1265ef` is included in d780ab28; `4d05f38` (fifteenth run) is the first source change deployed after d780ab28. **Live since the thirty-sixth run (2026-12-25):** `e0629ea9-f094-4ca0-937b-c936445134f4`, deployed from local `main` commit `73db787`; it includes the queued `/sitemap.xml` 301, canonical `/workforce/`, and `/api/resources` fixes. Local `main` is 68 commits ahead of `origin/main` (at `a1ca688`); the cron push gate still blocks automated pushes, so a human must push to keep the remote in step — the production content is already live.
+
+## 2026-12-25 (thirty-sixth) — deployed the queued fixes (`/sitemap.xml` 301, canonical `/workforce/`, `/api/resources`); production smoke 33/33
+
+**What changed:**
+- No source change this run. `npm run deploy` (build + `cf deploy`) shipped the already-committed fixes from local `main` (commit `73db787`): the `/sitemap.xml` → `/sitemap-index.xml` 301, the canonical `/workforce/` nav link, and the `/api/resources` Astro route, plus the docs/shared-sheet work.
+- `docs/CHANGE-LOG.md`: updated the top deployment-status note and added this entry.
+
+**Verification:**
+- Production smoke (`BASE_URL=https://baseimpact.org`): **33/33 passed** (was 31/33). `/sitemap.xml` → 301 `/sitemap-index.xml`; `/api/resources?limit=1` → 200 JSON; nav contains `/workforce/` with no `/workforce`; `/workforce/` 200.
+- `/api/stats`: 229 resources, 14 service types, 24/7, `database`; `sitemap-index.xml` 200.
+- `npm audit --omit=dev`: 0 vulnerabilities.
+- Data hygiene (read-only): 0 pending help, 0 pending submissions, 0 test rows, 8 never-verified candidates, 14 no-phone (13 with websites), 1 open report (`res-1`, untouched); duplicate check still 1 group (`res-31`/`res-83`, awaiting human review).
+- Mobile Lighthouse (post-deploy, 3 runs median): home **1.00 / LCP 1600 / TBT 60 / CLS 0**; `/directory/` **0.89 / 1700 / TBT 430 / CLS 0.003** — both within budget (previous clean run: 1.00/1700/60/0 and 0.88/1700/460/0.003).
+- Full local suite was green before the deploy: `npm run test:all` **72/72** (smoke 29/29, a11y 18/18, directory 13/13, intake 2/2, links 9/9, operations 1/1).
+
+**Git/blocker:**
+- Local `main` at `73db787`, **68 commits ahead of `origin/main`** (`a1ca688`). `git push origin main` is **blocked by the cron approval gate** (“cron jobs run without a user present to approve it”); not retried by another route. Production is live from local `main`, but `origin/main` does not yet contain those commits, so a human push is still required to sync the remote.
+
+**Recommendations:**
+1. Human: `git push origin main` (fast-forward from `a1ca688`) to sync the remote; no redeploy is needed for this bundle, but re-run production smoke after any further deploy.
+2. Human-review `res-31`/`res-83`, then `check:data-duplicates:strict` green.
+3. Work the worksheet — verify 033/035/037 in a browser or the 211 CLI; treat the five CareerSource 403s as bot challenges; use the VA program page (not the homepage) for 037; repair the 14 listed 404 URLs through normal review. No invented data.
+4. Resolve or document-close report #1 (`res-1`, needs reporter contact).
+5. Set `TURNSTILE_SECRET` or keep/document the review-gated fallback (production has no secret).
+6. Server-side directory pagination/incremental render remains the only expected fix for the directory TBT/LCP band (~0.89 / 1700 / 430).
+7. Optionally configure `CRM_OPPORTUNITIES_URL` + Access tokens only if the CRM feed is wanted instead of the Workforce Hub.
+
+**Previous tasks:** still helpful — human push to sync `origin`, the worksheet (with the shared-sheet schema), the `res-31`/`res-83` duplicate review, report #1, Turnstile/CRM options, directory SSR pagination, wishlist stock counts. Retired — the deploy-pending status of `/sitemap.xml`, `/api/resources`, and canonical `/workforce/` (all live and verified 33/33), the 31/33 production smoke, the distribution-runbook gap (filled), and the blanket “all eight candidates return 200” note (superseded by the recheck).
 
 ## 2026-12-25 (thirty-fifth) — distribution shared-sheet schema documented; full suite 72/72 (no code/data change; push gated)
 
