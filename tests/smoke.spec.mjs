@@ -96,10 +96,9 @@ test.describe('production routes and metadata', () => {
     const html = await (await request.get('/directory/')).text();
     const match = html.match(/Viewing\s+1[–-]\d+ of\s+([\d,]+)/);
     expect(match, 'directory SSR should expose its viewed range').toBeTruthy();
-    expect(
-      Number(match[1].replace(/,/g, '')),
-      'directory SSR total should equal /api/stats'
-    ).toBe(stats.resources);
+    expect(Number(match[1].replace(/,/g, '')), 'directory SSR total should equal /api/stats').toBe(
+      stats.resources
+    );
   });
 
   test('security headers are present and the analytics origin is allowlisted', async ({ page }) => {
@@ -219,12 +218,12 @@ test.describe('production routes and metadata', () => {
     await expect(liveSection.getByText(/SNAP-eligible/).first()).toBeVisible();
   });
 
-  test('find-work gig board renders live rows or clearly-labelled samples, never blank', async ({
+  test('find-work gig board renders live rows, clearly-labelled samples, or an explicit empty state', async ({
     page,
   }) => {
     // The gig board reads D1 and falls back to bundled examples only when the
-    // table is empty or unreachable. Guard the fallback so an empty board never
-    // renders blank, and so live rows are never labelled as samples.
+    // table is missing/unreachable. An open-but-empty table must show an explicit
+    // empty state, not samples.
     await page.goto('/find-work/');
     const board = page.locator('section').filter({ has: page.locator('#wb-heading') });
     await expect(board.getByRole('heading', { name: 'Job gig board' })).toBeVisible();
@@ -235,12 +234,20 @@ test.describe('production routes and metadata', () => {
       .getByText(/Showing sample listings until live postings are loaded\./)
       .isVisible()
       .catch(() => false);
+    const hasEmptyState = (await board.getByText(/No open listings yet/).count()) > 0;
 
-    expect(hasLive || hasSampleLabel, 'board must be labelled live or as samples').toBe(true);
-    expect(await board.locator('article').count(), 'board should not be blank').toBeGreaterThan(0);
+    expect(
+      hasLive || hasSampleLabel || hasEmptyState,
+      'board must be labelled live, as samples, or explicitly empty'
+    ).toBe(true);
+
     if (hasLive) {
       expect(hasSampleLabel, 'live rows must not be presented as samples').toBe(false);
-    } else {
+      expect(
+        await board.locator('article').count(),
+        'live board should not be blank'
+      ).toBeGreaterThan(0);
+    } else if (hasSampleLabel) {
       // Samples are placeholders: they must not carry stale "Posted" dates that
       // look like real listings, and each card must be marked Sample.
       expect(
@@ -251,6 +258,8 @@ test.describe('production routes and metadata', () => {
         board.getByText('Sample', { exact: true }).first(),
         'sample listings must be marked Sample'
       ).toBeVisible();
+    } else {
+      expect(await board.locator('article').count(), 'empty board should show no cards').toBe(0);
     }
   });
 
@@ -383,7 +392,9 @@ test('workforce hub is linked with its canonical trailing slash', async ({ page,
   expect(canonical.status(), '/workforce/ should return 200').toBe(200);
 });
 
-test('jobs page renders the Workforce Hub feed with real cards or an honest fallback', async ({ page }) => {
+test('jobs page renders the Workforce Hub feed with real cards or an honest fallback', async ({
+  page,
+}) => {
   // Regression guard for the CRM/hub wiring: /jobs-training/ must show the
   // Workforce Hub's live roles (title + Apply action) or, if both sources are
   // unavailable, the explicit "Live feed warming up" fallback. It must never
@@ -394,11 +405,9 @@ test('jobs page renders the Workforce Hub feed with real cards or an honest fall
   const text = await page.locator('body').innerText();
   expect(text).not.toMatch(/\bundefined\b|\bNaN\b/);
 
-  const liveSection = page
-    .locator('section')
-    .filter({
-      has: page.getByRole('heading', { name: 'Live jobs from the Workforce Hub' }),
-    });
+  const liveSection = page.locator('section').filter({
+    has: page.getByRole('heading', { name: 'Live jobs from the Workforce Hub' }),
+  });
 
   if ((await liveSection.count()) === 0) {
     expect(text).toContain('Live feed warming up');
@@ -423,12 +432,8 @@ test('jobs page renders the Workforce Hub feed with real cards or an honest fall
 test('jobs feed formatter converts Hub UTC timestamps to Eastern Time', () => {
   // The Worker SSRs in UTC. Without a pinned zone the Hub's 14:05Z fetch time
   // would render as 2:05 PM instead of 9:05 AM EST; summer must be EDT.
-  expect(formatUpdated('2026-12-26T14:05:48.642Z')).toBe(
-    '12/26/2026, 9:05:48 AM EST'
-  );
-  expect(formatUpdated('2026-07-26T14:05:48.642Z')).toBe(
-    '07/26/2026, 10:05:48 AM EDT'
-  );
+  expect(formatUpdated('2026-12-26T14:05:48.642Z')).toBe('12/26/2026, 9:05:48 AM EST');
+  expect(formatUpdated('2026-07-26T14:05:48.642Z')).toBe('07/26/2026, 10:05:48 AM EDT');
   expect(formatUpdated('')).toBe('');
   expect(formatUpdated('not-a-date')).toBe('');
 });
@@ -469,7 +474,9 @@ test('wishlist reports stock as not reported when counts are unavailable', async
   await expect(page.locator('body')).not.toContainText('Out of stock');
 });
 
-test('wishlist shows Not reported when inventory rows exist but counts are NULL', async ({ page }) => {
+test('wishlist shows Not reported when inventory rows exist but counts are NULL', async ({
+  page,
+}) => {
   // This is the production shape: 19 inventory rows, every available count
   // NULL because staff have not entered stock yet. The empty-inventory test
   // above does not cover it — a null in a real row must still say
@@ -504,8 +511,24 @@ test('wishlist shows In stock when a count is present', async ({ page }) => {
   // and the stock label so the page does not flatten everything to
   // "Not reported" once counts start arriving.
   const inventory = [
-    { item_id: 1, needed: 1, available: 5, reserved: 0, given_out: 0, updated_at: null, note: null },
-    { item_id: 2, needed: 1, available: 0, reserved: 0, given_out: 0, updated_at: null, note: null },
+    {
+      item_id: 1,
+      needed: 1,
+      available: 5,
+      reserved: 0,
+      given_out: 0,
+      updated_at: null,
+      note: null,
+    },
+    {
+      item_id: 2,
+      needed: 1,
+      available: 0,
+      reserved: 0,
+      given_out: 0,
+      updated_at: null,
+      note: null,
+    },
   ];
   await page.route('**/api/wishlist-status', (route) =>
     route.fulfill({
@@ -574,12 +597,8 @@ test('/reports page lists exactly what the API returns', async ({ page, request 
     expect(emptyHidden).toBe(false);
     expect(count).toBe('0 reports');
   } else {
-    expect(cards, 'every report from the API should render as a card').toBe(
-      reports.length
-    );
-    expect(emptyHidden, 'the empty state should be hidden when reports exist').toBe(
-      true
-    );
+    expect(cards, 'every report from the API should render as a card').toBe(reports.length);
+    expect(emptyHidden, 'the empty state should be hidden when reports exist').toBe(true);
     expect(count).toContain(String(reports.length));
   }
 });
@@ -689,8 +708,14 @@ test('picture band keeps its reserved height while the image loads', async ({ pa
     await page.unroute('**/assets/*.webp');
     await page.waitForTimeout(2500);
     const after = await readBand();
-    expect(Math.abs(after.height - before.height), `${path} band height changed ${before.height} -> ${after.height}`).toBeLessThanOrEqual(1);
-    expect(Math.abs(after.height - expected), `${path} band height changed after load (${after.height} != ${expected})`).toBeLessThanOrEqual(1);
+    expect(
+      Math.abs(after.height - before.height),
+      `${path} band height changed ${before.height} -> ${after.height}`
+    ).toBeLessThanOrEqual(1);
+    expect(
+      Math.abs(after.height - expected),
+      `${path} band height changed after load (${after.height} != ${expected})`
+    ).toBeLessThanOrEqual(1);
   }
 });
 
@@ -703,10 +728,9 @@ test('grants, guide, and impact use the band-optimized Dorothy Day image', async
     expect(res?.status(), `${path} should return 200`).toBe(200);
     const html = await page.content();
     expect(html, `${path} band image`).toContain('/assets/dorothy-day-band.webp');
-    expect(
-      html,
-      `${path} should not use the unoptimized band image`
-    ).not.toContain('dorothy-day-shelter-homeless-shelter-campus-st.webp');
+    expect(html, `${path} should not use the unoptimized band image`).not.toContain(
+      'dorothy-day-shelter-homeless-shelter-campus-st.webp'
+    );
   }
   const asset = await page.request.get('/assets/dorothy-day-band.webp');
   expect(asset.status()).toBe(200);

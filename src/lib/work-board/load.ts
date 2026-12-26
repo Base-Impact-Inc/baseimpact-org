@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:workers';
 
 import { SAMPLE_GIGS, SAMPLE_ITEMS } from './data';
-import type { Gig, MarketplaceItem, WorkBoard } from './types';
+import type { Gig, MarketplaceItem, WorkBoard, WorkBoardSource } from './types';
 
 type Row = Record<string, unknown>;
 
@@ -51,43 +51,48 @@ async function query(db: D1Database, sql: string): Promise<Row[]> {
   return (result?.results ?? []) as Row[];
 }
 
-async function tryLoad<T>(fn: () => Promise<T | null>): Promise<T | null> {
+/**
+ * Load open gigs and marketplace items from D1.
+ *
+ * - missing/unreachable table or binding -> bundled samples
+ * - query succeeds with rows -> database rows
+ * - query succeeds with zero rows -> explicit empty state (no samples)
+ */
+type Loaded<T> = { rows: T[] | null; source: WorkBoardSource };
+
+async function loadOpen<T>(
+  db: D1Database | undefined,
+  sql: string,
+  map: (row: Row) => T
+): Promise<Loaded<T>> {
+  if (!db) return { rows: null, source: 'snapshot' };
   try {
-    return await fn();
+    const rows = await query(db, sql);
+    if (rows.length === 0) return { rows: [], source: 'empty' };
+    return { rows: rows.map(map), source: 'database' };
   } catch {
-    return null;
+    return { rows: null, source: 'snapshot' };
   }
 }
 
-/**
- * Load open gigs and marketplace items from D1, falling back to bundled
- * samples per list so a missing/empty schema never renders a blank board.
- */
 export async function loadWorkBoard(): Promise<WorkBoard> {
   const db = (env as unknown as { baseimpact_verify?: D1Database })?.baseimpact_verify;
 
-  const gigs = await tryLoad<Gig[] | null>(async () => {
-    if (!db) return null;
-    const rows = await query(
-      db,
-      "SELECT * FROM gigs WHERE status = 'open' ORDER BY created_at DESC LIMIT 100"
-    );
-    return rows.length > 0 ? rows.map(mapGig) : null;
-  });
-
-  const items = await tryLoad<MarketplaceItem[] | null>(async () => {
-    if (!db) return null;
-    const rows = await query(
-      db,
-      "SELECT * FROM marketplace_items WHERE status = 'open' ORDER BY created_at DESC LIMIT 100"
-    );
-    return rows.length > 0 ? rows.map(mapItem) : null;
-  });
+  const gigs = await loadOpen<Gig>(
+    db,
+    "SELECT * FROM gigs WHERE status = 'open' ORDER BY created_at DESC LIMIT 100",
+    mapGig
+  );
+  const items = await loadOpen<MarketplaceItem>(
+    db,
+    "SELECT * FROM marketplace_items WHERE status = 'open' ORDER BY created_at DESC LIMIT 100",
+    mapItem
+  );
 
   return {
-    gigs: gigs ?? SAMPLE_GIGS,
-    items: items ?? SAMPLE_ITEMS,
-    gigsSource: gigs ? 'database' : 'snapshot',
-    itemsSource: items ? 'database' : 'snapshot',
+    gigs: gigs.rows ?? SAMPLE_GIGS,
+    items: items.rows ?? SAMPLE_ITEMS,
+    gigsSource: gigs.source,
+    itemsSource: items.source,
   };
 }

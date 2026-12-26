@@ -4,7 +4,7 @@ import type { Gig, MarketplaceItem } from '../lib/work-board/types';
 interface Props {
   kind: 'gig' | 'item';
   items: (Gig | MarketplaceItem)[];
-  source: 'database' | 'snapshot';
+  source: 'database' | 'snapshot' | 'empty';
   posted?: string | null;
 }
 
@@ -108,7 +108,9 @@ const rows: Row[] = items.map((item) =>
       <p class="text-sm text-faint">
         {source === 'snapshot'
           ? 'Showing sample listings until live postings are loaded.'
-          : `${items.length} open ${isGig ? 'gig' : 'listing'}${items.length === 1 ? '' : 's'}`}
+          : source === 'empty'
+            ? 'No open listings yet.'
+            : `${items.length} open ${isGig ? 'gig' : 'listing'}${items.length === 1 ? '' : 's'}`}
       </p>
     </div>
 
