@@ -1,7 +1,24 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const PAGES = ['/', '/directory', '/get-help', '/donate', '/privacy', '/terms', '/apply', '/register', '/jobs-training', '/operations', '/workforce', '/find-work', '/wishlist'];
+const PAGES = [
+  '/',
+  '/directory',
+  '/get-help',
+  '/donate',
+  '/privacy',
+  '/terms',
+  '/apply',
+  '/register',
+  '/jobs-training',
+  '/operations',
+  '/workforce',
+  '/find-work',
+  '/wishlist',
+  '/community',
+  '/stories',
+  '/share-your-story',
+];
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 
 test.describe('WCAG 2.1 AA smoke', () => {

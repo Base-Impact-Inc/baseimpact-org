@@ -2760,14 +2760,20 @@ html {
 }
 /* WCAG 1.4.1 / link-in-text-block: a link inside running text must be
    distinguishable by more than colour. Keep the underline, drop the
-   animated dash bar in prose so it isn't doubled up. */
+   animated dash bar in prose so it isn't doubled up. Covers both the
+   underline-style .link-fancy and the accent .link-fancy-accent used
+   inline (e.g. contact details on /accessibility/). */
 p .link-fancy,
-li .link-fancy {
+li .link-fancy,
+p .link-fancy-accent,
+li .link-fancy-accent {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 p .link-fancy::after,
-li .link-fancy::after {
+li .link-fancy::after,
+p .link-fancy-accent::after,
+li .link-fancy-accent::after {
   display: none;
 }
 
