@@ -1,9 +1,45 @@
 # Base Impact Volunteer Scheduling & Event Signup — Working Plan
 
-**Status:** Planning only. No production changes or code written yet.
+**Status:** Planning plus live-demo/pilot design. No production changes or code written yet.
 **Date:** December 30, 2026
 **Owner:** Eric Douglas, Base Impact Inc.
 **Working name:** *ShiftMatch* (placeholder; rename if something better fits)
+
+---
+
+## 0.5 Live demo and pilot mode
+
+**Goal:** one staged codebase that can do two jobs:
+
+1. **Prospect demo** — a believable, guided walkthrough using synthetic data, with no real PII, no live notifications, a clear “Demo” banner, and a reset action.
+2. **Internal pilot** — the same flows with real, consented volunteers and rosters, behind staff access controls, with real email/reminders and audit logs.
+
+### Keeping demo and pilot separate
+
+- Use a separate demo database/environment (for example a `DEMO_D1` binding or a clearly marked demo database). Never mix prospect data with live pilot data.
+- A `DEMO_MODE` flag controls data, notifications, and access. Demo mode should not send real email or SMS. If the flow needs to show email delivery, display the magic link in the UI or use a test inbox.
+- Staff/prospect access: staff and coordinators behind Cloudflare Access or a staff login with MFA. The prospect demo can be public/read-only or link-based, but it must not have edit access or real data.
+- Include a **Reset demo** action that clears demo availability/assignments and reseeds sample events.
+- Show persistent status: “Demo data — not a real volunteer schedule.”
+- Keep production feature-flagged off until the pilot passes review.
+
+### Suggested demo storyline (5–10 minutes)
+
+1. A volunteer sets availability on a phone: Thursday 4–8 p.m., Saturday 8 a.m.–noon, and “flexible overnight sometimes.”
+2. The system shows matched Lifepointe roles with exact times, prep/cleanup duties, capacity, and approval flags.
+3. The volunteer chooses one role and adds standby for another, then sees a proposed draft summary and confirms.
+4. Staff view shows the same event with a gap, a suggested backup, and the volunteer’s pending/confirmed status.
+5. A check-in/actuals view shows how the shift is marked and hours recorded.
+
+Use the Dec 30/31/Jan 1 sheets as sample data, but label everything “sample.”
+
+### Pilot entry criteria
+
+- Demo works on mobile and desktop, keyboard/screen reader, and low bandwidth.
+- Demo contains no real PII; real pilot data has consent, access control, and a retention/deletion policy.
+- Staff can import a roster and create/import events with verified times.
+- Draft vs confirmed vs published is unmistakable.
+- Manual phone/paper/staff-assisted fallback works.
 
 ---
 
@@ -280,6 +316,62 @@ Data rules:
 
 ---
 
+## 7.5 Authentication and access recommendation: hybrid roster + magic link
+
+**Recommendation: hybrid — rosters as the partner/staff control layer, magic links as the volunteer front door.**
+
+Why:
+
+- LifePointe already has people and contact data; asking them to rebuild the roster cold is unnecessary friction.
+- Volunteers should not manage passwords. Magic links are lower-friction and easier to secure than passwords.
+- Staff still need a way to create/import rosters, assign roles, and help volunteers who lose access or prefer phone.
+- One system, two entry paths, one identity record.
+
+### Staff/partner rosters
+
+- CSV/structured import: name, email required, phone optional, skills/tags, availability notes, communication consent, preferred language.
+- Dry-run/validation report: missing emails, duplicate emails/phones, malformed dates/times, unknown skills.
+- Deduplicate by normalized email; keep phone as a secondary contact; allow merge/split.
+- A roster is not the same as account creation: the import creates a volunteer record; the magic link claims/verifies it.
+- Staff can keep “roster-only” volunteers who never use the web; staff-assisted scheduling still works.
+
+### Volunteer magic link
+
+- Volunteer enters email → system sends a one-time link → link opens a small “claim/create” page → set availability or see matches.
+- Token: random, high entropy, hashed at rest, single-use, short expiry (for example 15–30 minutes), bound to the email address. Rate-limit requests. Do not put sensitive data in the token or URL.
+- If the email matches an existing volunteer, link the session to that record; if not, ask for minimal information and create. Avoid duplicate accounts.
+- No password. Optional “remember this device” only if the organization accepts the risk; require re-auth for sensitive actions such as roster changes or PII export.
+- Fallback: staff-assisted lookup by name/phone or a one-time signup code. Do not rely on magic link alone for a live event.
+
+### Staff/admin access
+
+- Staff/partner coordinators behind Cloudflare Access (email OTP/SSO) or a staff login with MFA; role-based permissions: view roster, manage events, publish draft, export, etc.
+- Separate admin and event-owner permissions. LifePointe staff should see only their events/rosters as agreed.
+- Audit log for roster changes, publishes, exports, and permission changes.
+
+### Demo auth
+
+- Demo mode should not send real email. Options: display a magic link in the UI, use a documented test inbox, or use a demo access code. The prospect should see the flow, including “we would email you this link.”
+- If the prospect expects real email delivery, use a dedicated demo sender/domain and a test mailbox. Never send to real addresses without consent.
+
+### Security/privacy basics
+
+- HTTPS, secure cookies, CSRF protection, rate limiting, generic error messages, token expiry/revocation.
+- Minimize data: email required; phone optional; no medical/case data; retention and deletion policy.
+- Consent for communications; easy opt-out; log consent.
+- Backups and restore test; review D1 migrations.
+- If SMS is added later: separate consent, carrier costs, and opt-out; email first for v1.
+
+### Recommended v1 stack
+
+- Astro pages + Cloudflare Workers + D1 (fits the existing repo).
+- Resend/Postmark for email magic links; a test inbox for demo.
+- Cloudflare Access for staff; magic links for volunteers.
+- CSV import with server-side validation; no direct Breezechms write in v1.
+- Feature flags for demo/pilot/production.
+
+---
+
 ## 8. Integration map
 
 | Area | What we have | What the new system needs | Notes |
@@ -316,11 +408,12 @@ Data rules:
 - We know what will be imported, what will be entered manually, and what will stay in Breezechms.
 - Prototype scope and success metrics are agreed.
 
-### Phase 1 — Prototype with sample data (about 2–3 weeks)
+### Phase 1 — Live demo + pilot prototype (about 2–3 weeks)
 
 **Scope**
 
 - A staging page (not production) using the Dec 30/31 and Jan 1 sheets as realistic sample data.
+- A prospect demo mode: synthetic data, clear demo banner, no real emails/SMS, reset action, and a guided 5–10 minute walkthrough.
 - Volunteer view: set availability, see matches, choose roles, see a draft summary, confirm/decline.
 - Staff view: build a draft, see gaps/conflicts, swap assignments, export a roster.
 - Mobile-first; keyboard/screen-reader pass; plain language.
@@ -365,8 +458,8 @@ Data rules:
 
 ## 10. Branch, staging, and deployment
 
+- **Current branch:** `feature/volunteer-scheduling`, with the plan committed. It is not pushed yet. Base it on a clean, synced commit when starting implementation; keep unrelated local edits out of the branch.
 - **Source of truth:** Forgejo `http://localhost:3001/eric/baseimpact-org.git`; GitHub is the deploy mirror.
-- **Proposed branch:** `feature/volunteer-scheduling` (or `feature/availability-first`).
 - **Base:** a clean, synced commit from `main` or `staging` — not the current dirty worktree. Current `main` has unrelated local edits and is behind the GitHub mirror; separate them first.
 - **First commits:** this plan and design notes only. Then the staging prototype. No production data in the prototype.
 - **Staging:** Cloudflare Workers preview or a protected `staging.baseimpact.org` / Pages preview. Use synthetic data initially; add real pilot data only with consent and a clear data map.
@@ -381,7 +474,7 @@ Data rules:
 
 1. **Source of truth:** should the new system become the master schedule, or stay a planning/recommendation layer that feeds Breezechms and the distribution app?
 2. **Pilot scope:** which event or partner should we pilot first? The Dec 30/31 overnight work is realistic, but it is high-pressure. Would a smaller recurring event be a better first test?
-3. **Volunteer identity:** email magic link, phone code, staff-created roster, or anonymous signup? What is the least friction that still lets us manage changes?
+3. **Volunteer identity:** recommendation is hybrid — staff/partner roster import plus volunteer magic links, with staff-assisted lookup as fallback. Confirm that LifePointe can supply a usable roster and whether any volunteers prefer phone-only access.
 4. **Data and privacy:** what contact/availability data can we store, where, for how long? Who can see it? How do we handle partner/tenant data?
 5. **Breezechms:** can LifePointe provide a structured export or API? If not, what is the safest manual/import process? Should the old signup links remain as a fallback?
 6. **Roles:** should the new model keep the exact Breezechms role names, or normalize them into event/prep/cleanup/standby categories? How do we handle "as needed" and lead-approval roles?
@@ -451,10 +544,11 @@ Data rules:
 
 ## 14. Suggested next steps
 
+0. Confirm the demo/pilot split and the hybrid auth approach: roster import for LifePointe staff, magic links for volunteers, staff-assisted fallback.
 1. Review this plan and choose the pilot event/partner and the 2–3 success metrics.
 2. Decide the source-of-truth and data-retention approach.
-3. Create `feature/volunteer-scheduling` from a clean, synced commit; add this plan and any design notes.
-4. Build the Phase 1 prototype with the three Breezechms sheets as sample data.
+3. Keep `feature/volunteer-scheduling` as the working branch; push it when the team is ready, then add the demo/pilot implementation plan and seed data.
+4. Build the Phase 1 live demo with the three Breezechms sheets as sample data.
 5. Run a small usability test with 3–5 volunteers and 1–2 staff.
 6. Iterate, then run a real pilot with consent and a manual fallback.
 7. Only then consider partner write-back, SMS, public ideas, and broader automation.
