@@ -16,7 +16,6 @@
     "db:seed:local": "LOCAL=1 node scripts/seed-resources.mjs",
     "db:import-third-party": "node scripts/import-third-party.mjs",
     "db:import-findhelp": "node scripts/import-third-party.mjs",
-<<<<<<< HEAD
     "test:directory": "playwright test tests/directory.spec.mjs",
     "test:operations": "playwright test tests/operations.spec.mjs",
     "test:smoke": "playwright test tests/smoke.spec.mjs",
@@ -32,13 +31,11 @@
     "check:link-patch": "python3 scripts/check-production-link-patch.py docs/resource-link-audit.csv docs/production-link-patch-2026-12-26.sql",
     "test:all": "npm run test:smoke && npm run test:mobile && npm run test:a11y && npm run test:directory && npm run test:intake && npm run test:links && npm run test:operations",
     "test:prod": "BASE_URL=https://baseimpact.org npm run test:all",
-    "deploy": "npm run build && npx cf deploy"
-=======
+    "deploy": "npm run build && npx cf deploy",
     "feed:generate": "node scripts/generate-resource-feed.mjs",
     "feed:check": "node scripts/check-feed.mjs",
     "test:resources": "node --test scripts/sync/*.test.mjs scripts/sources/adapters.test.mjs",
     "sync:resources": "node scripts/sync-resources.mjs --source baseimpact --out build/resource-sync.json --report build/resource-sync-report.json"
->>>>>>> origin/main
   },
   "dependencies": {
     "@astrojs/cloudflare": "^15.0.0",
