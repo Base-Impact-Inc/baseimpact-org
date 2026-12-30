@@ -2,13 +2,13 @@
 title: 'A Navy Builder in Northeast Florida, and the Parts That Could Finish His PC'
 description: 'An active-duty Sailor working toward aerospace engineering asked for used PC parts. Here is the path we are putting in front of him — and how you can help.'
 date: 2026-11-18
-image: /assets/active-duty-pc-build-cover-2026-11-18.jpg
+image: /assets/active-duty-pc-build-cover-2026-11-18.webp
 categories: ['Impact Stories']
 tags: ['veterans', 'active duty', 'technology', 'computer parts', 'partnership']
 featured: false
 ---
 
-![A black mid-tower PC mid-build on a gridded cutting mat: the ASRock Phantom Gaming motherboard, Cougar liquid cooler with white pump fans, Montech case fans, a black graphics card, and a screwdriver beside the open case](/assets/active-duty-pc-build-cover-2026-11-18.jpg)
+![A black mid-tower PC mid-build on a gridded cutting mat: the ASRock Phantom Gaming motherboard, Cougar liquid cooler with white pump fans, Montech case fans, a black graphics card, and a screwdriver beside the open case](/assets/active-duty-pc-build-cover-2026-11-18.webp)
 
 This is what a request for help can look like: not a person standing at a pantry door, but a workbench, a screwdriver, and an open PC case on a cutting mat.
 

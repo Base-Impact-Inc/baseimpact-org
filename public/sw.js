@@ -1,9 +1,7 @@
 // Service Worker for Base Impact — offline resource directory
-const CACHE_NAME = 'baseimpact-v5';
+const CACHE_NAME = 'baseimpact-v6';
 const OFFLINE_URLS = [
   '/',
-  '/directory',
-  '/directory/',
   '/blog/',
   '/about',
   '/contact',
@@ -57,6 +55,18 @@ self.addEventListener('fetch', (event) => {
 
   // Skip non-same-origin requests
   if (url.origin !== self.location.origin) return;
+
+  // The directory is SSR-heavy and is served through the Worker Cache API with
+  // security headers. Never let the page cache serve a stale copy (which can
+  // drop headers such as HSTS); always go to the network for a directory
+  // navigation. The network response is still cached by the Worker middleware.
+  if (
+    event.request.mode === 'navigate' &&
+    (url.pathname === '/directory/' || url.pathname === '/directory')
+  ) {
+    event.respondWith(fetch(event.request));
+    return;
+  }
 
   // Cache CSS, JS, fonts, and images (cache-first)
   if (

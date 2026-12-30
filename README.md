@@ -18,6 +18,13 @@ npm run dev        # http://localhost:4321
 
 In dev, D1 bindings are unavailable, so the directory falls back to bundled snapshot data.
 
+The bundled seed (`scripts/seed-resources.mjs`) covers the `resources` table only.
+The wishlist tables (`wishlist_inventory`, `wishlist_giveaways`) exist in remote D1
+and are not seeded locally, so `/api/wishlist-status` and `/api/wishlist-vote` return
+500 in local dev/preview until those tables exist in your local D1. That is local-only:
+production returns 200 (19 inventory rows, 0 with a staff-entered count, 1 giveaway).
+Check the live endpoints before treating a local 500 as a regression.
+
 ## Commands
 
 | Command                             | Action                                                |

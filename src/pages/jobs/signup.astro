@@ -1,0 +1,310 @@
+---
+// Job-Connect Talent Signup Page
+// Base Impact Inc. — talent registry for job placement and skills matching
+import TurnstileWidget from '../../components/TurnstileWidget.astro';
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Talent Registry — Help Neighbors Find Work</title>
+    <meta name="description" content="Register your talents, skills, and employment info to connect with job opportunities and resources" />
+    <link rel="canonical" href="https://baseimpact.org/jobs/signup/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Talent Registry — Help Neighbors Find Work" />
+    <meta property="og:description" content="Register your talents, skills, and employment info to connect with job opportunities and resources" />
+    <meta property="og:url" content="https://baseimpact.org/jobs/signup/" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Talent Registry — Help Neighbors Find Work" />
+    <meta name="twitter:description" content="Register your talents, skills, and employment info to connect with job opportunities and resources" />
+    <link rel="stylesheet" href="/assets/css/style.css" />
+    <style>
+      #form-status { margin-top: 1.25rem; padding: .75rem 1rem; border-radius: .5rem; font-weight: 500; }
+      #form-status[role='status'] { background: #f0fdf4; border: 1px solid #166534; color: #14532d; }
+      #form-status[role='alert'] { background: #fef2f2; border: 1px solid #991b1b; color: #7f1d1d; }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <a href="/">< Home</a>
+      <a href="/jobs-training/">Jobs</a>
+      <a href="/directory/">Resources</a>
+    </nav>
+
+    <main class="max-w-2xl mx-auto py-12">
+      <h1 class="text-3xl font-bold mb-6">Register Your Talents</h1>
+
+      <p class="text-gray-600 mb-8">
+        Help connect neighbors with skills and job opportunities. Fill out the form below to create your talent profile.
+      </p>
+
+      <form id="talent-form" class="space-y-6" method="POST" action="/api/contact">
+        <noscript>
+          <p class="text-gray-700 bg-gray-100 p-3 rounded-md">
+            This form needs JavaScript. Please email
+            <a href="mailto:info@baseimpact.org">info@baseimpact.org</a> with your
+            profile details instead.
+          </p>
+        </noscript>
+        <div>
+          <label class="block text-sm font-medium mb-2" for="fullName">
+            Full Name
+          </label>
+          <input
+            id="fullName"
+            name="fullName"
+            type="text"
+            required
+            class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
+          />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-2" for="email">
+            Email Address
+          </label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            required
+            class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
+          />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-2" for="phone">
+            Phone (optional)
+          </label>
+          <input
+            id="phone"
+            name="phone"
+            type="tel"
+            class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
+          />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-2" for="currentJob">
+            Current Job (optional)
+          </label>
+          <input
+            id="currentJob"
+            name="currentJob"
+            type="text"
+            class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
+          />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-2" for="employer">
+            Current Employer (optional)
+          </label>
+          <input
+            id="employer"
+            name="employer"
+            type="text"
+            class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
+          />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-2" for="location">
+            Location (City/Area)
+          </label>
+          <input
+            id="location"
+            name="location"
+            type="text"
+            required
+            class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
+          />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-2" for="talents">
+            Talents / What You're Good At
+          </label>
+          <textarea
+            id="talents"
+            name="talents"
+            rows="3"
+            class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
+            placeholder="e.g., cooking, tutoring, carpentry, organizing, technology"
+          ></textarea>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-2" for="skills">
+            Professional Skills (comma-separated)
+          </label>
+          <textarea
+            id="skills"
+            name="skills"
+            rows="3"
+            class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
+            placeholder="e.g., HTML, CSS, JavaScript, welding, plumbing, bookkeeping"
+          ></textarea>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-2" for="trades">
+            Trades (comma-separated)
+          </label>
+          <textarea
+            id="trades"
+            name="trades"
+            rows="3"
+            class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
+            placeholder="e.g., electrical, plumbing, HVAC, carpentry"
+          ></textarea>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-2" for="availability">
+            Availability
+          </label>
+          <select
+            id="availability"
+            name="availability"
+            class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
+          >
+            <option value="">Select...</option>
+            <option value="full-time">Full-time</option>
+            <option value="part-time">Part-time</option>
+            <option value="consulting">Consulting/Freelance</option>
+            <option value="temporary">Temporary/Seasonal</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-2" for="jobPreferences">
+            Job Preferences (type of work desired)
+          </label>
+          <textarea
+            id="jobPreferences"
+            name="jobPreferences"
+            rows="3"
+            class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
+            placeholder="e.g., remote work, local manufacturing, healthcare, education"
+          ></textarea>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <input
+            type="checkbox"
+            name="consentPublic"
+            id="consentPublic"
+            class="w-4 h-4 rounded border-gray-600 focus:ring-primary"
+            required
+          />
+          <label for="consentPublic" class="text-sm text-gray-600">
+            Make my profile public (so others can find me for job matching)
+          </label>
+        </div>
+
+        <TurnstileWidget />
+        <div id="form-status" role="status" aria-live="polite"></div>
+        <button
+          id="talent-submit"
+          type="submit"
+          class="w-full py-3 px-4 bg-primary text-white rounded-md hover:bg-primary-dark transition-colors font-medium"
+        >
+          Register Talent Profile
+        </button>
+      </form>
+    </main>
+
+    <script>
+      // Submit without a page load so the confirmation stays on the page and is
+      // announced. The profile is summarized into the contact endpoint's
+      // message field; staff review it there, as with the general contact form.
+      const form = document.getElementById('talent-form');
+      const status = document.getElementById('form-status');
+      const submitBtn = document.getElementById('talent-submit');
+      let accepted = false;
+
+      function summary(data) {
+        const line = (label, value) => `${label}: ${value || 'not provided'}`;
+        return [
+          'Talent profile registration',
+          '',
+          line('Name', data.get('fullName')),
+          line('Email', data.get('email')),
+          line('Phone', data.get('phone')),
+          line('Current job', data.get('currentJob')),
+          line('Employer', data.get('employer')),
+          line('Location', data.get('location')),
+          line('Talents', data.get('talents')),
+          line('Skills', data.get('skills')),
+          line('Trades', data.get('trades')),
+          line('Availability', data.get('availability')),
+          line('Job preferences', data.get('jobPreferences')),
+          line('Public profile', data.get('consentPublic') === 'on' ? 'yes' : 'no'),
+        ].join('\n');
+      }
+
+      form?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (!form.reportValidity()) return;
+
+        submitBtn?.setAttribute('disabled', 'disabled');
+        if (submitBtn) submitBtn.textContent = 'Sending…';
+        status.textContent = '';
+
+        try {
+          const data = new FormData(form);
+          data.set('name', String(data.get('fullName') ?? '').trim());
+          data.set('message', summary(data));
+
+          const res = await fetch('/api/contact', {
+            method: 'POST',
+            body: data,
+            headers: { Accept: 'application/json' },
+          });
+          const payload = (await res.json().catch(() => ({}))) as {
+            ok?: boolean;
+            message?: string;
+          };
+
+          if (res.ok && payload.ok) {
+            accepted = true;
+            status.className = '';
+            status.textContent =
+              'Thanks — your talent profile was received. We reply within a few business days.';
+            status.setAttribute('role', 'status');
+            if (submitBtn) {
+              submitBtn.disabled = true;
+              submitBtn.textContent = 'Registered — thank you';
+            }
+          } else {
+            status.className = '';
+            status.textContent =
+              payload.message || 'Something went wrong. Please try again in a few minutes.';
+            status.setAttribute('role', 'alert');
+          }
+          status.tabIndex = -1;
+          status.focus();
+        } catch {
+          status.className = '';
+          status.setAttribute('role', 'alert');
+          status.textContent =
+            'We could not reach the server. Please try again in a few minutes, or email info@baseimpact.org.';
+          status.tabIndex = -1;
+          status.focus();
+        } finally {
+          if (!accepted) {
+            submitBtn?.removeAttribute('disabled');
+            if (submitBtn) submitBtn.textContent = 'Register Talent Profile';
+          }
+        }
+      });
+    </script>
+
+    <footer class="mt-12 text-center text-sm text-gray-500">
+      <p>Base Impact Inc. • Nonprofit • Privacy-first talent matching</p>
+    </footer>
+  </body>
+</html>

@@ -2243,14 +2243,21 @@ html {
   max-width: 42rem;
 }
 
-/* Picture band: full-width image */
+/* Picture band: full-width image. Reserve the 3:2 box (capped at 40vh) so the
+   band keeps a stable height while the image loads; a lazy image previously
+   changed the band height and pushed the page up ~20-80px on /wishlist/ and
+   /technology-access/. */
 .picture-band {
+  position: relative;
   width: 100%;
   overflow: hidden;
+  aspect-ratio: 3 / 2;
   max-height: 40vh;
   margin: 2rem 0;
 }
 .picture-band img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -2760,14 +2767,20 @@ html {
 }
 /* WCAG 1.4.1 / link-in-text-block: a link inside running text must be
    distinguishable by more than colour. Keep the underline, drop the
-   animated dash bar in prose so it isn't doubled up. */
+   animated dash bar in prose so it isn't doubled up. Covers both the
+   underline-style .link-fancy and the accent .link-fancy-accent used
+   inline (e.g. contact details on /accessibility/). */
 p .link-fancy,
-li .link-fancy {
+li .link-fancy,
+p .link-fancy-accent,
+li .link-fancy-accent {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 p .link-fancy::after,
-li .link-fancy::after {
+li .link-fancy::after,
+p .link-fancy-accent::after,
+li .link-fancy-accent::after {
   display: none;
 }
 

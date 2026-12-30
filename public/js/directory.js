@@ -27,6 +27,7 @@
   const useLocationBtn = $('use-location-btn');
   const radiusSelect = $('radius-select');
   const stateFilter = $('state-filter');
+  const countyFilter = $('county-filter');
   const openNowCheckbox = $('open-now');
   const distanceModeSelect = $('distance-mode');
   const locationStatus = $('location-status');
@@ -41,8 +42,8 @@
   // Group filters: the group header filters every category in its group.
   const GROUP_CHILDREN = {
     essentials: ['food', 'shelter', 'health'],
-    support: ['money', 'gas', 'basics', 'technology', 'education', 'work'],
-    'crisis-saved': ['crisis', 'legal'],
+    support: ['money', 'gas', 'basics', 'technology', 'education', 'work', 'family', 'veterans'],
+    'crisis-saved': ['crisis', 'legal', 'mental'],
   };
 
   // --- Map legend chips ---
@@ -76,7 +77,9 @@
 
   // --- Clear filters ---
   const clearAllFiltersBtn = $('clear-all-filters');
-  const clearAllFiltersBtnMobile = $('clear-all-filters-mobile');
+
+  // The mobile filter sheet reuses the empty-state clear control; there is no
+  // separate #clear-all-filters-mobile element in the template.
   const filterCollapse = $('filter-collapse');
   const filterToggleBtn = $('filter-toggle');
   const filterBar = $('filter-bar');
@@ -149,6 +152,7 @@
     activeGroup = requestedFilter;
   }
   let activeState = 'all';
+  let activeCounty = 'all';
   let query = '';
   let openOnly = false;
   let location = null;
@@ -393,13 +397,15 @@
       !query || name.includes(query) || desc.includes(query) || tags.includes(query);
     const matchesOpen = !openOnly || isOpen;
     const matchesState = activeState === 'all' || itemState === activeState;
+    const itemCounty = item.dataset.county || '';
+    const matchesCounty = activeCounty === 'all' || itemCounty === activeCounty;
 
     let distance = 9999;
     if (location) {
       distance = itemDistance(item);
       if (radius > 0 && distance > radius) return false;
     }
-    return matchesGroup && matchesSearch && matchesOpen && matchesState;
+    return matchesGroup && matchesSearch && matchesOpen && matchesState && matchesCounty;
   }
 
   // --- Sort ---
@@ -456,8 +462,24 @@
       });
     }
 
-    // Re-append in sorted order
-    matched.forEach((item) => currentGrid.appendChild(item));
+    // Re-append in sorted order, but only when the visible cards are not
+    // already in that order. The server renders cards in resource order, so a
+    // fresh unfiltered load would otherwise move all ~229 nodes on the main
+    // thread (229 appendChild calls) for no visible change.
+    const desiredOrder = matched.map((item) => item.getAttribute('data-resource-id'));
+    const position = new Map();
+    Array.from(currentGrid.children).forEach((el, index) => {
+      const id = el.getAttribute?.('data-resource-id');
+      if (id) position.set(id, index);
+    });
+    let lastIndex = -1;
+    const alreadyOrdered = desiredOrder.every((id) => {
+      const index = position.get(id);
+      if (index == null || index <= lastIndex) return false;
+      lastIndex = index;
+      return true;
+    });
+    if (!alreadyOrdered) matched.forEach((item) => currentGrid.appendChild(item));
 
     const total = matched.length;
     matched.forEach((item, index) => {
@@ -625,6 +647,12 @@
   // --- State filter ---
   stateFilter?.addEventListener('change', () => {
     activeState = stateFilter.value || 'all';
+    render();
+  });
+
+  // --- County filter ---
+  countyFilter?.addEventListener('change', () => {
+    activeCounty = countyFilter.value || 'all';
     render();
   });
 
@@ -828,6 +856,7 @@
   function clearAllFilters() {
     activeGroup = 'all';
     activeState = 'all';
+    activeCounty = 'all';
     openOnly = false;
     radius = 0;
     query = '';
@@ -836,7 +865,7 @@
     sessionStorage.removeItem(RADIUS_KEY);
 
     syncChips();
-    syncSelectors([stateFilter], 'all');
+    syncSelectors([stateFilter, countyFilter], 'all');
     syncSelectors([radiusSelect], '0');
     syncCheckboxes([openNowCheckbox], false);
     if (searchInput) {
@@ -860,9 +889,7 @@
     render();
   }
 
-  [clearAllFiltersBtn, clearAllFiltersBtnMobile].forEach((btn) => {
-    btn?.addEventListener('click', clearAllFilters);
-  });
+  clearAllFiltersBtn?.addEventListener('click', clearAllFilters);
 
   // --- Save buttons ---
   function updateSaveButtons() {
@@ -1031,6 +1058,35 @@
     );
   }
 
+  // --- Map library (lazy) ---
+  // Leaflet is only needed for the optional map view. Loading it on every
+  // directory visit paid for ~150KB of parse/execute time for users who
+  // never open the map, so it is injected on first use instead.
+  const LEAFLET_CSS = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+  const LEAFLET_JS = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+  let leafletPromise = null;
+
+  function loadLeaflet() {
+    if (window.L) return Promise.resolve();
+    if (leafletPromise) return leafletPromise;
+    leafletPromise = new Promise((resolve, reject) => {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = LEAFLET_CSS;
+      document.head.appendChild(link);
+      const script = document.createElement('script');
+      script.src = LEAFLET_JS;
+      script.async = true;
+      script.onload = () => resolve();
+      script.onerror = () => reject(new Error('Leaflet failed to load'));
+      document.head.appendChild(script);
+    }).catch((err) => {
+      leafletPromise = null; // allow a retry on the next map click
+      throw err;
+    });
+    return leafletPromise;
+  }
+
   function initMap(container) {
     if (mapInitialised) return;
     mapInitialised = true;
@@ -1127,8 +1183,17 @@
     viewListBtn?.classList.add('bg-inset', 'text-body');
     viewMapBtn?.setAttribute('aria-selected', 'true');
     viewListBtn?.setAttribute('aria-selected', 'false');
-    if (!mapInitialised) setTimeout(() => initMap('map-container'), 200);
-    else filterMap(currentMapGroup);
+    if (!mapInitialised) {
+      loadLeaflet()
+        .then(() => initMap('map-container'))
+        .catch(() => {
+          // Keep the list usable; the next map click retries the load.
+          console.warn('Map library failed to load; staying in list view.');
+          showListView();
+        });
+    } else {
+      filterMap(currentMapGroup);
+    }
     if (map) setTimeout(() => map.invalidateSize(), 250);
     mapContainer?.setAttribute('aria-hidden', 'false');
   }

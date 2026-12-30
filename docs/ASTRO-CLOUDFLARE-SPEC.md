@@ -67,15 +67,23 @@ Do not rely on `wrangler pages deploy` for production.
 
 ## 4. Editing complex components without breaking them
 
-`src/components/DirectoryApp.astro` has a **dual desktop/mobile structure** driven by
-`public/js/directory.js`. The JS queries these IDs and silently no-ops if they are missing:
+`src/components/DirectoryApp.astro` renders a **single** `#resource-grid`; the mobile layout is
+the same grid under responsive CSS. `public/js/directory.js` queries these IDs (each exactly
+once in the SSR HTML; the JS silently no-ops if missing) — the verified list and the retired
+two-grid IDs are in `docs/directory-contract.md`:
 
-- `resource-grid` (desktop list), `resource-grid-mobile` (mobile list)
-- `mobile-list`, `mobile-map`, `view-list`, `view-map`
-- `map-container`, `map-container-mobile`, `map-legend`, `map-legend-mobile`
-- `resource-data` (JSON island via `set:html`), `results-count`, `results-count-mobile`
-- `load-more`, `load-more-mobile`, `pagination`, `empty-state`, `saved-bar`
-- chip groups: `.chip-group button[data-group]`, `.map-legend-chip`
+`clear-all-filters`, `clear-saved`, `county-filter`, `distance-mode`, `empty-state`,
+`export-saved`, `filter-bar`, `filter-collapse`, `filter-summary-count`, `filter-toggle`,
+`load-more`, `load-sentinel`, `load-spinner`, `load-status`, `location-status`,
+`map-container`, `map-legend`, `open-now`, `pagination`, `print-list`, `radius-select`,
+`resource-data`, `resource-grid`, `results-count`, `save-all-btn`, `saved-bar`,
+`saved-count`, `search-clear`, `search-input`, `sort-select`, `state-filter`,
+`use-location-btn`, `view-list`, `view-map`, `viewing-text`, `zip-input`
+
+Retired from the older dual structure and must not come back:
+`resource-grid-mobile`, `mobile-list`, `mobile-map`, `map-container-mobile`,
+`map-legend-mobile`, `results-count-mobile`, `load-more-mobile`, `pagination-mobile`,
+`empty-state-mobile` (and the dead `#clear-all-filters-mobile` lookup).
 
 Rules:
 
@@ -83,12 +91,13 @@ Rules:
   version: `git show <good-commit>:src/components/DirectoryApp.astro > /tmp/baseline.astro`.
   Edit that, then verify counts, rather than stacking patches on a drifted working tree.
 - **Never duplicate interactive IDs.** After every edit:
-  `grep -c 'id="load-more"' src/components/DirectoryApp.astro` must be 1 (and
-  `load-more-mobile` 1). Repeat for all IDs above. Duplicates were introduced on 2026-11-26.
+  `grep -c 'id="resource-grid"' src/components/DirectoryApp.astro` must be 1, and every
+  core ID in `docs/directory-contract.md` must be 1. The retired `*-mobile` IDs must be 0.
+  `tests/directory.spec.mjs` "single-grid contract" enforces this.
 - **Never nest a script inside a `<script src=...>` tag.** Inline JS must be its own
   `<script is:inline>` block. A `<script src="...">` with body content does not execute.
-- **Keep both grids in sync.** Any card/list change applies to `resource-grid` and
-  `resource-grid-mobile` identically. The JS hides one and shows the other via the view toggle.
+- **One grid.** Mobile is the same `#resource-grid` under responsive CSS; don't add a second
+  grid or reintroduce `*-mobile` IDs. Any card change applies to that one grid.
 - **One resource per row:** use `grid-cols-1` (not `sm:grid-cols-2 lg:grid-cols-3`) and full
   width. A 3-column grid inside the `1fr` half of a `1fr_420px` split is what produced the
   "narrow cards, address won't wrap" complaint. Remove the split if a single full-width list
@@ -112,6 +121,37 @@ browser fetches to external geocoders fail with opaque errors even when `curl` w
 - Never wrap seeds in `BEGIN`/`COMMIT` — wrangler rejects explicit transactions.
 - Seeding changes data, not the worker. If live rows look stale, rebuild+redeploy first, then
   verify remote row count with `wrangler d1 execute ... --remote` and grep the live page.
+- The bundled seed covers `resources` only. `wishlist_inventory` / `wishlist_giveaways` are not
+  seeded locally, so the wishlist API routes return 500 in `astro dev` / `astro preview` until
+  local D1 has those tables. Production returns 200 with the real inventory; verify the live
+  `/api/wishlist-status` before calling a local 500 a production regression.
+
+## 6b. Intake forms: Turnstile and the review-gated fallback
+
+`/api/help-request`, `/api/resource-registration`, `/api/contact`, and `/api/report`
+read an optional `TURNSTILE_SECRET` from the Worker environment. The behavior is
+explicit and differs by whether that secret is set:
+
+- **Secret set:** the API verifies the Turnstile token server-side. A missing or failed
+  check returns an error (403/400 depending on the endpoint) and stores nothing. The
+  widget may still render its challenge.
+- **Secret unset (production today):** the API does not verify the token. It still
+  validates fields, enforces a per-IP rate limit (5/hour for help/resource submissions;
+  the contact/report endpoints have their own limits), and stores the submission: help
+  requests and resource submissions as `pending` for staff review
+  (`node scripts/review-submissions.mjs`), and contact messages/report rows in their
+  tables. Nothing is published to the directory from these paths.
+
+This is the **review-gated fallback**, not bot-proofing. Without a secret, automated
+submissions can reach the queue; the queue and rate limit are the control. With a
+secret, bots are filtered at the edge but a legitimate submission without a valid token
+is rejected. The tradeoff is intentional and documented so nobody mistakes a pending row
+for a published listing or a failed form for a broken endpoint.
+
+To enforce bot checking: set `TURNSTILE_SECRET` (and keep the widget site key configured
+in `TurnstileWidget.astro`), rebuild/redeploy, then re-run `test:intake` (2/2) and a real
+submit. Until then, keep the fallback and monitor pending rows. Do not claim the forms
+are bot-proof in copy or handoffs while the secret is unset.
 
 ## 7. Pre-deploy checklist (copy into every deploy)
 

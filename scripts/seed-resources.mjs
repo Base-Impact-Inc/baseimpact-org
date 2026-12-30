@@ -152,11 +152,27 @@ fs.writeFileSync(sqlPath, lines.join('\n') + '\n');
 
 console.log(`Generated ${sqlPath} with ${ALL_RESOURCES.length} upserts.`);
 
-const wrangler = process.platform === 'win32' ? 'wrangler.cmd' : 'wrangler';
-const args = ['d1', 'execute', 'baseimpact-verify', '--file', sqlPath, '--remote'];
+const wrangler =
+  process.platform === 'win32'
+    ? path.join(root, 'node_modules', '.bin', 'wrangler.cmd')
+    : path.join(root, 'node_modules', '.bin', 'wrangler');
+
+// LOCAL=1 should never seed into a half-migrated database: make sure the
+// current migrations are applied before the upsert script runs.
 if (process.env.LOCAL === '1') {
-  args.pop(); // drop --remote for the local database
+  try {
+    execFileSync(wrangler, ['d1', 'migrations', 'apply', 'baseimpact-verify', '--local'], {
+      stdio: 'inherit',
+    });
+  } catch (error) {
+    console.error('Could not apply local migrations; attempting seed anyway.', error.message);
+  }
 }
+
+const args = ['d1', 'execute', 'baseimpact-verify'];
+if (process.env.LOCAL === '1') args.push('--local');
+else args.push('--remote');
+args.push('--file', sqlPath);
 
 try {
   const output = execFileSync(wrangler, args, {

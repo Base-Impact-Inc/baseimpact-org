@@ -26,9 +26,11 @@ export type MarketplaceItem = {
   createdAt: string;
 };
 
+export type WorkBoardSource = 'database' | 'snapshot' | 'empty';
+
 export type WorkBoard = {
   gigs: Gig[];
   items: MarketplaceItem[];
-  gigsSource: 'database' | 'snapshot';
-  itemsSource: 'database' | 'snapshot';
+  gigsSource: WorkBoardSource;
+  itemsSource: WorkBoardSource;
 };

@@ -19,7 +19,7 @@
  *   - instagram.com/baseimpactorg  FREE (not claimed)
  *   - instagram.com/base_impact_org  CLAIMED by us (with underscore)
  *   - facebook.com/baseimpactorg  CLAIMED by us
- *   - linkedin.com/company/base-impact  CLAIMED by us
+ *   - linkedin.com/company/base-impact-org  CLAIMED by us
  * So the standard handle "baseimpactorg" is ours on X and Facebook; Instagram uses
  * the underscore variant because the plain handle was free but not claimed.
  */
@@ -69,7 +69,7 @@ export const SOCIALS: Social[] = [
   {
     name: 'LinkedIn',
     handle: '@base-impact',
-    url: 'https://www.linkedin.com/company/base-impact',
+    url: 'https://www.linkedin.com/company/base-impact-org',
     blurb: 'Organizational updates and partnership announcements.',
     icon: 'linkedin',
   },

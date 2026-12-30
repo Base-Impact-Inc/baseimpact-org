@@ -23,6 +23,16 @@ const ISSUE_TYPES = new Set([
 
 const MAX_REPORTS_PER_HOUR = 5;
 
+// Reporter contact details are personal data. The public /reports/ page must
+// never echo an address, so the GET handler drops the structured email field
+// and scrubs any address that ended up in the reporter's free-text details.
+const EMAIL_PATTERN = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
+
+function scrubEmails(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  return value.replace(EMAIL_PATTERN, '[contact redacted]');
+}
+
 type CfEnv = {
   baseimpact_verify?: D1Database;
   TURNSTILE_SECRET?: string;
@@ -86,7 +96,14 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       .prepare('SELECT id FROM resources WHERE id = ?')
       .bind(resourceId)
       .first();
-    if (!resource) return json({ error: 'Resource not found' }, 404);
+    // A listing that has been removed from the directory can still be the
+    // subject of a valid "closed or moved" report: the reporter may be coming
+    // from an old link or a printed list, and the review team needs that report
+    // rather than a 404. Fixed-data issues (wrong phone/address/hours) still
+    // require a live row, because those are claims about a listing that should
+    // exist. The per-IP rate limit and human review are the spam controls.
+    if (!resource && issueType !== 'closed-or-moved')
+      return json({ error: 'Resource not found' }, 404);
 
     const clientIp = clientAddress || request.headers.get('cf-connecting-ip') || 'unknown';
 
@@ -146,7 +163,15 @@ export const GET: APIRoute = async ({ url }) => {
 
     const stmt = db.prepare(sql);
     const result = binds.length ? await stmt.bind(...binds).all() : await stmt.all();
-    return json({ reports: result.results || [] });
+
+    // Strip the reporter's email from every public representation: the column
+    // is returned nowhere, and any address inside `details` is redacted.
+    const reports = (result.results || []).map(({ email, details, ...rest }) => ({
+      ...rest,
+      details: scrubEmails(details),
+    }));
+
+    return json({ reports });
   } catch {
     return json({ error: 'Server error', reports: [] }, 500);
   }

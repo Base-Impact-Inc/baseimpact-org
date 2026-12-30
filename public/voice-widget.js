@@ -48,7 +48,8 @@
   panel.setAttribute('aria-label', 'Ask Base Impact AI');
   panel.innerHTML =
     '<div id="bi-ai-head"><span>Ask Base Impact AI</span><button type="button" aria-label="Close">×</button></div>' +
-    '<div id="bi-ai-urgent">Need urgent help? <a href="tel:211">Call 211 — free, 24/7</a></div>' +
+    '<div id="bi-ai-urgent">Need urgent help? <a href="tel:211">Call 211 — free, 24/7</a>' +
+    '<div style="font-size:.72rem;opacity:.92;margin-top:.25rem">Automated assistant · may use Twilio · avoid sensitive details.</div></div>' +
     '<div id="bi-ai-log"><div class="bi-msg bot">Hi! I can answer questions about food and shelter help, devices, internet, job and computer skills, our nonprofits support, and donating. Ask me anything, or use the 211 link for urgent needs.</div></div>' +
     '<div id="bi-ai-opts"><label><input type="checkbox" id="bi-ai-voice"' +
     (TTS ? ' checked' : '') +
@@ -94,9 +95,15 @@
       t.remove();
     }, 4000);
   }
+  var lastAt = 0;
   function ask(text) {
     text = (text || '').trim();
     if (!text) return;
+    if (Date.now() - lastAt < 2000) {
+      showToast('Please wait a moment before asking again.', 'error');
+      return;
+    }
+    lastAt = Date.now();
     addMsg('user', text);
     input.value = '';
     var pending = addMsg('bot', 'Thinking…');
@@ -109,8 +116,13 @@
         return r.json();
       })
       .then(function (d) {
-        pending.innerHTML =
-          'Sorry, I could not answer that. Please call <a href="tel:+1-321-323-0999">(321) 323-0999</a>.';
+        var reply = d && (d.answer || d.message || d.reply || d.text);
+        if (reply) {
+          pending.textContent = reply;
+        } else {
+          pending.innerHTML =
+            'Sorry, I could not answer that. Please call <a href="tel:+1-321-323-0999">(321) 323-0999</a>.';
+        }
         log.scrollTop = log.scrollHeight;
         speak(pending.textContent);
       })

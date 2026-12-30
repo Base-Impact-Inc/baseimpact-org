@@ -30,12 +30,28 @@ import Base from '../layouts/Base.astro';
   <section class="pb-vh-2">
     <div class="mx-auto max-w-6xl px-4">
       <div id="ops-app">
-        <noscript>
+        <!-- Server-rendered first paint: the same card pinSetupHtml() builds, so
+             the form is in the initial HTML instead of an empty shell that JS
+             later replaces (the shift Lighthouse reports as CLS). -->
+        <div class="card ops-setup">
+          <h2 style="font-size:1.25rem;">Set a PIN</h2>
+          <p class="ops-hint">This device holds names and what was given. Choose a 4+ digit PIN to lock it when you walk away.</p>
+          <form id="pin-form">
+            <input class="ops-pin" id="pin1" type="password" inputmode="numeric" placeholder="New PIN (4+ digits)" autocomplete="new-password" required />
+            <input class="ops-pin" id="pin2" type="password" inputmode="numeric" placeholder="Confirm PIN" autocomplete="new-password" required />
+            <button type="submit" class="btn btn-primary">Set PIN &amp; start</button>
+          </form>
+          <p class="ops-hint" id="pin-msg" role="alert"></p>
+        </div>
+      </div>
+      <noscript>
+        <style>#ops-app { display: none; }</style>
+        <div class="mx-auto max-w-6xl px-4">
           <p class="card p-4">
             This tool needs JavaScript enabled to check people in and save data on this device.
           </p>
-        </noscript>
-      </div>
+        </div>
+      </noscript>
     </div>
   </section>
 
@@ -334,6 +350,10 @@ import Base from '../layouts/Base.astro';
     (() => {
       const STORAGE_KEY = 'bi_ops_v1';
       const UNLOCK_KEY = 'bi_ops_unlocked';
+      // Version of the JSON backup shape. The backup is the migration/restore
+      // source, so it carries this and a generated_at stamp; import ignores
+      // both and keeps the restore path unchanged.
+      const EXPORT_SCHEMA_VERSION = 1;
       const DEFAULT_ITEMS = [
         { id: 'i_toothpaste', name: 'Toothpaste', category: 'Hygiene' },
         { id: 'i_soap', name: 'Soap', category: 'Hygiene' },
@@ -579,6 +599,19 @@ import Base from '../layouts/Base.astro';
             </div>
           </div>
 
+          <div class="ops-card" style="margin-top:16px;">
+            <h2>Backup / restore</h2>
+            <p class="ops-hint">
+              Download a JSON backup of everything on this device, or restore one. Import
+              replaces this device's sessions and people, never merges, and asks you to set
+              a new PIN. The backup file never contains your PIN.
+            </p>
+            <div class="ops-dist-actions">
+              <button type="button" class="btn btn-primary" data-action="export-json">Export all data (JSON)</button>
+              <label class="btn btn-ghost" style="display:inline-flex;align-items:center;">Import data (JSON)<input type="file" id="import-json" accept="application/json,.json" hidden /></label>
+            </div>
+          </div>
+
           ${
             ui.tab === 'check-in'
               ? `
@@ -656,8 +689,6 @@ import Base from '../layouts/Base.astro';
             <button type="button" class="btn btn-primary" data-action="csv-distribution">Distribution CSV</button>
             <button type="button" class="btn btn-primary" data-action="csv-sheets" title="Downloads a CSV of all sessions you import into Google Sheets">Export to Google Sheets</button>
             <button type="button" class="btn btn-outline" data-action="print">Print</button>
-            <button type="button" class="btn btn-ghost" data-action="export-json">Export all data (JSON)</button>
-            <label class="btn btn-ghost" style="display:inline-flex;align-items:center;">Import data (JSON)<input type="file" id="import-json" accept="application/json,.json" hidden /></label>
             <button type="button" class="btn btn-ghost" data-action="clear-session">Clear session</button>
           </div>
         `;
@@ -867,9 +898,17 @@ import Base from '../layouts/Base.astro';
 
       function exportJson() {
         const { pinSalt, pinHash, ...data } = state;
+        // Self-describing backup: the JSON is the migration/restore source, so
+        // it carries the schema version and a timestamp. Import ignores these
+        // keys and keeps the restore path unchanged.
+        const payload = {
+          ...data,
+          schema_version: EXPORT_SCHEMA_VERSION,
+          generated_at: new Date().toISOString(),
+        };
         download(
           'baseimpact-operations-' + todayStr() + '.json',
-          JSON.stringify(data, null, 2),
+          JSON.stringify(payload, null, 2),
           'application/json'
         );
       }
@@ -1027,33 +1066,41 @@ import Base from '../layouts/Base.astro';
         }
       }
 
+      function bindPinSetup() {
+        const form = $('#pin-form');
+        if (!form || form.dataset.bound === '1') return;
+        form.dataset.bound = '1';
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const p1 = $('#pin1').value;
+          const p2 = $('#pin2').value;
+          const msg = $('#pin-msg');
+          if (p1.length < 4 || !/^\d+$/.test(p1)) {
+            msg.textContent = 'Use at least 4 digits.';
+            return;
+          }
+          if (p1 !== p2) {
+            msg.textContent = 'PINs do not match.';
+            return;
+          }
+          const salt = makeSalt();
+          state.pinSalt = salt;
+          state.pinHash = await sha256(salt + p1);
+          save();
+          sessionStorage.setItem(UNLOCK_KEY, '1');
+          render();
+        });
+      }
+
       function render() {
         const app = $('#ops-app');
         if (!app) return;
         if (!state.pinHash) {
-          app.innerHTML = pinSetupHtml();
-          const form = $('#pin-form');
-          if (form)
-            form.addEventListener('submit', async (e) => {
-              e.preventDefault();
-              const p1 = $('#pin1').value;
-              const p2 = $('#pin2').value;
-              const msg = $('#pin-msg');
-              if (p1.length < 4 || !/^\d+$/.test(p1)) {
-                msg.textContent = 'Use at least 4 digits.';
-                return;
-              }
-              if (p1 !== p2) {
-                msg.textContent = 'PINs do not match.';
-                return;
-              }
-              const salt = makeSalt();
-              state.pinSalt = salt;
-              state.pinHash = await sha256(salt + p1);
-              save();
-              sessionStorage.setItem(UNLOCK_KEY, '1');
-              render();
-            });
+          // The server ships the same form as the first paint; reuse it instead
+          // of replacing it (replacing the empty/early shell shifts the content
+          // below it, which is the CLS Lighthouse reports).
+          if (!$('#pin-form')) app.innerHTML = pinSetupHtml();
+          bindPinSetup();
           return;
         }
         if (!isUnlocked()) {

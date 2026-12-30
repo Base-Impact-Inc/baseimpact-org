@@ -9,7 +9,7 @@ The resource directory has one source of truth and one live store.
 | Schema / migration   | `CREATE TABLE IF NOT EXISTS resources (...)`         | `migrations/0001_init.sql`, `src/schema.sql`    |
 | Seed / upsert script | Projects the reviewed files into D1                  | `scripts/seed-resources.mjs`                    |
 | Runtime reader       | Reads D1, falls back to the bundled snapshot         | `src/lib/resources/load.ts`                     |
-| Public API           | Geo + search JSON endpoint                           | `functions/api/resources.ts` (`/api/resources`) |
+| Public API           | Geo + search JSON endpoint                           | `src/pages/api/resources.ts` (`/api/resources`)            |
 
 ## Keeping the database in sync
 
@@ -44,6 +44,11 @@ GET /api/resources?lat=28.61&lng=-80.81&radius=10&group=food&q=pantry&limit=50
 - `radius` (miles) drops listings beyond that distance once coordinates are given.
 - `q` searches name, description, address, and tags case-insensitively.
 - `county` / `group` filter exactly; `limit` defaults to 500 and caps at 1000.
+
+This is an Astro API route, not a Pages Function: the site deploys as a
+Cloudflare Worker (`wrangler deploy` / `cf deploy`), and `functions/` is not
+routed there. Keeping the handler in `src/pages/api/` is what makes the endpoint
+resolve in both dev and the deployed Worker.
 
 Response:
 

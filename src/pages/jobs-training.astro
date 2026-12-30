@@ -10,6 +10,7 @@
 // it never shows fake listings.
 import Base from '../layouts/Base.astro';
 import WorkforceCta from '../components/WorkforceCta.astro';
+import { formatUpdated } from '../lib/jobs/format-updated.js';
 import { env } from 'cloudflare:workers';
 
 export const prerender = false;
@@ -45,14 +46,14 @@ const [crmData, liveData] = await Promise.all([
 const jobs = crmData?.jobs || [];
 const trainings = crmData?.trainings || [];
 const liveJobs = liveData?.jobs || [];
-const liveUpdated = liveData?.fetchedAt ? new Date(liveData.fetchedAt).toLocaleString() : '';
+const liveUpdated = formatUpdated(liveData?.fetchedAt);
 const ready = liveJobs.length + jobs.length + trainings.length > 0;
 
-const esc = (s: unknown) =>
-  String(s ?? '').replace(
-    /[&<>"']/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string
-  );
+// Astro HTML-escapes every expression and attribute value, so `esc` is a
+// pass-through kept so call sites read clearly. Applying real escaping here
+// would double-encode (& -> &amp; -> &amp;amp;) and corrupt URLs whose query
+// strings contain &, as seen on the live Workforce Hub cards.
+const esc = (s: unknown) => String(s ?? '');
 
 const workTypeLabel = (t: unknown) => {
   const map: Record<string, string> = {
@@ -71,6 +72,11 @@ const line = (...parts: unknown[]) =>
     .map((p) => String(p ?? '').trim())
     .filter(Boolean)
     .join(' · ');
+
+const transitText = (j: any) =>
+  typeof j?.transitNote === 'string' && j.transitNote.trim() ? j.transitNote.trim() : '';
+
+const snapLabel = (j: any) => (j?.snapQualifying === true ? 'SNAP-eligible' : '');
 ---
 
 <Base
@@ -85,7 +91,8 @@ const line = (...parts: unknown[]) =>
       </h1>
       <p class="section-lead mx-auto mt-4" style="text-align:center;">
         Live roles and skill-building trainings from our network — with the skills each one needs,
-        so you can see the path from where you are to where you want to be.
+        so you can see the path from where you are to where you want to be. Transit access and
+        SNAP eligibility are shown when the employer reports them.
       </p>
     </div>
   </section>
@@ -139,6 +146,16 @@ const line = (...parts: unknown[]) =>
                 <p class="text-sm mt-1" style="color: var(--color-muted, #6b6860);">
                   {esc(j.paySummary)}
                 </p>
+              )}
+              {transitText(j) && (
+                <p class="text-xs mt-1" style="color: var(--color-muted, #6b6860);">
+                  <span class="font-medium">Transit:</span> {esc(transitText(j))}
+                </p>
+              )}
+              {snapLabel(j) && (
+                <span class="badge mt-2" style="font-size:11px;">
+                  {esc(snapLabel(j))}
+                </span>
               )}
               {Array.isArray(j.requiredSkills) && j.requiredSkills.length > 0 && (
                 <div class="flex flex-wrap gap-1 mt-3">
@@ -198,7 +215,7 @@ const line = (...parts: unknown[]) =>
             <a class="btn-primary" href="/get-help">
               Get help now
             </a>
-            <a class="btn-ghost" href="/workforce">
+            <a class="btn-ghost" href="/workforce/">
               Workforce help
             </a>
           </div>
