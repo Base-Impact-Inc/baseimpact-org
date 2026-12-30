@@ -1,5 +1,7 @@
 import type { APIContext } from '@astrojs/api';
 
+export const prerender = false;
+
 export async function GET(context: APIContext) {
   const { searchParams } = new URL(context.request.url, context.request.origin);
   const url = searchParams.get('url');
