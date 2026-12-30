@@ -84,7 +84,7 @@ If you can help:
 - **Join the Life Group** through [join](/join), or offer to teach and host a session through [contact](/contact).
 - **Share this with a manufacturer, distributor, or company** that may have suitable systems, warranty coverage, or refurbished stock. Manufacturers can pitch a product through the same [contact form](/contact).
 
-Base Impact Inc. is a Florida nonprofit corporation (EIN 43-2200667) with 501(c)(3) status pending. Donations are not currently tax-deductible; please consult your tax advisor.
+Base Impact Inc. is a Florida nonprofit corporation (EIN 43-2200667) with 501(c)(3) status pending. Donations are not yet tax-deductible; please consult your tax advisor.
 
 We will update the campaign page as machines arrive and as the first assisted sessions, workshops, and Life Group projects happen. The goal is simple: a neighbor gets unstuck, a small nonprofit gets a working website, a local business gets a customer-facing page, and the technology used to help them stays where it belongs.
 
